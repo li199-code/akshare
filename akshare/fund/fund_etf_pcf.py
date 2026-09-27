@@ -68,13 +68,56 @@ def _stock_market(symbol: str) -> int:
     return 0
 
 
+def _fetch_sina_price_map(symbols: list[str]) -> dict[str, float]:
+    """
+    新浪财经批量行情
+    """
+    if not symbols:
+        return {}
+    url = "https://hq.sinajs.cn/list={symbols}"
+    headers = {
+        "Referer": "https://finance.sina.com.cn/",
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36"
+        ),
+    }
+    price_map: dict[str, float] = {}
+    unique_symbols = sorted(set(symbols))
+    for i in range(0, len(unique_symbols), 80):
+        temp_symbols = unique_symbols[i : i + 80]
+        quote_symbols = ",".join(
+            [
+                f"{'sh' if _stock_market(item) == 1 else 'sz'}{item}"
+                for item in temp_symbols
+            ]
+        )
+        try:
+            r = requests.get(
+                url.format(symbols=quote_symbols), headers=headers, timeout=15
+            )
+            r.raise_for_status()
+        except Exception:
+            continue
+        for line in r.text.splitlines():
+            if "=" not in line:
+                continue
+            quote_symbol = line.split("=", 1)[0].rsplit("_", 1)[-1]
+            fields = line.split('"', 2)[1].split(",") if '"' in line else []
+            price = _to_float(fields[3]) if len(fields) > 3 else float("nan")
+            if pd.notna(price) and price > 0:
+                price_map[quote_symbol[2:]] = price
+    return price_map
+
+
 def _fetch_price_map(symbols: list[str]) -> dict[str, float]:
     """
-    东方财富批量行情
+    批量行情，东方财富不可用或数据缺失时通过新浪财经补齐
     """
     if not symbols:
         return {}
     urls = [
+        "https://push2.eastmoney.com/api/qt/ulist.np/get",
         "https://88.push2.eastmoney.com/api/qt/ulist.np/get",
         "https://push2delay.eastmoney.com/api/qt/ulist.np/get",
     ]
@@ -93,6 +136,7 @@ def _fetch_price_map(symbols: list[str]) -> dict[str, float]:
         params = {
             "fltt": "2",
             "invt": "2",
+            "ut": "bd1d9ddb04089700cf9c27f6f7426281",
             "fields": "f12,f2",
             "secids": secids,
         }
@@ -103,7 +147,8 @@ def _fetch_price_map(symbols: list[str]) -> dict[str, float]:
                 data_json = r.json()
             except Exception:
                 continue
-            diff_list = data_json.get("data", {}).get("diff", [])
+            data = data_json.get("data") or {}
+            diff_list = data.get("diff", [])
             if not diff_list:
                 continue
             for item in diff_list:
@@ -111,6 +156,8 @@ def _fetch_price_map(symbols: list[str]) -> dict[str, float]:
                 if pd.notna(price) and price > 0:
                     price_map[item.get("f12")] = price
             break
+    missing_symbols = [item for item in unique_symbols if item not in price_map]
+    price_map.update(_fetch_sina_price_map(symbols=missing_symbols))
     return price_map
 
 
@@ -272,7 +319,9 @@ def fund_etf_hold_pcf(symbol: str = "510300") -> pd.DataFrame:
     temp_df["估算市值"] = pd.to_numeric(temp_df["估算市值"], errors="coerce")
     temp_df["权重估算"] = pd.to_numeric(temp_df["权重估算"], errors="coerce")
     temp_df["现金替代金额"] = pd.to_numeric(temp_df["现金替代金额"], errors="coerce")
-    temp_df.sort_values(by="权重估算", ascending=False, na_position="last", inplace=True)
+    temp_df.sort_values(
+        by="权重估算", ascending=False, na_position="last", inplace=True
+    )
     temp_df.reset_index(drop=True, inplace=True)
     return temp_df
 
