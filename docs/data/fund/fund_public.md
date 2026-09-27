@@ -372,6 +372,73 @@ print(fund_etf_spot_em_df)
 [1010 rows x 37 columns]
 ```
 
+### ETF 基金实时行情-新浪财经
+
+接口：fund_etf_spot_sina
+
+目标地址：https://vip.stock.finance.sina.com.cn/fund_center/index.html#jjhqetf
+
+描述：新浪财经-ETF 实时行情；无需参数，返回字段及顺序与 `fund_etf_spot_em` 保持一致，不依赖东方财富。交易日期和更新时间以新浪逐只基金的公开报价为准，更新时间为北京时间。非交易时段返回最近一次报价，不代表当前时刻仍在交易。若补充报价服务暂不可用，仍返回行情列表，日期、时间和委比为空。
+
+限量：单次分页返回新浪 ETF 板块全部数据；不同平台的 ETF 收录范围可能不同。
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| - | - | - |
+
+输出参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| 代码 | object | 六位基金代码 |
+| 名称 | object | - |
+| 最新价 | float64 | 元 |
+| IOPV实时估值 | float64 | 新浪未提供，NaN |
+| 基金折价率 | float64 | 新浪未提供，NaN |
+| 涨跌额 | float64 | 元 |
+| 涨跌幅 | float64 | % |
+| 成交量 | float64 | 手，新浪返回的股数除以 100 |
+| 成交额 | float64 | 元 |
+| 开盘价 | float64 | 元 |
+| 最高价 | float64 | 元 |
+| 最低价 | float64 | 元 |
+| 昨收 | float64 | 元 |
+| 振幅 | float64 | (最高价 - 最低价) / 昨收 × 100，单位：% |
+| 换手率 | float64 | % |
+| 量比 | float64 | 新浪未提供，NaN |
+| 委比 | float64 | 按新浪买卖五档委托量计算，单位：%；未取得报价时为 NaN |
+| 外盘 | float64 | 新浪未提供，NaN |
+| 内盘 | float64 | 新浪未提供，NaN |
+| 主力净流入-净额 | float64 | 新浪未提供，NaN |
+| 主力净流入-净占比 | float64 | 新浪未提供，NaN |
+| 超大单净流入-净额 | float64 | 新浪未提供，NaN |
+| 超大单净流入-净占比 | float64 | 新浪未提供，NaN |
+| 大单净流入-净额 | float64 | 新浪未提供，NaN |
+| 大单净流入-净占比 | float64 | 新浪未提供，NaN |
+| 中单净流入-净额 | float64 | 新浪未提供，NaN |
+| 中单净流入-净占比 | float64 | 新浪未提供，NaN |
+| 小单净流入-净额 | float64 | 新浪未提供，NaN |
+| 小单净流入-净占比 | float64 | 新浪未提供，NaN |
+| 现手 | float64 | 新浪未提供，NaN |
+| 买一 | float64 | 元 |
+| 卖一 | float64 | 元 |
+| 最新份额 | float64 | 新浪未提供，NaN |
+| 流通市值 | float64 | 元，新浪的万元换算而来 |
+| 总市值 | float64 | 元，新浪的万元换算而来 |
+| 数据日期 | datetime64[ns] | 逐只基金的最近报价日期 |
+| 更新时间 | datetime64[ns, Asia/Shanghai] | 逐只基金的最近报价时间 |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_etf_spot_sina_df = ak.fund_etf_spot_sina()
+print(fund_etf_spot_sina_df)
+```
+
 ### 基金实时行情-同花顺
 
 接口：fund_etf_category_ths
