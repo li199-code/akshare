@@ -89,10 +89,33 @@
 
 ## 更新说明详情
 
+1.18.97 fix: fix stock_report_fund_hold interface
+
+    1. 修复 stock_report_fund_hold 接口因东方财富返回字段顺序变动导致的列错位问题，改为按字段名映射股票代码、股票简称及持仓变动相关数据
+    2. 为 stock_report_fund_hold 接口补充 15 秒请求超时，避免上游长时间无响应时进程一直阻塞不返回
+
+1.18.96 fix: fix stock_zh_a_spot interface
+
+    1. 修复 stock_zh_a_spot 接口在新浪分页请求超时参数为 0 时，上游长时间无响应时进程一直阻塞不返回的问题
+
+1.18.95 fix: raise a meaningful error when legulegu rejects the request
+
+    1. 修复乐咕乐股系列接口在上游拒绝请求时抛出 `AttributeError: 'NoneType' object has no attribute 'attrs'` 的问题：共用的 CSRF 获取逻辑此前既不校验状态码也不判空，上游返回的 403 错误页会被当作正常页面解析；现改为抛出携带状态码的 `APIError`，页面缺少 `_csrf` 标签时抛出 `DataParsingError`
+    2. 受益接口共 14 个：stock_buffett_index_lg、stock_index_pe_lg、stock_index_pb_lg、stock_market_pe_lg、stock_market_pb_lg、stock_a_congestion_lg、stock_ebs_lg、stock_a_gxl_lg、stock_hk_gxl_lg、stock_a_ttm_lyr、stock_a_all_pb、fund_stock_position_lg、fund_balance_position_lg、fund_linghuo_position_lg
+
+1.18.94 fix: fix fund_money_fund_info_em interface
+
+    1. 优化 stock_board_concept_hist_em 接口的空数据兜底逻辑：仅对合法空历史返回空 DataFrame，对无效概念板块名称或 BK 代码抛出明确异常
+
+1.18.93 fix: fix fund_money_fund_info_em interface
+
+    1. 修复 fund_money_fund_info_em 接口
+
 1.18.92 fix: improve Xueqiu login requirement guidance
 
     1. 优化 stock_individual_basic_info_xq 系列接口在雪球返回 400016 时的提示信息，明确匿名访问当前受限且需要通过 `token=` 传入有效 `xq_a_token`
     2. 补充中概股、美股、港股雪球公司信息接口的登录态依赖说明
+    3. 修复 fund_money_fund_info_em 接口因东方财富历史净值返回体新增字段而触发 Length mismatch 的问题
 
 1.18.91 docs: migrate the Markdown parser to myst-parser
 
@@ -144,7 +167,6 @@
     1. 修复 fund_etf_fund_info_em 接口因东方财富历史净值返回体新增字段而触发 Length mismatch 的问题
     2. 修复 fund_financial_fund_info_em 接口因 `pageSize=10000` 失效导致返回空数据的问题
     3. 修复 fund_graded_fund_info_em 接口因东方财富历史净值返回体新增字段而触发 Length mismatch 的问题
-
 
 1.18.82 fix: fix fund_portfolio_hold_em interface
 
@@ -6456,6 +6478,8 @@
     3. 修改 air_quality_hist 接口的请求日期格式，从 '2022-01-01' 为 '20220101'
 
 ## 版本更新说明
+
+1.18.95 fix: raise a meaningful error when legulegu rejects the request
 
 1.18.64 fix: fix stock_buffett_index_lg interface
 
