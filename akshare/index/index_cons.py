@@ -11,35 +11,10 @@ import math
 from io import BytesIO, StringIO
 
 import pandas as pd
-import requests
 from bs4 import BeautifulSoup
 
-from akshare.utils import demjson
-
-
-def _get_csindex_cons_weight_url(symbol: str = "000300") -> str:
-    """
-    中证指数网站-样本权重文件地址
-    """
-    fallback_url = (
-        f"https://oss-ch.csindex.com.cn/static/html/csindex/"
-        f"public/uploads/file/autofile/closeweight/{symbol}closeweight.xls"
-    )
-    url = "https://www.csindex.com.cn/csindex-home/indexInfo/index-details-data"
-    params = {"indexCode": symbol, "fileLang": 2}
-    headers = {
-        "User-Agent": "Mozilla/5.0",
-        "Referer": "https://www.csindex.com.cn/",
-    }
-    try:
-        r = requests.get(url, params=params, headers=headers)
-        data_json = r.json()
-        weight_files = data_json.get("data", {}).get("样本权重") or []
-        if weight_files and weight_files[0].get("filePath"):
-            return weight_files[0]["filePath"]
-    except Exception:
-        pass
-    return fallback_url
+from akshare.utils import jsonish
+from akshare.utils import http
 
 
 def index_stock_cons_sina(symbol: str = "000300") -> pd.DataFrame:
@@ -58,7 +33,7 @@ def index_stock_cons_sina(symbol: str = "000300") -> pd.DataFrame:
             "/Market_Center.getHQNodeStockCountSimple"
         )
         params = {"node": f"{symbol}"}
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         page_num = math.ceil(int(r.json()) / 80) + 1
         temp_df = pd.DataFrame()
         for page in range(1, page_num):
@@ -72,9 +47,9 @@ def index_stock_cons_sina(symbol: str = "000300") -> pd.DataFrame:
                 "symbol": "",
                 "_s_r_a": "init",
             }
-            r = requests.get(url, params=params)
+            r = http.get(url, params=params)
             temp_df = pd.concat(
-                objs=[temp_df, pd.DataFrame(demjson.decode(r.text))], ignore_index=True
+                objs=[temp_df, pd.DataFrame(jsonish.loads(r.text))], ignore_index=True
             )
         return temp_df
 
@@ -87,8 +62,8 @@ def index_stock_cons_sina(symbol: str = "000300") -> pd.DataFrame:
         "node": f"zhishu_{symbol}",
         "_s_r_a": "setlen",
     }
-    r = requests.get(url, params=params)
-    temp = pd.DataFrame(demjson.decode(r.text))
+    r = http.get(url, params=params)
+    temp = pd.DataFrame(jsonish.loads(r.text))
     return temp
 
 
@@ -100,7 +75,7 @@ def index_stock_info() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "https://www.joinquant.com/data/dict/indexData"
-    r = requests.get(url)
+    r = http.get(url)
     r.encoding = "utf-8"
     index_df = pd.read_html(StringIO(r.text))[0]
     index_df["指数代码"] = index_df["指数代码"].str.split(".", expand=True)[0]
@@ -119,7 +94,7 @@ def index_stock_cons(symbol: str = "399639") -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = f"https://vip.stock.finance.sina.com.cn/corp/go.php/vII_NewestComponent/indexid/{symbol}.phtml"
-    r = requests.get(url)
+    r = http.get(url)
     r.encoding = "gb2312"
     soup = BeautifulSoup(r.text, "lxml")
     page_num = (
@@ -137,7 +112,7 @@ def index_stock_cons(symbol: str = "399639") -> pd.DataFrame:
     temp_df = pd.DataFrame()
     for page in range(1, int(page_num) + 1):
         url = f"https://vip.stock.finance.sina.com.cn/corp/view/vII_NewestComponent.php?page={page}&indexid={symbol}"
-        r = requests.get(url)
+        r = http.get(url)
         r.encoding = "gb2312"
         temp_df = pd.concat(
             objs=[temp_df, pd.read_html(StringIO(r.text), header=1)[3]],
@@ -161,7 +136,7 @@ def index_stock_cons_csindex(symbol: str = "000300") -> pd.DataFrame:
         f"https://oss-ch.csindex.com.cn/static/"
         f"html/csindex/public/uploads/file/autofile/cons/{symbol}cons.xls"
     )
-    r = requests.get(url)
+    r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))
     temp_df.columns = [
         "日期",
@@ -191,8 +166,11 @@ def index_stock_cons_weight_csindex(symbol: str = "000300") -> pd.DataFrame:
     :return: 最新指数的成份股权重
     :rtype: pandas.DataFrame
     """
-    url = _get_csindex_cons_weight_url(symbol=symbol)
-    r = requests.get(url)
+    url = (
+        f"https://oss-ch.csindex.com.cn/static/html/csindex/"
+        f"public/uploads/file/autofile/closeweight/{symbol}closeweight.xls"
+    )
+    r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))
     temp_df.columns = [
         "日期",
@@ -213,20 +191,6 @@ def index_stock_cons_weight_csindex(symbol: str = "000300") -> pd.DataFrame:
     temp_df["成分券代码"] = temp_df["成分券代码"].astype(str).str.zfill(6)
     temp_df["权重"] = pd.to_numeric(temp_df["权重"], errors="coerce")
     return temp_df
-
-
-def stock_a_code_to_symbol(symbol: str = "000300") -> str:
-    """
-    输入股票代码判断股票市场
-    :param symbol: 股票代码
-    :type symbol: str
-    :return: 股票市场
-    :rtype: str
-    """
-    if symbol.startswith("6") or symbol.startswith("900"):
-        return f"sh{symbol}"
-    else:
-        return f"sz{symbol}"
 
 
 if __name__ == "__main__":

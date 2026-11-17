@@ -1,3 +1,5 @@
+**简体中文** | [English](https://github.com/akfamily/akshare/blob/main/README_EN.md)
+
 **资源分享**：对于想了解更多财经数据与量化投研的小伙伴，推荐一个专注于财经数据和量化研究的知识社区。
 该社区提供相关文档和视频学习资源，汇集了各类财经数据源和量化投研工具的使用经验。
 有兴趣深入学习的朋友可点此[了解更多](https://t.zsxq.com/ZCxUG)，也推荐大家关注微信公众号【数据科学实战】。
@@ -13,7 +15,7 @@
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/akshare.svg)](https://pypi.org/project/akshare/)
 [![PyPI](https://img.shields.io/pypi/v/akshare.svg)](https://pypi.org/project/akshare/)
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/akshare?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/akshare)
-[![Documentation Status](https://readthedocs.org/projects/akshare/badge/?version=latest)](https://akshare.readthedocs.io/?badge=latest)
+[![Documentation Status](https://img.shields.io/readthedocs/akshare/latest)](https://akshare.akfamily.xyz/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
 [![Checks Status](https://github.com/akfamily/akshare/actions/workflows/main_dev_check.yml/badge.svg)](https://github.com/akfamily/akshare/actions/workflows/main_dev_check.yml)
@@ -23,90 +25,112 @@
 [![](https://img.shields.io/github/stars/akfamily/akshare)](https://github.com/akfamily/akshare)
 [![](https://img.shields.io/github/issues/akfamily/akshare)](https://github.com/akfamily/akshare)
 
-## Overview
+## 概览
 
-[AKShare](https://github.com/akfamily/akshare) requires Python(64 bit) 3.11 or higher and
-aims to simplify the process of fetching financial data.
+[AKShare](https://github.com/akfamily/akshare) 是基于 Python 的开源财经数据接口库，目标是让获取财经数据变得简单，需要 64 位的 Python 3.11.5 或更高版本。
 
 **Write less, get more!**
 
-- Documentation: [中文文档](https://akshare.akfamily.xyz/)
+- 文档：[中文文档](https://akshare.akfamily.xyz/)
+- **供 AI 助手使用的 MCP 服务**：[AKTools](https://github.com/akfamily/aktools) 让 Claude、Cursor 等 MCP 客户端用自然语言获取 AKShare 的数据，见 [AI 助手（MCP）](#ai-助手mcp)
+- HTTP API：[AKTools](https://aktools.akfamily.xyz/) 还能把 AKShare 部署为 HTTP 服务，供其他编程语言调用
 
-## Installation
+## AI 助手（MCP）
 
-### General
+AKShare 是一个 Python 库，本身不提供 MCP 服务。配套项目 [AKTools](https://github.com/akfamily/aktools) 提供了 MCP 服务，并以 `io.github.akfamily/aktools` 登记在 [MCP 官方注册表](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.akfamily/aktools)中。Claude Code、Claude Desktop、Cursor 等 AI 助手可以根据一句自然语言的提问查找并调用 AKShare 的全部接口，例如“贵州茅台 2024 年 10 月 8 日到 11 日的前复权日线行情”。
+
+只需要安装 [uv](https://docs.astral.sh/uv/)，不必另外安装其他软件：
+
+```shell
+claude mcp add aktools -- uvx --from aktools aktools-mcp
+```
+
+Claude Desktop、Cursor 等客户端的配置：
+
+```json
+{
+  "mcpServers": {
+    "aktools": {
+      "command": "uvx",
+      "args": ["--from", "aktools", "aktools-mcp"]
+    }
+  }
+}
+```
+
+[![Add AKTools MCP server to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=aktools&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJha3Rvb2xzIiwiYWt0b29scy1tY3AiXX0%3D)
+
+AKTools 没有把约 950 个接口逐个登记为工具，而是提供 3 个通用工具，由 AI 助手依次调用：
+
+| 工具 | 用途 |
+| --- | --- |
+| `search_interfaces` | 按关键词查找接口名 |
+| `describe_interface` | 查看接口的参数、默认值与说明 |
+| `get_data` | 调用接口，最多返回 `max_rows` 行（默认 100，最大 1000） |
+
+用 `python -m aktools` 启动的服务同时在 `http://127.0.0.1:8080/mcp` 以 Streamable HTTP 方式提供这 3 个工具。HTTP 方式、代理、访问令牌与局域网访问的设置见 [MCP 使用指南](https://akshare.akfamily.xyz/mcp.html)。
+
+## 安装
+
+### uv（推荐）
+
+```shell
+uv pip install akshare --upgrade
+```
+
+uv 的安装与虚拟环境的创建见 [uv 环境配置](https://akshare.akfamily.xyz/uv.html)。
+
+### pip
 
 ```shell
 pip install akshare --upgrade
 ```
 
-### China
+### 国内镜像
 
 ```shell
-pip install akshare -i https://mirrors.aliyun.com/pypi/simple/ --upgrade
+uv pip install akshare --upgrade --default-index https://pypi.tuna.tsinghua.edu.cn/simple
+# 或者
+pip install akshare --upgrade -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-### Docker
+## 使用
 
-#### Pull images
+### 获取数据
 
-```shell
-docker pull registry.cn-shanghai.aliyuncs.com/akfamily/aktools:jupyter
-```
-
-#### Run Container
-
-```shell
-docker run -it registry.cn-shanghai.aliyuncs.com/akfamily/aktools:jupyter python
-```
-
-#### Test
+代码：
 
 ```python
 import akshare as ak
 
-print(ak.__version__)
+stock_zh_a_hist_sina_df = ak.stock_zh_a_hist_sina(symbol="sz000001", period="daily", start_date="20170301", end_date="20231022", adjust="")
+print(stock_zh_a_hist_sina_df)
 ```
 
-## Usage
-
-### Data
-
-Code:
-
-```python
-import akshare as ak
-
-stock_zh_a_hist_df = ak.stock_zh_a_hist(symbol="000001", period="daily", start_date="20170301", end_date="20231022", adjust="")
-print(stock_zh_a_hist_df)
-```
-
-Output:
+输出：
 
 ```
-      日期          开盘   收盘    最高  ...  振幅   涨跌幅  涨跌额  换手率
-0     2017-03-01   9.49   9.49   9.55  ...  0.84  0.11  0.01  0.21
-1     2017-03-02   9.51   9.43   9.54  ...  1.26 -0.63 -0.06  0.24
-2     2017-03-03   9.41   9.40   9.43  ...  0.74 -0.32 -0.03  0.20
-3     2017-03-06   9.40   9.45   9.46  ...  0.74  0.53  0.05  0.24
-4     2017-03-07   9.44   9.45   9.46  ...  0.63  0.00  0.00  0.17
-          ...    ...    ...    ...  ...   ...   ...   ...   ...
-1610  2023-10-16  11.00  11.01  11.03  ...  0.73  0.09  0.01  0.26
-1611  2023-10-17  11.01  11.02  11.05  ...  0.82  0.09  0.01  0.25
-1612  2023-10-18  10.99  10.95  11.02  ...  1.00 -0.64 -0.07  0.34
-1613  2023-10-19  10.91  10.60  10.92  ...  3.01 -3.20 -0.35  0.61
-1614  2023-10-20  10.55  10.60  10.67  ...  1.51  0.00  0.00  0.27
-[1615 rows x 11 columns]
+            date   open   high  ...        amount  outstanding_share  turnover
+0     2017-03-01   9.49   9.55  ...  3.301580e+08       1.691799e+10  0.002051
+1     2017-03-02   9.51   9.54  ...  3.823959e+08       1.691799e+10  0.002386
+2     2017-03-03   9.41   9.43  ...  3.219525e+08       1.691799e+10  0.002025
+3     2017-03-06   9.40   9.46  ...  3.812123e+08       1.691799e+10  0.002391
+4     2017-03-07   9.44   9.46  ...  2.777474e+08       1.691799e+10  0.001742
+...          ...    ...    ...  ...           ...                ...       ...
+1610  2023-10-16  11.00  11.03  ...  5.509887e+08       1.940555e+10  0.002585
+1611  2023-10-17  11.01  11.05  ...  5.431709e+08       1.940555e+10  0.002543
+1612  2023-10-18  10.99  11.02  ...  7.139799e+08       1.940555e+10  0.003359
+1613  2023-10-19  10.91  10.92  ...  1.271915e+09       1.940555e+10  0.006127
+1614  2023-10-20  10.55  10.67  ...  5.576186e+08       1.940555e+10  0.002711
+
+[1615 rows x 9 columns]
 ```
 
-### Search
+### 搜索接口
 
-AKShare ships an offline interface registry, so you can look up an interface by
-keyword without leaving Python and without any network request. This is
-especially handy for LLM-driven programs that need to resolve a description into
-a callable interface name.
+AKShare 自带一份离线的接口登记，不必离开 Python、也不需要联网，就能按关键词查到接口。由大模型驱动的程序需要把一句描述对应到可调用的接口名时，这一功能尤其有用。
 
-Code:
+代码：
 
 ```python
 import akshare as ak
@@ -114,105 +138,111 @@ import akshare as ak
 search_df = ak.search("可转债 实时行情", limit=5)
 print(search_df)
 
-# full metadata of a single interface: params, output columns and a usage example
+# 单个接口的完整信息：参数、输出字段与调用示例
 interface_info_dict = ak.interface_info("bond_cb_jsl")
 print(interface_info_dict)
 ```
 
-Output:
+输出：
 
 ```
-                      接口名    类目                                                       描述  有无文档   匹配分
-0             bond_cb_jsl  bond  集思录可转债实时数据，包含行情数据（涨跌幅，成交量和换手率等）及可转债基本信息（转股价，溢价率和到期收益率等）  True  27.0
-1      bond_zh_hs_cov_min  bond                                           东方财富网-可转债-分时行情  True  20.0
-2  bond_zh_hs_cov_pre_min  bond                                      东方财富网-可转债-分时行情-盘前分时  True  20.0
-3     bond_cov_comparison  bond                                   东方财富网-行情中心-债券市场-可转债比价表  True  17.0
-4        fund_etf_spot_em  fund                                            东方财富-ETF 实时行情  True  17.0
+                     接口名    类目                                                       描述  有无文档   匹配分
+0  bond_cb_realtime_sina  bond                                             新浪财经-沪深可转债数据  True  34.5
+1            bond_cb_jsl  bond  集思录可转债实时数据，包含行情数据（涨跌幅，成交量和换手率等）及可转债基本信息（转股价，溢价率和到期收益率等）  True  28.5
+2        bond_cb_info_em  bond                                    东方财富网-数据中心-新股数据-可转债详情  True  15.0
+3        bond_cb_list_em  bond                                 东方财富网-数据中心-新股数据-可转债数据一览表  True  15.0
+4       bond_cb_list_ths  bond                                             同花顺-数据中心-可转债  True  15.0
 ```
 
-Passing a full interface name always ranks that interface first, which makes it
-a reliable way to confirm a half-remembered name. Note this is keyword matching
-rather than semantic search — see the
-[interface search docs](https://akshare.akfamily.xyz/registry.html) for what it
-can and cannot do.
+传入完整的接口名时，该接口总是排在第一位，可以用来确认一个记不太清的名称。搜索是关键词匹配而不是语义检索，能做什么、不能做什么见[接口检索文档](https://akshare.akfamily.xyz/search.html)。
 
-### Plot
+### 接口命名
 
-Code:
+接口名的结构是 `<类目>_<市场或主体>_<主题>_<数据源>`。以 `stock_zh_a_hist_em` 为例：类目 `stock`，市场 `zh_a`，主题 `hist`（历史行情），数据源 `em`（东方财富）。
+
+- 第一段是 `ak.list_categories()` 返回的 15 个类目之一：`stock`、`index`、`fund`、`futures`、`option`、`bond`、`fx`、`macro`、`interest_rate`、`spot`、`energy`、`crypto`、`calendar`、`research`、`alternative`
+- 最后一段通常是数据源，如 `em`、`sina`、`ths`、`tx`、`cninfo`、`sse`、`szse`，同一数据来自不同数据源时，接口名只有后缀不同
+- 行情接口中，名称里的 `daily` 表示只有日线；带 `period` 参数（`daily`、`weekly`、`monthly`）的接口叫 `hist`，如 `stock_zh_a_hist_em` 和 `stock_zh_a_hist_sina`
+
+### 从 1.20.41 之前的版本升级
+
+1.20.41 至 1.20.54 把所有接口统一到上面的命名规则：约 320 个接口改名（如 `stock_zh_a_hist` 改为 `stock_zh_a_hist_em`，`stock_zh_index_daily` 改为 `index_zh_daily_sina`），少数参数统一为 `symbol`、`date`、`start_date`、`end_date`，上游数据源已关闭的接口被移除。旧名称没有保留为别名，但调用时会提示去向：
 
 ```python
 import akshare as ak
-import mplfinance as mpf  # Please install mplfinance as follows: pip install mplfinance
 
-stock_us_daily_df = ak.stock_us_daily(symbol="AAPL", adjust="qfq")
-stock_us_daily_df = stock_us_daily_df.set_index(["date"])
-stock_us_daily_df = stock_us_daily_df["2020-04-01": "2020-04-29"]
-mpf.plot(stock_us_daily_df, type="candle", mav=(3, 6, 9), volume=True, show_nontrading=False)
+ak.stock_zh_a_hist(symbol="000001")
+# AttributeError: stock_zh_a_hist 已在 1.20.46 更名为 stock_zh_a_hist_em，请改用 ak.stock_zh_a_hist_em；…
+
+ak.renamed_info("stock_zh_a_hist")
+# {'name': 'stock_zh_a_hist', 'status': 'renamed', 'new_name': 'stock_zh_a_hist_em', 'version': '1.20.46', 'url': '…'}
 ```
 
-## Features
+用旧名称调用 `ak.search` 时，现在的名称也排在第一位。完整的新旧名称对照见[更新日志](https://akshare.akfamily.xyz/changelog.html#changelog-rename)末尾的接口更名一览表。
 
-- **Ease of use**: Just one line code to fetch the data;
-- **Extensible**: Easy to customize your own code with other application;
-- **Powerful**: Python ecosystem.
+## 特点
 
-## Tutorials
+- **简单易用**：一行代码获取数据
+- **便于扩展**：容易与其他程序结合，定制自己的代码
+- **生态丰富**：依托 Python 的数据科学生态
 
-1. [Overview](https://akshare.akfamily.xyz/introduction.html)
-2. [Installation](https://akshare.akfamily.xyz/installation.html)
-3. [Interface Search](https://akshare.akfamily.xyz/registry.html)
-4. [Tutorial](https://akshare.akfamily.xyz/tutorial.html)
-5. [Data Dict](https://akshare.akfamily.xyz/data/index.html)
-6. [Indicator](https://akshare.akfamily.xyz/indicator.html)
-7. [Data Tips](https://akshare.akfamily.xyz/data_tips.html)
-8. [Trade](https://akshare.akfamily.xyz/trade.html)
+## 教程
 
-## Contribution
+1. [项目概览](https://akshare.akfamily.xyz/introduction.html)
+2. [安装指导](https://akshare.akfamily.xyz/installation.html)
+3. [接口检索](https://akshare.akfamily.xyz/search.html)
+4. [AI 助手（MCP）](https://akshare.akfamily.xyz/mcp.html)
+5. [快速入门](https://akshare.akfamily.xyz/tutorial.html)
+6. [数据字典](https://akshare.akfamily.xyz/data/index.html)
+7. [量化指标](https://akshare.akfamily.xyz/indicator.html)
+8. [常见问题](https://akshare.akfamily.xyz/faq.html)
+9. [实盘交易](https://akshare.akfamily.xyz/trade.html)
 
-[AKShare](https://github.com/akfamily/akshare) is still under development, feel free to open issues and pull requests:
+## 参与贡献
 
-- Report or fix bugs
-- Require or publish interface
-- Write or fix documentation
-- Add test cases
+[AKShare](https://github.com/akfamily/akshare) 仍在持续开发中，欢迎提交 issue 和 pull request：
 
-See the [contributing guide](https://akshare.akfamily.xyz/contributing.html) before
-opening a pull request.
+- 报告或修复问题
+- 提出需求或贡献新接口
+- 撰写或修订文档
+- 补充测试用例
 
-> Notice: We use [Ruff](https://github.com/astral-sh/ruff) to format the code
+提交 pull request 之前请先阅读[贡献指南](https://akshare.akfamily.xyz/contributing.html)。
 
-## Statement
+> 说明：本项目使用 [Ruff](https://github.com/astral-sh/ruff) 格式化代码
 
-1. All data provided by [AKShare](https://github.com/akfamily/akshare) is just for academic research purpose;
-2. The data provided by [AKShare](https://github.com/akfamily/akshare) is for reference only and does not constitute any investment proposal;
-3. Any investor based on [AKShare](https://github.com/akfamily/akshare) research should pay more attention to data risk;
-4. [AKShare](https://github.com/akfamily/akshare) will insist on providing open-source financial data;
-5. Based on some uncontrollable factors, some data interfaces in [AKShare](https://github.com/akfamily/akshare) may be removed;
-6. Please follow the relevant open-source protocol used by [AKShare](https://github.com/akfamily/akshare);
-7. Provide HTTP API for the person who uses other program language: [AKTools](https://aktools.readthedocs.io/).
+## 声明
 
-## Show your style
+1. [AKShare](https://github.com/akfamily/akshare) 提供的数据仅供学术研究使用；
+2. [AKShare](https://github.com/akfamily/akshare) 提供的数据仅供参考，不构成任何投资建议；
+3. 基于 [AKShare](https://github.com/akfamily/akshare) 做研究的投资者应当注意数据风险；
+4. [AKShare](https://github.com/akfamily/akshare) 将坚持提供开源的财经数据；
+5. 受不可控因素影响，[AKShare](https://github.com/akfamily/akshare) 的部分数据接口可能被移除；
+6. 请遵守 [AKShare](https://github.com/akfamily/akshare) 使用的开源协议；
+7. 为其他编程语言和 AI 助手提供 HTTP API 与 MCP 服务：[AKTools](https://aktools.akfamily.xyz/)。
 
-Use the badge in your project's README.md:
+## 展示徽章
+
+在项目的 README.md 中使用徽章：
 
 ```markdown
 [![Data: akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
 ```
 
-Using the badge in README.rst:
+在 README.rst 中使用徽章：
 
 ```
 .. image:: https://img.shields.io/badge/Data%20Science-AKShare-green
     :target: https://github.com/akfamily/akshare
 ```
 
-Looks like this:
+显示效果：
 
 [![Data: akshare](https://img.shields.io/badge/Data%20Science-AKShare-green)](https://github.com/akfamily/akshare)
 
-## Citation
+## 引用
 
-Please use this **bibtex** if you want to cite this repository in your publications:
+在论文或出版物中引用本项目时，请使用下面的 **bibtex**：
 
 ```markdown
 @misc{akshare,
@@ -225,72 +255,70 @@ Please use this **bibtex** if you want to cite this repository in your publicati
 }
 ```
 
-## Acknowledgement
+## 致谢
 
-Special thanks [FuShare](https://github.com/LowinLi/fushare) for the opportunity of learning from the project;
+特别感谢 [FuShare](https://github.com/LowinLi/fushare) 项目提供的学习机会；
 
-Special thanks [TuShare](https://github.com/waditu/tushare) for the opportunity of learning from the project;
+特别感谢 [TuShare](https://github.com/waditu/tushare) 项目提供的学习机会；
 
-Thanks for the data provided by [东方财富网站](http://data.eastmoney.com);
+感谢 [东方财富网站](http://data.eastmoney.com) 提供的数据；
 
-Thanks for the data provided by [新浪财经网站](https://finance.sina.com.cn);
+感谢 [新浪财经网站](https://finance.sina.com.cn) 提供的数据；
 
-Thanks for the data provided by [金十数据网站](https://www.jin10.com/);
+感谢 [金十数据网站](https://www.jin10.com/) 提供的数据；
 
-Thanks for the data provided by [生意社网站](http://www.100ppi.com/);
+感谢 [生意社网站](http://www.100ppi.com/) 提供的数据；
 
-Thanks for the data provided by [中国银行间市场交易商协会网站](http://www.nafmii.org.cn/);
+感谢 [中国银行间市场交易商协会网站](http://www.nafmii.org.cn/) 提供的数据；
 
-Thanks for the data provided by [99期货网站](http://www.99qh.com/);
+感谢 [99期货网站](http://www.99qh.com/) 提供的数据；
 
-Thanks for the data provided by [中国外汇交易中心暨全国银行间同业拆借中心网站](http://www.chinamoney.com.cn/chinese/);
+感谢 [中国外汇交易中心暨全国银行间同业拆借中心网站](http://www.chinamoney.com.cn/chinese/) 提供的数据；
 
-Thanks for the data provided by [和讯财经网站](http://www.hexun.com/);
+感谢 [和讯财经网站](http://www.hexun.com/) 提供的数据；
 
-Thanks for the data provided by [DACHENG-XIU 网站](https://dachxiu.chicagobooth.edu/);
+感谢 [DACHENG-XIU 网站](https://dachxiu.chicagobooth.edu/) 提供的数据；
 
-Thanks for the data provided by [上海证券交易所网站](http://www.sse.com.cn/assortment/options/price/);
+感谢 [上海证券交易所网站](http://www.sse.com.cn/assortment/options/price/) 提供的数据；
 
-Thanks for the data provided by [深证证券交易所网站](http://www.szse.cn/);
+感谢 [深圳证券交易所网站](http://www.szse.cn/) 提供的数据；
 
-Thanks for the data provided by [北京证券交易所网站](http://www.bse.cn/);
+感谢 [北京证券交易所网站](http://www.bse.cn/) 提供的数据；
 
-Thanks for the data provided by [中国金融期货交易所网站](http://www.cffex.com.cn/);
+感谢 [中国金融期货交易所网站](http://www.cffex.com.cn/) 提供的数据；
 
-Thanks for the data provided by [上海期货交易所网站](http://www.shfe.com.cn/);
+感谢 [上海期货交易所网站](http://www.shfe.com.cn/) 提供的数据；
 
-Thanks for the data provided by [大连商品交易所网站](http://www.dce.com.cn/);
+感谢 [大连商品交易所网站](http://www.dce.com.cn/) 提供的数据；
 
-Thanks for the data provided by [郑州商品交易所网站](http://www.czce.com.cn/);
+感谢 [郑州商品交易所网站](http://www.czce.com.cn/) 提供的数据；
 
-Thanks for the data provided by [上海国际能源交易中心网站](http://www.ine.com.cn/);
+感谢 [上海国际能源交易中心网站](http://www.ine.com.cn/) 提供的数据；
 
-Thanks for the data provided by [Timeanddate 网站](https://www.timeanddate.com/);
+感谢 [Timeanddate 网站](https://www.timeanddate.com/) 提供的数据；
 
-Thanks for the data provided by [河北省空气质量预报信息发布系统网站](http://218.11.10.130:8080/);
+感谢 [河北省空气质量预报信息发布系统网站](http://218.11.10.130:8080/) 提供的数据；
 
-Thanks for the data provided by [Economic Policy Uncertainty 网站](https://www.policyuncertainty.com/);
+感谢 [Economic Policy Uncertainty 网站](https://www.policyuncertainty.com/) 提供的数据；
 
-Thanks for the data provided by 申万指数网站；
+感谢 申万指数网站 提供的数据；
 
-Thanks for the data provided by [真气网网站](https://www.zq12369.com/);
+感谢 [真气网网站](https://www.zq12369.com/) 提供的数据；
 
-Thanks for the data provided by [财富网站](http://www.fortunechina.com/);
+感谢 [财富网站](http://www.fortunechina.com/) 提供的数据；
 
-Thanks for the data provided by [中国证券投资基金业协会网站](http://gs.amac.org.cn/);
+感谢 [中国证券投资基金业协会网站](http://gs.amac.org.cn/) 提供的数据；
 
-Thanks for the data provided by [Expatistan 网站](https://www.expatistan.com/cost-of-living);
+感谢 [Expatistan 网站](https://www.expatistan.com/cost-of-living) 提供的数据；
 
-Thanks for the data provided by [北京市碳排放权电子交易平台网站](https://www.bjets.com.cn/article/jyxx/);
+感谢 [北京市碳排放权电子交易平台网站](https://www.bjets.com.cn/article/jyxx/) 提供的数据；
 
-Thanks for the data provided by [国家金融与发展实验室网站](http://www.nifd.cn/);
+感谢 [国家金融与发展实验室网站](http://www.nifd.cn/) 提供的数据；
 
-Thanks for the data provided by [义乌小商品指数网站](https://www.ywindex.com/);
+感谢 [义乌小商品指数网站](https://www.ywindex.com/) 提供的数据；
 
-Thanks for the data provided by [百度迁徙网站](https://qianxi.baidu.com/?from=shoubai#city=0);
+感谢 [百度迁徙网站](https://qianxi.baidu.com/?from=shoubai#city=0) 提供的数据；
 
-Thanks for the data provided by [思知网站](https://www.ownthink.com/);
+感谢 [思知网站](https://www.ownthink.com/) 提供的数据；
 
-Thanks for the data provided by [Currencyscoop 网站](https://currencyscoop.com/);
-
-Thanks for the data provided by [新加坡交易所网站](https://www.sgx.com/zh-hans/research-education/derivatives);
+感谢 [新加坡交易所网站](https://www.sgx.com/zh-hans/research-education/derivatives) 提供的数据。

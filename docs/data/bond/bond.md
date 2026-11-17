@@ -1,7 +1,8 @@
-# [AKShare](https://github.com/akfamily/akshare) 债券数据
+# 债券数据
 
 ## 债券基础信息
 
+(bond_info_cm)=
 ### 债券查询
 
 接口：bond_info_cm
@@ -17,7 +18,7 @@
 | bond_name   | str | bond_name=""；默认为空                                      |
 | bond_code   | str | bond_code=""；默认为空                                      |
 | bond_issue  | str | bond_issue=""；默认为空，通过 ak.bond_info_cm_query() 查询相关参数  |
-| bond_type   | str | bond_type=""；默认为空，通过 ak.bond_info_cm_query() 查询相关参数   |
+| bond_type   | str | bond_type=""；通过 ak.bond_info_cm_query(symbol="债券类型") 查询相关参数；中国货币网要求必须指定债券类型，为空时须传入 bond_name 或 bond_code，此时依次按各债券类型查询，查询较慢 |
 | coupon_type | str | coupon_type=""；默认为空，通过 ak.bond_info_cm_query() 查询相关参数 |
 | issue_year  | str | issue_year=""；默认为空                                     |
 | underwriter | str | underwriter=""；默认为空，通过 ak.bond_info_cm_query() 查询相关参数 |
@@ -27,13 +28,13 @@
 
 | 名称       | 类型     | 描述  |
 |----------|--------|-----|
-| 债券简称     | object | -   |
-| 债券代码     | object | -   |
-| 发行人/受托机构 | object | -   |
-| 债券类型     | object | -   |
-| 发行日期     | object | -   |
-| 最新债项评级   | object | -   |
-| 查询代码     | object | -   |
+| 债券简称     | str    | -   |
+| 债券代码     | str    | -   |
+| 发行人/受托机构 | str    | -   |
+| 债券类型     | str    | -   |
+| 发行日期     | str    | -   |
+| 最新债项评级   | str    | -   |
+| 查询代码     | str    | -   |
 
 接口示例
 
@@ -53,6 +54,76 @@ print(bond_info_cm_df)
 2  19万林投资CP001  041900126  重庆万林投资发展有限公司  短期融资券  2019-03-25    A-1  695327xh9n
 ```
 
+(bond_info_cm_query)=
+### 信息查询-查询条件
+
+接口：bond_info_cm_query
+
+目标地址：https://www.chinamoney.com.cn/chinese/scsjzqxx/
+
+描述：中国外汇交易中心-债券信息查询可用的查询条件及其代码，用于填写 bond_info_cm 的参数
+
+限量：单次返回指定条件的全部可选值
+
+输入参数
+
+| 名称     | 类型  | 描述                                                       |
+|--------|-----|----------------------------------------------------------|
+| symbol | str | symbol="债券类型"；choice of {"主承销商", "债券类型", "息票类型", "发行年份"} |
+
+输出参数
+
+| 名称   | 类型  | 描述 |
+|------|-----|----|
+| name | str | -  |
+| code | str | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+bond_info_cm_query_df = ak.bond_info_cm_query(symbol="债券类型")
+print(bond_info_cm_query_df)
+```
+
+数据示例
+
+```
+           name    code
+0            国债  100001
+1        政策性金融债  100003
+2           企业债  100004
+3           次级债  100005
+4         短期融资券  100006
+5         普通金融债  100007
+6       国际开发机构债  100008
+7         混合资本债  100009
+8          中期票据  100010
+9         地方政府债  100011
+10    证券公司短期融资券  100024
+11         集合票据  100025
+12     政府支持机构债券  100027
+13       超短期融资券  100029
+14         同业存单  100041
+15       二级资本工具  100054
+16       项目收益票据  100055
+17    保险公司资本补充债  100056
+18       项目收益债券  100057
+19         大额存单  100058
+20     信用风险缓释凭证  100060
+21  外国主权政府人民币债券  100061
+22  外国地方政府人民币债券  100062
+23       资产支持票据  100072
+24     绿色债务融资工具  100073
+25    无固定期限资本债券  100083
+26        标准化票据  100084
+27       资产支持证券  999999
+28       信用联结票据  100081
+29    TLAC非资本债券  100086
+```
+
+(bond_info_detail_cm)=
 ### 债券基础信息
 
 接口：bond_info_detail_cm
@@ -65,40 +136,41 @@ print(bond_info_cm_df)
 
 | 名称     | 类型  | 描述                                                 |
 |--------|-----|----------------------------------------------------|
-| symbol | str | symbol="19万林投资CP001"；通过 ak.bond_info_cm() 查询 债券简称 |
+| symbol | str | symbol="24国开10"；债券简称，可通过 ak.bond_info_cm() 查询 |
 
 输出参数
 
 | 名称    | 类型     | 描述  |
 |-------|--------|-----|
-| name  | object | -   |
-| value | object | -   |
+| name  | str    | -   |
+| value | str    | -   |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_info_detail_cm_df = ak.bond_info_detail_cm(symbol="19万林投资CP001")
+bond_info_detail_cm_df = ak.bond_info_detail_cm(symbol="24国开10")
 print(bond_info_detail_cm_df)
 ```
 
 数据示例
 
 ```
-        name                       value
-0        bondFullName  重庆万林投资发展有限公司2019年度第一期短期融资券
-1     bondDefinedCode                  695327xh9n
-2            bondName                 19万林投资CP001
-3            bondCode                   041900126
-4            isinCode                         ---
-..                ...                         ...
-59        chrgngMthds                         ---
-60             crdtEv                         ---
-61     brchStlmntMthd                         ---
-62  rgstrtnCnfrmtnDay                         ---
-63             inptTp                           0
-[64 rows x 2 columns]
+                 name               value
+0        bondFullName  国家开发银行2024年第十期金融债券
+1     bondDefinedCode          beced3rkhi
+2            bondName              24国开10
+3            bondCode              240210
+4            isinCode                 ---
+..                ...                 ...
+58        chrgngMthds                 ---
+59             crdtEv                 ---
+60     brchStlmntMthd                 ---
+61  rgstrtnCnfrmtnDay                 ---
+62             inptTp                   0
+
+[63 rows x 2 columns]
 ```
 
 ## 债券基础名词
@@ -113,6 +185,7 @@ print(bond_info_detail_cm_df)
 
 ## 上交所债券
 
+(bond_cash_summary_sse)=
 ### 债券现券市场概览
 
 接口：bond_cash_summary_sse
@@ -133,7 +206,7 @@ print(bond_info_detail_cm_df)
 
 | 名称   | 类型      | 描述       |
 |------|---------|----------|
-| 债券现货 | object  | -        |
+| 债券现货 | str     | -        |
 | 托管只数 | int64   | -        |
 | 托管市值 | float64 | 注意单位：亿元 |
 | 托管面值 | float64 | 注意单位：亿元 |
@@ -164,6 +237,7 @@ print(bond_cash_summary_sse_df)
 9         合计  20469  132102.75  131997.40  2021-01-11
 ```
 
+(bond_deal_summary_sse)=
 ### 债券成交概览
 
 接口：bond_deal_summary_sse
@@ -184,7 +258,7 @@ print(bond_cash_summary_sse_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 债券类型   | object  | -        |
+| 债券类型   | str     | -        |
 | 当日成交笔数 | int64   | -        |
 | 当日成交金额 | float64 | 注意单位：万元 |
 | 当年成交笔数 | int64   | -        |
@@ -222,6 +296,7 @@ print(bond_summary_sse_df)
 
 ## 债券基础数据
 
+(bond_debt_nafmii)=
 ### 银行间市场债券发行基础数据
 
 接口：bond_debt_nafmii
@@ -242,13 +317,13 @@ print(bond_summary_sse_df)
 
 | 名称      | 类型      | 描述      |
 |---------|---------|---------|
-| 债券名称    | object  | -       |
-| 品种      | object  | -       |
-| 注册或备案   | object  | -       |
+| 债券名称    | str     | -       |
+| 品种      | str     | -       |
+| 注册或备案   | str     | -       |
 | 金额      | float64 | 注意单位：亿元 |
-| 注册通知书文号 | object  | -       |
+| 注册通知书文号 | str     | -       |
 | 更新日期    | object  | -       |
-| 项目状态    | object  | -       |
+| 项目状态    | str     | -       |
 
 接口示例
 
@@ -318,6 +393,7 @@ print(bond_debt_nafmii_df)
 
 ## 中国债券市场行情数据
 
+(bond_spot_quote)=
 ### 现券市场做市报价
 
 接口：bond_spot_quote
@@ -338,8 +414,8 @@ print(bond_debt_nafmii_df)
 
 | 名称    | 类型      | 描述      |
 |-------|---------|---------|
-| 报价机构  | object  |         |
-| 债券简称  | object  |         |
+| 报价机构  | str     |         |
+| 债券简称  | str     |         |
 | 买入净价  | float64 | 注意单位：元 |
 | 卖出净价  | float64 | 注意单位：元 |
 | 买入收益率 | float64 | 注意单位：% |
@@ -375,6 +451,7 @@ print(bond_spot_quote_df)
 14      平安证券  18进出03  102.35  102.52  2.295  2.1000
 ```
 
+(bond_spot_deal)=
 ### 现券市场成交行情
 
 接口：bond_spot_deal
@@ -395,7 +472,7 @@ print(bond_spot_quote_df)
 
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
-| 债券简称  | object  | -        |
+| 债券简称  | str     | -        |
 | 成交净价  | float64 | 注意单位：元  |
 | 最新收益率 | float64 | 注意单位：%  |
 | 涨跌    | float64 | 注意单位：BP |
@@ -429,6 +506,7 @@ print(bond_spot_deal_df)
 [1780 rows x 6 columns]
 ```
 
+(bond_china_yield)=
 ### 国债及其他债券收益率曲线
 
 接口：bond_china_yield
@@ -450,7 +528,7 @@ print(bond_spot_deal_df)
 
 | 名称   | 类型      | 描述  |
 |------|---------|-----|
-| 曲线名称 | object  |     |
+| 曲线名称 | str     |     |
 | 日期   | object  |     |
 | 3月   | float64 |     |
 | 6月   | float64 |     |
@@ -490,9 +568,10 @@ print(bond_china_yield_df)
 
 ## 沪深债券
 
+(bond_zh_hs_realtime_sina)=
 ### 实时行情数据
 
-接口：bond_zh_hs_spot
+接口：bond_zh_hs_realtime_sina
 
 目标地址：https://vip.stock.finance.sina.com.cn/mkt/#hs_z
 
@@ -511,7 +590,7 @@ print(bond_china_yield_df)
 
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -530,31 +609,32 @@ print(bond_china_yield_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_spot_df = ak.bond_zh_hs_spot(start_page="1", end_page="5")
-print(bond_zh_hs_spot_df)
+bond_zh_hs_realtime_sina_df = ak.bond_zh_hs_realtime_sina(start_page="1", end_page="5")
+print(bond_zh_hs_realtime_sina_df)
 ```
 
 数据示例
 
 ```
-      代码      名称      最新价   涨跌额  ...   最高       最低    成交量   成交额
-0    sh010107   21国债⑺  100.010  0.00  ...    0.000    0.000      0        0
-1    sh010303   03国债⑶  100.010  0.00  ...    0.000    0.000      0        0
-2    sh010504   05国债⑷  102.396  0.05  ...  102.397  102.395  10390  1063895
-3    sh010512   05国债⑿  100.050  0.00  ...    0.000    0.000      0        0
-4    sh010609   06国债⑼  100.000  0.00  ...    0.000    0.000      0        0
-..        ...     ...      ...   ...  ...      ...      ...    ...      ...
-395  sh020418  21贴债21   99.550  0.00  ...    0.000    0.000      0        0
-396  sh020419  21贴债22   99.560  0.00  ...    0.000    0.000      0        0
-397  sh020420  21贴债23   99.570  0.00  ...    0.000    0.000      0        0
-398  sh020421  21贴债24   99.560  0.00  ...    0.000    0.000      0        0
-399  sh020422  21贴债25   99.030  0.00  ...    0.000    0.000      0        0
+           代码      名称     最新价  涨跌额  涨跌幅  ...   今开   最高   最低  成交量  成交额
+0    bj810011    优机定转    0.00  0.0  0.0  ...  0.0  0.0  0.0    0    0
+1    bj810013    万通定转    0.00  0.0  0.0  ...  0.0  0.0  0.0    0    0
+2    bj810014    莱特定转    0.00  0.0  0.0  ...  0.0  0.0  0.0    0    0
+3    sh010107   21国债⑺  100.01  0.0  0.0  ...  0.0  0.0  0.0    0    0
+4    sh010303   03国债⑶  100.01  0.0  0.0  ...  0.0  0.0  0.0    0    0
+..        ...     ...     ...  ...  ...  ...  ...  ...  ...  ...  ...
+395  sh020320  19贴债43   98.80  0.0  0.0  ...  0.0  0.0  0.0    0    0
+396  sh020325  19贴债48   98.74  0.0  0.0  ...  0.0  0.0  0.0    0    0
+397  sh020331  19贴债54   98.79  0.0  0.0  ...  0.0  0.0  0.0    0    0
+398  sh020334  20贴债01   99.53  0.0  0.0  ...  0.0  0.0  0.0    0    0
+399  sh020335  20贴债02   99.01  0.0  0.0  ...  0.0  0.0  0.0    0    0
 [400 rows x 13 columns]
 ```
 
+(bond_zh_hs_daily_sina)=
 ### 历史行情数据
 
-接口：bond_zh_hs_daily
+接口：bond_zh_hs_daily_sina
 
 目标地址：https://money.finance.sina.com.cn/bond/quotes/sh019315.html
 
@@ -584,8 +664,8 @@ print(bond_zh_hs_spot_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_daily_df = ak.bond_zh_hs_daily(symbol="sh010107")
-print(bond_zh_hs_daily_df)
+bond_zh_hs_daily_sina_df = ak.bond_zh_hs_daily_sina(symbol="sh010107")
+print(bond_zh_hs_daily_sina_df)
 ```
 
 数据示例
@@ -608,6 +688,7 @@ print(bond_zh_hs_daily_df)
 
 ## 沪深可转债
 
+(bond_cb_profile_sina)=
 ### 可转债-详情资料
 
 接口：bond_cb_profile_sina
@@ -628,8 +709,8 @@ print(bond_zh_hs_daily_df)
 
 | 名称    | 类型     | 描述 |
 |-------|--------|----|
-| item  | object | -  |
-| value | object | -  |
+| item  | str    | -  |
+| value | str    | -  |
 
 接口示例
 
@@ -671,6 +752,7 @@ print(bond_cb_profile_sina_df)
 24  外部信用增级方式                                                 --
 ```
 
+(bond_cb_summary_sina)=
 ### 可转债-债券概况
 
 接口：bond_cb_summary_sina
@@ -691,8 +773,8 @@ print(bond_cb_profile_sina_df)
 
 | 名称    | 类型     | 描述 |
 |-------|--------|----|
-| item  | object | -  |
-| value | object | -  |
+| item  | str    | -  |
+| value | str    | -  |
 
 接口示例
 
@@ -724,9 +806,10 @@ print(bond_cb_summary_sina_df)
 14        凸性          --
 ```
 
+(bond_cb_realtime_sina)=
 ### 实时行情数据
 
-接口：bond_zh_hs_cov_spot
+接口：bond_cb_realtime_sina
 
 目标地址：https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z
 
@@ -751,8 +834,8 @@ print(bond_cb_summary_sina_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_cov_spot_df = ak.bond_zh_hs_cov_spot()
-print(bond_zh_hs_cov_spot_df)
+bond_cb_realtime_sina_df = ak.bond_cb_realtime_sina()
+print(bond_cb_realtime_sina_df)
 ```
 
 数据示例
@@ -773,9 +856,10 @@ print(bond_zh_hs_cov_spot_df)
 [560 rows x 15 columns]
 ```
 
+(bond_cb_daily_sina)=
 ### 历史行情数据-日频
 
-接口：bond_zh_hs_cov_daily
+接口：bond_cb_daily_sina
 
 目标地址：https://biz.finance.sina.com.cn/suggest/lookup_n.php?q=sh110048
 
@@ -805,8 +889,8 @@ print(bond_zh_hs_cov_spot_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_cov_daily_df = ak.bond_zh_hs_cov_daily(symbol="sz128039")
-print(bond_zh_hs_cov_daily_df)
+bond_cb_daily_sina_df = ak.bond_cb_daily_sina(symbol="sz128039")
+print(bond_cb_daily_sina_df)
 ```
 
 数据示例
@@ -827,9 +911,10 @@ print(bond_zh_hs_cov_daily_df)
 [1375 rows x 6 columns]
 ```
 
+(bond_cb_hist_min_em)=
 ### 历史行情数据-分时
 
-接口：bond_zh_hs_cov_min
+接口：bond_cb_hist_min_em
 
 目标地址：https://quote.eastmoney.com/concept/sz128039.html
 
@@ -865,8 +950,8 @@ print(bond_zh_hs_cov_daily_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_cov_min_df = ak.bond_zh_hs_cov_min(symbol="sz123124", period='1', adjust='', start_date="1979-09-01 09:32:00", end_date="2222-01-01 09:32:00")
-print(bond_zh_hs_cov_min_df)
+bond_cb_hist_min_em_df = ak.bond_cb_hist_min_em(symbol="sz123124", period='1', adjust='', start_date="1979-09-01 09:32:00", end_date="2222-01-01 09:32:00")
+print(bond_cb_hist_min_em_df)
 ```
 
 数据示例-1分钟数据
@@ -907,8 +992,8 @@ print(bond_zh_hs_cov_min_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_cov_min_df = ak.bond_zh_hs_cov_min(symbol="sz123124", period='5', adjust='hfq', start_date="2021-09-01 09:32:00", end_date="2021-09-06 09:32:00")
-print(bond_zh_hs_cov_min_df)
+bond_cb_hist_min_em_df = ak.bond_cb_hist_min_em(symbol="sz123124", period='5', adjust='hfq', start_date="2021-09-01 09:32:00", end_date="2021-09-06 09:32:00")
+print(bond_cb_hist_min_em_df)
 ```
 
 数据示例-其他
@@ -928,9 +1013,10 @@ print(bond_zh_hs_cov_min_df)
 1487  2021-11-02 15:00:00  120.018  120.099  ...    764406.0  0.10  0.12
 ```
 
+(bond_cb_pre_min_em)=
 ### 历史行情数据-盘前分时
 
-接口：bond_zh_hs_cov_pre_min
+接口：bond_cb_pre_min_em
 
 目标地址：https://quote.eastmoney.com/concept/sz128039.html
 
@@ -940,9 +1026,9 @@ print(bond_zh_hs_cov_min_df)
 
 输入参数
 
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
+| 名称     | 类型  | 描述 |
+|--------|-----|----|
+| symbol | str | symbol="sh113570"；转债代码，需带交易所前缀 sh 或 sz |
 
 输出参数
 
@@ -962,8 +1048,8 @@ print(bond_zh_hs_cov_min_df)
 ```python
 import akshare as ak
 
-bond_zh_hs_cov_pre_min_df = ak.bond_zh_hs_cov_pre_min(symbol="sh113570")
-print(bond_zh_hs_cov_pre_min_df)
+bond_cb_pre_min_em_df = ak.bond_cb_pre_min_em(symbol="sh113570")
+print(bond_cb_pre_min_em_df)
 ```
 
 数据示例
@@ -983,9 +1069,10 @@ print(bond_zh_hs_cov_pre_min_df)
 135  2022-07-27 11:30:00  128.81  128.78  ...    7    9016.0  128.4235
 ```
 
+(bond_cb_list_em)=
 ### 可转债数据一览表
 
-接口：bond_zh_cov
+接口：bond_cb_list_em
 
 目标地址：https://data.eastmoney.com/kzz/default.html
 
@@ -1003,33 +1090,33 @@ print(bond_zh_hs_cov_pre_min_df)
 
 | 名称          | 类型      | 描述       |
 |-------------|---------|----------|
-| 债券代码        | object  | -        |
-| 债券简称        | object  | -        |
+| 债券代码        | str     | -        |
+| 债券简称        | str     | -        |
 | 申购日期        | object  | -        |
-| 申购代码        | object  | -        |
+| 申购代码        | str     | -        |
 | 申购上限        | float64 | 注意单位：万元 |
-| 正股代码        | object  | -        |
-| 正股简称        | object  | -        |
+| 正股代码        | str     | -        |
+| 正股简称        | str     | -        |
 | 正股价         | float64 | -        |
 | 转股价         | float64 | -        |
 | 转股价值        | float64 | -        |
 | 债现价         | float64 | -        |
 | 转股溢价率       | float64 | 注意单位：%  |
 | 原股东配售-股权登记日 | float64 | -        |
-| 原股东配售-每股配售额 | object  | -        |
+| 原股东配售-每股配售额 | float64 | -        |
 | 发行规模        | float64 | 注意单位：亿元 |
 | 中签号发布日      | object  | -        |
 | 中签率         | float64 | 注意单位：%  |
 | 上市时间        | object  | -        |
-| 信用评级        | object  | -        |
+| 信用评级        | str     | -        |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_zh_cov_df = ak.bond_zh_cov()
-print(bond_zh_cov_df)
+bond_cb_list_em_df = ak.bond_cb_list_em()
+print(bond_cb_list_em_df)
 ```
 
 数据示例
@@ -1050,9 +1137,10 @@ print(bond_zh_cov_df)
 [920 rows x 19 columns]
 ```
 
+(bond_cb_info_em)=
 ### 可转债详情
 
-接口：bond_zh_cov_info
+接口：bond_cb_info_em
 
 目标地址：https://data.eastmoney.com/kzz/detail/123121.html
 
@@ -1071,15 +1159,15 @@ print(bond_zh_cov_df)
 
 | 名称   | 类型     | 描述        |
 |------|--------|-----------|
-| 债券代码 | object | 返回 67 个字段 |
+| 债券代码 | str    | 返回 67 个字段 |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_zh_cov_info_df = ak.bond_zh_cov_info(symbol="123121", indicator="基本信息")
-print(bond_zh_cov_info_df)
+bond_cb_info_em_df = ak.bond_cb_info_em(symbol="123121", indicator="基本信息")
+print(bond_cb_info_em_df)
 ```
 
 数据示例
@@ -1089,9 +1177,10 @@ print(bond_zh_cov_info_df)
 0        123121  123121.SZ       CNSESZ  ...                是         是           是
 ```
 
+(bond_cb_list_ths)=
 ### 可转债详情-同花顺
 
-接口：bond_zh_cov_info_ths
+接口：bond_cb_list_ths
 
 目标地址：https://data.10jqka.com.cn/ipo/bond/
 
@@ -1109,30 +1198,30 @@ print(bond_zh_cov_info_df)
 
 | 名称     | 类型      | 描述      |
 |--------|---------|---------|
-| 债券代码   | object  | -       |
-| 债券简称   | object  | -       |
+| 债券代码   | str     | -       |
+| 债券简称   | str     | -       |
 | 申购日期   | object  | -       |
-| 申购代码   | object  | -       |
-| 原股东配售码 | object  | -       |
+| 申购代码   | str     | -       |
+| 原股东配售码 | str     | -       |
 | 每股获配额  | float64 | -       |
 | 计划发行量  | float64 | -       |
 | 实际发行量  | float64 | -       |
 | 中签公布日  | object  | -       |
-| 中签号    | object  | -       |
+| 中签号    | str     | -       |
 | 上市日期   | object  | -       |
-| 正股代码   | object  | -       |
-| 正股简称   | object  | -       |
+| 正股代码   | str     | -       |
+| 正股简称   | str     | -       |
 | 转股价格   | float64 | -       |
 | 到期时间   | object  | -       |
-| 中签率    | object  | 注意单位：% |
+| 中签率    | str     | 注意单位：% |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_zh_cov_info_ths_df = ak.bond_zh_cov_info_ths()
-print(bond_zh_cov_info_ths_df)
+bond_cb_list_ths_df = ak.bond_cb_list_ths()
+print(bond_cb_list_ths_df)
 ```
 
 数据示例
@@ -1153,9 +1242,10 @@ print(bond_zh_cov_info_ths_df)
 [849 rows x 16 columns]
 ```
 
+(bond_cb_comparison_em)=
 ### 可转债比价表
 
-接口：bond_cov_comparison
+接口：bond_cb_comparison_em
 
 目标地址：https://quote.eastmoney.com/center/fullscreenlist.html#convertible_comparison
 
@@ -1174,33 +1264,33 @@ print(bond_zh_cov_info_ths_df)
 | 名称    | 类型      | 描述      |
 |-------|---------|---------|
 | 序号    | int32   | -       |
-| 转债代码  | object  | -       |
-| 转债名称  | object  | -       |
-| 转债最新价 | object  | -       |
-| 转债涨跌幅 | object  | 注意单位：% |
-| 正股代码  | object  | -       |
-| 正股名称  | object  | -       |
-| 正股最新价 | object  | -       |
-| 正股涨跌幅 | object  | 注意单位：% |
-| 转股价   | object  | -       |
-| 转股价值  | object  | -       |
-| 转股溢价率 | object  | 注意单位：% |
-| 纯债溢价率 | object  | 注意单位：% |
-| 回售触发价 | object  | -       |
-| 强赎触发价 | object  | -       |
-| 到期赎回价 | object  | -       |
+| 转债代码  | str     | -       |
+| 转债名称  | str     | -       |
+| 转债最新价 | str     | -       |
+| 转债涨跌幅 | str     | 注意单位：% |
+| 正股代码  | str     | -       |
+| 正股名称  | str     | -       |
+| 正股最新价 | str     | -       |
+| 正股涨跌幅 | str     | 注意单位：% |
+| 转股价   | str     | -       |
+| 转股价值  | str     | -       |
+| 转股溢价率 | str     | 注意单位：% |
+| 纯债溢价率 | str     | 注意单位：% |
+| 回售触发价 | str     | -       |
+| 强赎触发价 | str     | -       |
+| 到期赎回价 | str     | -       |
 | 纯债价值  | float64 | -       |
-| 开始转股日 | object  | -       |
-| 上市日期  | object  | -       |
-| 申购日期  | object  | -       |
+| 开始转股日 | str     | -       |
+| 上市日期  | str     | -       |
+| 申购日期  | str     | -       |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_cov_comparison_df = ak.bond_cov_comparison()
-print(bond_cov_comparison_df)
+bond_cb_comparison_em_df = ak.bond_cb_comparison_em()
+print(bond_cb_comparison_em_df)
 ```
 
 数据示例
@@ -1221,9 +1311,10 @@ print(bond_cov_comparison_df)
 [550 rows x 20 columns]
 ```
 
+(bond_cb_value_analysis_em)=
 ### 可转债价值分析
 
-接口：bond_zh_cov_value_analysis
+接口：bond_cb_value_analysis_em
 
 目标地址：https://data.eastmoney.com/kzz/detail/113527.html
 
@@ -1253,8 +1344,8 @@ print(bond_cov_comparison_df)
 ```python
 import akshare as ak
 
-bond_zh_cov_value_analysis_df = ak.bond_zh_cov_value_analysis(symbol="113527")
-print(bond_zh_cov_value_analysis_df)
+bond_cb_value_analysis_em_df = ak.bond_cb_value_analysis_em(symbol="113527")
+print(bond_cb_value_analysis_em_df)
 ```
 
 数据示例
@@ -1277,13 +1368,13 @@ print(bond_zh_cov_value_analysis_df)
 
 ### 可转债溢价率分析
 
-接口：bond_zh_cov_value_analysis
+接口：bond_cb_value_analysis_em
 
 目标地址：https://data.eastmoney.com/kzz/detail/113527.html
 
 描述：东方财富网-行情中心-新股数据-可转债数据-可转债溢价率分析
 
-限量：单次返回所有可转债溢价率分析数据；此接口同 bond_zh_cov_value_analysis
+限量：单次返回所有可转债溢价率分析数据；此接口同 bond_cb_value_analysis_em
 
 输入参数
 
@@ -1307,8 +1398,8 @@ print(bond_zh_cov_value_analysis_df)
 ```python
 import akshare as ak
 
-bond_zh_cov_value_analysis_df = ak.bond_zh_cov_value_analysis(symbol="113527")
-print(bond_zh_cov_value_analysis_df)
+bond_cb_value_analysis_em_df = ak.bond_cb_value_analysis_em(symbol="113527")
+print(bond_cb_value_analysis_em_df)
 ```
 
 数据示例
@@ -1330,9 +1421,10 @@ print(bond_zh_cov_value_analysis_df)
 
 ## 质押式回购
 
+(bond_repo_sh_em)=
 ### 上证质押式回购
 
-接口：bond_sh_buy_back_em
+接口：bond_repo_sh_em
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#bond_sh_buyback
 
@@ -1351,7 +1443,7 @@ print(bond_zh_cov_value_analysis_df)
 | 名称  | 类型      | 描述 |
 |-----|---------|----|
 | 序号  | int64   | -  |
-| 代码  | object  | -  |
+| 代码  | str     | -  |
 | 名称  | object  | -  |
 | 最新价 | float64 | -  |
 | 涨跌额 | float64 | -  |
@@ -1368,8 +1460,8 @@ print(bond_zh_cov_value_analysis_df)
 ```python
 import akshare as ak
 
-bond_sh_buy_back_em_df = ak.bond_sh_buy_back_em()
-print(bond_sh_buy_back_em_df)
+bond_repo_sh_em_df = ak.bond_repo_sh_em()
+print(bond_repo_sh_em_df)
 ```
 
 数据示例
@@ -1388,9 +1480,10 @@ print(bond_sh_buy_back_em_df)
 [9 rows x 12 columns]
 ```
 
+(bond_repo_sz_em)=
 ### 深证质押式回购
 
-接口：bond_sz_buy_back_em
+接口：bond_repo_sz_em
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#bond_sz_buyback
 
@@ -1409,7 +1502,7 @@ print(bond_sh_buy_back_em_df)
 | 名称  | 类型      | 描述 |
 |-----|---------|----|
 | 序号  | int64   | -  |
-| 代码  | object  | -  |
+| 代码  | str     | -  |
 | 名称  | object  | -  |
 | 最新价 | float64 | -  |
 | 涨跌额 | float64 | -  |
@@ -1426,8 +1519,8 @@ print(bond_sh_buy_back_em_df)
 ```python
 import akshare as ak
 
-bond_sz_buy_back_em_df = ak.bond_sz_buy_back_em()
-print(bond_sz_buy_back_em_df)
+bond_repo_sz_em_df = ak.bond_repo_sz_em()
+print(bond_repo_sz_em_df)
 ```
 
 数据示例
@@ -1446,9 +1539,10 @@ print(bond_sz_buy_back_em_df)
 [9 rows x 12 columns]
 ```
 
+(bond_repo_hist_em)=
 ### 质押式回购历史数据
 
-接口：bond_buy_back_hist_em
+接口：bond_repo_hist_em
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#bond_sh_buyback
 
@@ -1479,8 +1573,8 @@ print(bond_sz_buy_back_em_df)
 ```python
 import akshare as ak
 
-bond_buy_back_hist_em_df = ak.bond_buy_back_hist_em(symbol="204001")
-print(bond_buy_back_hist_em_df)
+bond_repo_hist_em_df = ak.bond_repo_hist_em(symbol="204001")
+print(bond_repo_hist_em_df)
 ```
 
 数据示例
@@ -1501,6 +1595,7 @@ print(bond_buy_back_hist_em_df)
 [4570 rows x 7 columns]
 ```
 
+(bond_cb_jsl)=
 ## 可转债实时数据-集思录
 
 接口：bond_cb_jsl
@@ -1517,7 +1612,7 @@ print(bond_buy_back_hist_em_df)
 |--------|-----|----------------------------------------------------|
 | cookie | str | cookie=''；此处输入您的集思录 cookie 就可以获取完整数据，否则只能返回前 30 条 |
 
-1. 需要查看的链接为：https://app.jisilu.cn/data/cbnew/
+1. 需要查看的链接为：<https://app.jisilu.cn/data/cbnew/>
 2. 需要复制的 Cookie 为：![](https://pic2.zhimg.com/80/v2-c66f56a334e2c5642a9c8e2975b2f871_1440w.webp)
 3. 参考文章：[如何拿到集思录的可转债实时数据](https://zhuanlan.zhihu.com/p/607755294)
 
@@ -1525,19 +1620,19 @@ print(bond_buy_back_hist_em_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 代码     | object  | -        |
-| 转债名称   | object  | -        |
+| 代码     | str     | -        |
+| 转债名称   | str     | -        |
 | 现价     | float64 | -        |
 | 涨跌幅    | float64 | 注意单位：%  |
-| 正股代码   | object  | -        |
-| 正股名称   | object  | -        |
+| 正股代码   | str     | -        |
+| 正股名称   | str     | -        |
 | 正股价    | float64 | -        |
 | 正股涨跌   | float64 | 注意单位：%  |
 | 正股PB   | float64 | -        |
 | 转股价    | float64 | -        |
 | 转股价值   | float64 | -        |
 | 转股溢价率  | float64 | 注意单位：%  |
-| 债券评级   | object  | -        |
+| 债券评级   | str     | -        |
 | 回售触发价  | float64 | -        |
 | 强赎触发价  | float64 | -        |
 | 转债占比   | float64 | 注意单位：%  |
@@ -1595,6 +1690,7 @@ print(bond_cb_jsl_df)
 [30 rows x 23 columns]
 ```
 
+(bond_cb_redeem_jsl)=
 ## 可转债强赎
 
 接口：bond_cb_redeem_jsl
@@ -1615,11 +1711,11 @@ print(bond_cb_jsl_df)
 
 | 名称    | 类型      | 描述      |
 |-------|---------|---------|
-| 代码    | object  | -       |
+| 代码    | str     | -       |
 | 名称    | object  | -       |
 | 现价    | float64 | -       |
-| 正股代码  | object  | -       |
-| 正股名称  | object  | -       |
+| 正股代码  | str     | -       |
+| 正股名称  | str     | -       |
 | 规模    | float64 | 注意单位：亿 |
 | 剩余规模  | float64 | -       |
 | 转股起始日 | object  | -       |
@@ -1630,9 +1726,9 @@ print(bond_cb_jsl_df)
 | 强赎触发价 | float64 | -       |
 | 正股价   | float64 | -       |
 | 强赎价   | float64 | -       |
-| 强赎天计数 | object  | -       |
-| 强赎条款  | object  | -       |
-| 强赎状态  | object  | -       |
+| 强赎天计数 | str     | -       |
+| 强赎条款  | str     | -       |
+| 强赎状态  | str     | -       |
 
 接口示例
 
@@ -1660,6 +1756,7 @@ print(bond_cb_redeem_jsl_df)
 443  113646  永吉转债  253.950  ...   0/15 | 30  公司股票在任何连续三十个交易日中至少有十五个交易日的...
 ```
 
+(bond_cb_index_jsl)=
 ## 集思录可转债等权指数
 
 接口：bond_cb_index_jsl
@@ -1680,7 +1777,7 @@ print(bond_cb_redeem_jsl_df)
 
 | 名称                  | 类型      | 描述        |
 |---------------------|---------|-----------|
-| price_dt            | object  | 日期        |
+| price_dt            | str     | 日期        |
 | price               | float64 | 指数        |
 | amount              | float64 | 剩余规模（亿元）  |
 | volume              | float64 | 成交额（亿元）   |
@@ -1736,6 +1833,7 @@ print(bond_cb_index_jsl_df)
 1150  2022-09-23  1998.653  ...   3856.021            -0.34
 ```
 
+(bond_cb_adj_logs_jsl)=
 ## 可转债转股价格调整记录-集思录
 
 接口：bond_cb_adj_logs_jsl
@@ -1756,7 +1854,7 @@ print(bond_cb_index_jsl_df)
 
 | 名称       | 类型      | 描述  |
 |----------|---------|-----|
-| 转债名称     | object  | -   |
+| 转债名称     | str     | -   |
 | 股东大会日    | object  | -   |
 | 下修前转股价   | float64 | -   |
 | 下修后转股价   | float64 | -   |
@@ -1781,22 +1879,25 @@ print(bond_convert_adj_logs_jsl_df)
 2  洪涛转债  2019-11-20    9.97    8.00  2019-11-21  3.10
 ```
 
+(bond_zh_close_yield_cm)=
 ## 收盘收益率曲线历史数据
 
-接口：bond_china_close_return
+接口：bond_zh_close_yield_cm
 
 目标地址：https://www.chinamoney.com.cn/chinese/bkcurvclosedyhis/?bondType=CYCC000&reference=1
 
 描述：收盘收益率曲线历史数据，该接口只能获取近 3 个月的数据，且每次获取的数据不超过 1 个月
 
+限量：返回指定日期区间内的全部数据；日期超出近 3 个月时返回空表并给出告警
+
 输入参数
 
 | 名称         | 类型  | 描述                                                                       |
 |------------|-----|--------------------------------------------------------------------------|
-| symbol     | str | symbol="政策性金融债(进出口行)"；通过网页查询或调用 **ak.bond_china_close_return_map()** 获取 |
+| symbol     | str | symbol="政策性金融债(进出口行)"；通过网页查询或调用 **ak.bond_zh_close_yield_map_cm()** 获取 |
 | period     | str | period: str = "1"；期限间隔，choice of {'0.1', '0.5', '1'}                   |
-| start_date | str | start_date="20231101"；结束日期，结束日期和开始日期不要超过 1 个月                          |
-| end_date   | str | end_date="20231101"；结束日期，结束日期和开始日期不要超过 1 个月                            |
+| start_date | str | start_date="20261110"；开始日期，只能查询近 3 个月，结束日期和开始日期不要超过 1 个月           |
+| end_date   | str | end_date="20261110"；结束日期，只能查询近 3 个月，结束日期和开始日期不要超过 1 个月             |
 
 输出参数
 
@@ -1813,34 +1914,126 @@ print(bond_convert_adj_logs_jsl_df)
 ```python
 import akshare as ak
 
-bond_china_close_return_df = ak.bond_china_close_return(symbol="国债", period="1", start_date="20231101", end_date="20231101")
-print(bond_china_close_return_df)
+bond_zh_close_yield_cm_df = ak.bond_zh_close_yield_cm(symbol="国债", period="1", start_date="20261110", end_date="20261110")
+print(bond_zh_close_yield_cm_df)
 ```
 
 数据示例
 
 ```
-       日期       期限   到期收益率 即期收益率  远期收益率
-0   2023-11-01   0.083  1.7031  1.7031     NaN
-1   2023-11-01   0.250  2.3102  2.3102     NaN
-2   2023-11-01   0.500  2.3825  2.3825     NaN
-3   2023-11-01   0.750  2.2547  2.2547     NaN
-4   2023-11-01   1.000  2.2452  2.2452  2.5188
-5   2023-11-01   2.000  2.3803  2.3819  2.5649
-6   2023-11-01   3.000  2.4403  2.4429  2.6295
-7   2023-11-01   4.000  2.4858  2.4895  2.7256
-8   2023-11-01   5.000  2.5313  2.5367  3.0216
-9   2023-11-01   6.000  2.6076  2.6174  3.1898
-10  2023-11-01   7.000  2.6838  2.6989  2.6956
-11  2023-11-01   8.000  2.6851  2.6985  2.6986
-12  2023-11-01   9.000  2.6865  2.6985  2.7016
-13  2023-11-01  10.000  2.6878  2.6988  2.9891
-14  2023-11-01  11.000  2.7115  2.7252  3.0458
+            日期      期限   到期收益率   即期收益率   远期收益率
+0   2026-11-10   0.083  1.0606  1.0606     NaN
+1   2026-11-10   0.250  1.1625  1.1625     NaN
+2   2026-11-10   0.500  1.1650  1.1650     NaN
+3   2026-11-10   0.750  1.1651  1.1651     NaN
+4   2026-11-10   1.000  1.1757  1.1757  1.2663
+5   2026-11-10   2.000  1.2207  1.2210  1.2693
+6   2026-11-10   3.000  1.2367  1.2371  1.3928
+7   2026-11-10   4.000  1.2750  1.2760  1.4716
+8   2026-11-10   5.000  1.3132  1.3151  1.6359
+9   2026-11-10   6.000  1.3651  1.3685  1.7453
+10  2026-11-10   7.000  1.4169  1.4222  1.9225
+11  2026-11-10   8.000  1.4766  1.4846  2.0522
+12  2026-11-10   9.000  1.5362  1.5475  2.1841
+13  2026-11-10  10.000  1.5959  1.6110  2.2568
+14  2026-11-10  11.000  1.6505  1.6696  2.3817
+15  2026-11-10  12.000  1.7051  1.7287  2.5093
+16  2026-11-10  13.000  1.7597  1.7885  2.6397
+17  2026-11-10  14.000  1.8143  1.8491  2.7733
+18  2026-11-10  15.000  1.8689  1.9105  2.4478
+19  2026-11-10  16.000  1.8994  1.9440  2.5234
+20  2026-11-10  17.000  1.9299  1.9780  2.6006
+21  2026-11-10  18.000  1.9603  2.0125  2.6795
+22  2026-11-10  19.000  1.9908  2.0475  2.7603
+23  2026-11-10  20.000  2.0213  2.0830  2.0727
+24  2026-11-10  21.000  2.0232  2.0825  2.0776
+25  2026-11-10  22.000  2.0251  2.0823  2.0826
+26  2026-11-10  23.000  2.0271  2.0823  2.0876
+27  2026-11-10  24.000  2.0290  2.0825  2.0927
+28  2026-11-10  25.000  2.0309  2.0829  2.0979
+29  2026-11-10  26.000  2.0328  2.0835  2.1032
+30  2026-11-10  27.000  2.0347  2.0842  2.1085
+31  2026-11-10  28.000  2.0367  2.0851  2.1139
+32  2026-11-10  29.000  2.0386  2.0861  2.1193
+33  2026-11-10  30.000  2.0405  2.0872  2.2390
+34  2026-11-10  31.000  2.0450  2.0921  2.2525
+35  2026-11-10  32.000  2.0495  2.0971  2.2662
+36  2026-11-10  33.000  2.0540  2.1022  2.2802
+37  2026-11-10  34.000  2.0585  2.1074  2.2944
+38  2026-11-10  35.000  2.0631  2.1128  2.3088
+39  2026-11-10  36.000  2.0676  2.1182  2.3236
+40  2026-11-10  37.000  2.0721  2.1238  2.3386
+41  2026-11-10  38.000  2.0766  2.1294  2.3539
+42  2026-11-10  39.000  2.0811  2.1352  2.3694
+43  2026-11-10  40.000  2.0856  2.1410  2.5536
+44  2026-11-10  41.000  2.0926  2.1510  2.5797
+45  2026-11-10  42.000  2.0997  2.1612  2.6065
+46  2026-11-10  43.000  2.1067  2.1716  2.6339
+47  2026-11-10  44.000  2.1137  2.1821  2.6620
+48  2026-11-10  45.000  2.1208  2.1927  2.6908
+49  2026-11-10  46.000  2.1278  2.2035  2.7204
+50  2026-11-10  47.000  2.1348  2.2145  2.7507
+51  2026-11-10  48.000  2.1418  2.2256  2.7819
+52  2026-11-10  49.000  2.1489  2.2369  2.8140
+53  2026-11-10  50.000  2.1559  2.2484     NaN
 ```
 
+(bond_zh_close_yield_map_cm)=
+## 收盘收益率曲线-曲线名称
+
+接口：bond_zh_close_yield_map_cm
+
+目标地址：https://www.chinamoney.com.cn/chinese/bkcurvclosedyhis/?bondType=CYCC000&reference=1
+
+描述：中国外汇交易中心-收盘收益率曲线的名称与代码对照表，名称可作为 bond_zh_close_yield_cm 的 symbol 参数
+
+限量：单次返回全部曲线
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称      | 类型  | 描述 |
+|---------|-----|----|
+| value   | str | -  |
+| cnLabel | str | -  |
+| enLabel | str | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+bond_zh_close_yield_map_cm_df = ak.bond_zh_close_yield_map_cm()
+print(bond_zh_close_yield_map_cm_df)
+```
+
+数据示例
+
+```
+      value       cnLabel                      enLabel
+0   CYCC000            国债                Treasury Bond
+1   CYCC010          央行票据            Central Bank Bill
+2   CYCC021    政策性金融债(国开)        Policy bank Bond(CDB)
+3   CYCC024  政策性金融债(进出口行)  Policy Financial Bond(EIBC)
+4   CYCC023   政策性金融债(农发行)  Policy Financial Bond(ADBC)
+..      ...           ...                          ...
+70  CYCC508   非公开发行债(AAA)                     PPN(AAA)
+71  CYCC509  非公开发行债(AAA-)                    PPN(AAA-)
+72  CYCC510   非公开发行债(AA+)                     PPN(AA+)
+73  CYCC511    非公开发行债(AA)                      PPN(AA)
+74  CYCC512   非公开发行债(AA-)                     PPN(AA-)
+[75 rows x 3 columns]
+```
+
+(bond_zh_us_yield_em)=
 ## 中美国债收益率
 
-接口：bond_zh_us_rate
+接口：bond_zh_us_yield_em
 
 目标地址：https://data.eastmoney.com/cjsj/zmgzsyl.html
 
@@ -1877,8 +2070,8 @@ print(bond_china_close_return_df)
 ```python
 import akshare as ak
 
-bond_zh_us_rate_df = ak.bond_zh_us_rate(start_date="19901219")
-print(bond_zh_us_rate_df)
+bond_zh_us_yield_em_df = ak.bond_zh_us_yield_em(start_date="19901219")
+print(bond_zh_us_yield_em_df)
 ```
 
 数据示例
@@ -1899,6 +2092,7 @@ print(bond_zh_us_rate_df)
 [8600 rows x 13 columns]
 ```
 
+(bond_gb_zh_sina)=
 ## 中国国债收益率行情
 
 接口：bond_gb_zh_sina
@@ -1953,6 +2147,7 @@ print(bond_gb_zh_sina_df)
 [1000 rows x 6 columns]
 ```
 
+(bond_gb_us_sina)=
 ## 美国国债收益率行情
 
 接口：bond_gb_us_sina
@@ -2009,9 +2204,10 @@ print(bond_gb_us_sina_df)
 
 ## 债券发行
 
+(bond_treasury_issue_cninfo)=
 ### 国债发行
 
-接口：bond_treasure_issue_cninfo
+接口：bond_treasury_issue_cninfo
 
 目标地址：https://webapi.cninfo.com.cn/#/thematicStatistics
 
@@ -2028,8 +2224,8 @@ print(bond_gb_us_sina_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 债券代码   | object  | -        |
-| 债券简称   | object  | -        |
+| 债券代码   | str     | -        |
+| 债券简称   | str     | -        |
 | 发行起始日  | object  | -        |
 | 发行终止日  | object  | -        |
 | 计划发行总量 | float64 | 注意单位：亿元 |
@@ -2038,19 +2234,19 @@ print(bond_gb_us_sina_df)
 | 单位面值   | int64   | 注意单位：元  |
 | 缴款日    | object  | -        |
 | 增发次数   | int64   | -        |
-| 交易市场   | object  | -        |
-| 发行方式   | object  | -        |
-| 发行对象   | object  | -        |
+| 交易市场   | str     | -        |
+| 发行方式   | str     | -        |
+| 发行对象   | str     | -        |
 | 公告日期   | object  | -        |
-| 债券名称   | object  | -        |
+| 债券名称   | str     | -        |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_treasure_issue_cninfo_df = ak.bond_treasure_issue_cninfo(start_date="20210910", end_date="20211109")
-print(bond_treasure_issue_cninfo_df)
+bond_treasury_issue_cninfo_df = ak.bond_treasury_issue_cninfo(start_date="20210910", end_date="20211109")
+print(bond_treasury_issue_cninfo_df)
 ```
 
 数据示例
@@ -2071,6 +2267,7 @@ print(bond_treasure_issue_cninfo_df)
 [104 rows x 15 columns]
 ```
 
+(bond_local_government_issue_cninfo)=
 ### 地方债发行
 
 接口：bond_local_government_issue_cninfo
@@ -2090,8 +2287,8 @@ print(bond_treasure_issue_cninfo_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 债券代码   | object  | -        |
-| 债券简称   | object  | -        |
+| 债券代码   | str     | -        |
+| 债券简称   | str     | -        |
 | 发行起始日  | object  | -        |
 | 发行终止日  | object  | -        |
 | 计划发行总量 | float64 | 注意单位：亿元 |
@@ -2100,11 +2297,11 @@ print(bond_treasure_issue_cninfo_df)
 | 单位面值   | int64   | 注意单位：元  |
 | 缴款日    | object  | -        |
 | 增发次数   | int64   | -        |
-| 交易市场   | object  | -        |
-| 发行方式   | object  | -        |
+| 交易市场   | str     | -        |
+| 发行方式   | str     | -        |
 | 发行对象   | object  | -        |
 | 公告日期   | object  | -        |
-| 债券名称   | object  | -        |
+| 债券名称   | str     | -        |
 
 接口示例
 
@@ -2133,6 +2330,7 @@ print(bond_local_government_issue_cninfo_df)
 [1449 rows x 15 columns]
 ```
 
+(bond_corporate_issue_cninfo)=
 ### 企业债发行
 
 接口：bond_corporate_issue_cninfo
@@ -2152,8 +2350,8 @@ print(bond_local_government_issue_cninfo_df)
 
 | 名称         | 类型      | 描述       |
 |------------|---------|----------|
-| 债券代码       | object  | -        |
-| 债券简称       | object  | -        |
+| 债券代码       | str     | -        |
+| 债券简称       | str     | -        |
 | 公告日期       | object  | -        |
 | 交易所网上发行起始日 | object  | -        |
 | 交易所网上发行终止日 | object  | -        |
@@ -2161,14 +2359,14 @@ print(bond_local_government_issue_cninfo_df)
 | 实际发行总量     | float64 | 注意单位：万元 |
 | 发行面值       | float64 | -        |
 | 发行价格       | int64   | 注意单位：元  |
-| 发行方式       | object  | -        |
-| 发行对象       | object  | -        |
-| 发行范围       | object  | -        |
-| 承销方式       | object  | -        |
+| 发行方式       | str     | -        |
+| 发行对象       | str     | -        |
+| 发行范围       | str     | -        |
+| 承销方式       | str     | -        |
 | 最小认购单位     | float64 | 注意单位：万元 |
-| 募资用途说明     | object  | -        |
+| 募资用途说明     | str     | -        |
 | 最低认购额      | float64 | 注意单位：万元 |
-| 债券名称       | object  | -        |
+| 债券名称       | str     | -        |
 
 接口示例
 
@@ -2197,9 +2395,10 @@ print(bond_corporate_issue_cninfo_df)
 [434 rows x 17 columns]
 ```
 
+(bond_cb_issue_cninfo)=
 ### 可转债发行
 
-接口：bond_cov_issue_cninfo
+接口：bond_cb_issue_cninfo
 
 目标地址：https://webapi.cninfo.com.cn/#/thematicStatistics
 
@@ -2216,8 +2415,8 @@ print(bond_corporate_issue_cninfo_df)
 
 | 名称              | 类型      | 描述       |
 |-----------------|---------|----------|
-| 债券代码            | object  | -        |
-| 债券简称            | object  | -        |
+| 债券代码            | str     | -        |
+| 债券简称            | str     | -        |
 | 公告日期            | object  | -        |
 | 发行起始日           | object  | -        |
 | 发行终止日           | object  | -        |
@@ -2225,17 +2424,17 @@ print(bond_corporate_issue_cninfo_df)
 | 实际发行总量          | float64 | 注意单位：万元 |
 | 发行面值            | int64   | 注意单位：元  |
 | 发行价格            | float64 | 注意单位：元  |
-| 发行方式            | object  | -        |
-| 发行对象            | object  | -        |
-| 发行范围            | object  | -        |
-| 承销方式            | object  | -        |
-| 募资用途说明          | object  | -        |
+| 发行方式            | str     | -        |
+| 发行对象            | str     | -        |
+| 发行范围            | str     | -        |
+| 承销方式            | str     | -        |
+| 募资用途说明          | str     | -        |
 | 初始转股价格          | float64 | 注意单位：元  |
 | 转股开始日期          | object  | -        |
 | 转股终止日期          | object  | -        |
 | 网上申购日期          | object  | -        |
-| 网上申购代码          | object  | -        |
-| 网上申购简称          | object  | -        |
+| 网上申购代码          | str     | -        |
+| 网上申购简称          | str     | -        |
 | 网上申购数量上限        | float64 | 注意单位：万元 |
 | 网上申购数量下限        | float64 | 注意单位：万元 |
 | 网上申购单位          | float64 | -        |
@@ -2244,17 +2443,17 @@ print(bond_corporate_issue_cninfo_df)
 | 配售价格            | float64 | 注意单位：元  |
 | 债权登记日           | object  | -        |
 | 优先申购缴款日         | object  | -        |
-| 转股代码            | object  | -        |
-| 交易市场            | object  | -        |
-| 债券名称            | object  | -        |
+| 转股代码            | str     | -        |
+| 交易市场            | str     | -        |
+| 债券名称            | str     | -        |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_cov_issue_cninfo_df = ak.bond_cov_issue_cninfo(start_date="20210913", end_date="20211112")
-print(bond_cov_issue_cninfo_df)
+bond_cb_issue_cninfo_df = ak.bond_cb_issue_cninfo(start_date="20210913", end_date="20211112")
+print(bond_cb_issue_cninfo_df)
 ```
 
 数据示例
@@ -2279,9 +2478,10 @@ print(bond_cov_issue_cninfo_df)
 [15 rows x 31 columns]
 ```
 
+(bond_cb_conversion_cninfo)=
 ### 可转债转股
 
-接口：bond_cov_stock_issue_cninfo
+接口：bond_cb_conversion_cninfo
 
 目标地址：https://webapi.cninfo.com.cn/#/thematicStatistics
 
@@ -2297,24 +2497,24 @@ print(bond_cov_issue_cninfo_df)
 
 | 名称       | 类型      | 描述      |
 |----------|---------|---------|
-| 债券代码     | object  | -       |
-| 债券简称     | object  | -       |
+| 债券代码     | str     | -       |
+| 债券简称     | str     | -       |
 | 公告日期     | object  | -       |
 | 转股代码     | object  | -       |
 | 转股简称     | object  | -       |
 | 转股价格     | float64 | 注意单位：元 |
 | 自愿转换期起始日 | object  | -       |
 | 自愿转换期终止日 | object  | -       |
-| 标的股票     | object  | -       |
-| 债券名称     | object  | -       |
+| 标的股票     | str     | -       |
+| 债券名称     | str     | -       |
 
 接口示例
 
 ```python
 import akshare as ak
 
-bond_cov_stock_issue_cninfo_df = ak.bond_cov_stock_issue_cninfo()
-print(bond_cov_stock_issue_cninfo_df)
+bond_cb_conversion_cninfo_df = ak.bond_cb_conversion_cninfo()
+print(bond_cb_conversion_cninfo_df)
 ```
 
 数据示例
@@ -2341,6 +2541,7 @@ print(bond_cov_stock_issue_cninfo_df)
 
 #### 综合类指数
 
+(bond_new_composite_index_cbond)=
 ##### 新综合指数
 
 接口：bond_new_composite_index_cbond
@@ -2390,6 +2591,7 @@ print(bond_new_composite_index_cbond_df)
 [5445 rows x 2 columns]
 ```
 
+(bond_composite_index_cbond)=
 ##### 综合指数
 
 接口：bond_composite_index_cbond
@@ -2439,6 +2641,7 @@ print(bond_composite_index_cbond_df)
 [5434 rows x 2 columns]
 ```
 
+(bond_treasury_index_cbond)=
 ##### 国债指数
 
 接口：bond_treasury_index_cbond
@@ -2490,6 +2693,7 @@ print(bond_treasury_index_cbond_df)
 
 ### 中债指数族系
 
+(bond_available_index_cbond)=
 #### 可选指数
 
 接口：bond_available_index_cbond
@@ -2508,7 +2712,7 @@ print(bond_treasury_index_cbond_df)
 
 | 名称    | 类型  | 描述 |
 |-------|-----|----|
-| index | int | -  |
+| index | int64 | -  |
 | value | str | -  |
 
 接口示例
@@ -2538,6 +2742,7 @@ print(bond_available_index_cbond_df)
 [313 rows x 2 columns]
 ```
 
+(bond_index_general_cbond)=
 #### 指数族系查询
 
 接口：bond_index_general_cbond
@@ -2552,7 +2757,7 @@ print(bond_available_index_cbond_df)
 |----------------|-----|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | index_category | str | index_category="新综合指数"; index_category 取值参考 `ak.bond_available_index_cbond()` 的返回结果                                                                                                                      |
 | indicator      | str | indicator="财富"; choice of {"全价", "净价", "财富", "平均市值法久期", "平均现金流法久期", "平均市值法凸性", "平均现金流法凸性", "平均现金流法到期收益率", "平均市值法到期收益率", "平均基点价值", "平均待偿期", "平均派息率", "指数上日总市值", "财富指数涨跌幅", "全价指数涨跌幅", "净价指数涨跌幅", "现券结算量"} |
-| periods        | str | period="总值"; choice of {"总值", "1年以下", "1-3年", "3-5年", "5-7年", "7-10年", "10年以上", "0-3个月", "3-6个月", "6-9个月", "9-12个月", "0-6个月", "6-12个月"}                                                                  |
+| period         | str | period="总值"; choice of {"总值", "1年以下", "1-3年", "3-5年", "5-7年", "7-10年", "10年以上", "0-3个月", "3-6个月", "6-9个月", "9-12个月", "0-6个月", "6-12个月"}                                                                  |
 
 输出参数
 

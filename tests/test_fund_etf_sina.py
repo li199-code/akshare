@@ -30,8 +30,7 @@ class FakeSession:
     def __exit__(self, *_):
         pass
 
-    def get(self, url, params=None, headers=None, timeout=None):
-        assert timeout == 15
+    def get(self, url, params=None, headers=None, **kwargs):
         if "getHQNodeData" in url:
             page = params["page"]
             self.page_requests.append(page)
@@ -75,7 +74,7 @@ def make_quote(symbol="sh510300"):
 
 def test_fund_etf_spot_sina_schema_units_and_missing_fields(monkeypatch):
     session = FakeSession([[make_etf()]], make_quote())
-    monkeypatch.setattr(fund_etf_sina.requests, "Session", lambda: session)
+    monkeypatch.setattr(fund_etf_sina.http, "Session", lambda: session)
 
     result = fund_etf_sina.fund_etf_spot_sina()
 
@@ -102,7 +101,7 @@ def test_fund_etf_spot_sina_paginates_and_handles_missing_quotes(monkeypatch):
     ]
     last_page = [make_etf("159915", "sz159915")]
     session = FakeSession([first_page, last_page], "")
-    monkeypatch.setattr(fund_etf_sina.requests, "Session", lambda: session)
+    monkeypatch.setattr(fund_etf_sina.http, "Session", lambda: session)
 
     result = fund_etf_sina.fund_etf_spot_sina()
 
@@ -116,7 +115,7 @@ def test_fund_etf_spot_sina_paginates_and_handles_missing_quotes(monkeypatch):
 
 def test_fund_etf_spot_sina_rejects_invalid_first_page(monkeypatch):
     session = FakeSession([{}], "")
-    monkeypatch.setattr(fund_etf_sina.requests, "Session", lambda: session)
+    monkeypatch.setattr(fund_etf_sina.http, "Session", lambda: session)
 
     with pytest.raises(ValueError, match="格式异常"):
         fund_etf_sina.fund_etf_spot_sina()
@@ -124,7 +123,7 @@ def test_fund_etf_spot_sina_rejects_invalid_first_page(monkeypatch):
 
 def test_fund_etf_spot_sina_keeps_prices_when_quote_service_fails(monkeypatch):
     session = FakeSession([[make_etf()]], None)
-    monkeypatch.setattr(fund_etf_sina.requests, "Session", lambda: session)
+    monkeypatch.setattr(fund_etf_sina.http, "Session", lambda: session)
 
     result = fund_etf_sina.fund_etf_spot_sina()
 
@@ -137,7 +136,7 @@ def test_fund_etf_spot_sina_rejects_repeated_page(monkeypatch):
         make_etf(f"{510000 + i:06d}", f"sh{510000 + i:06d}") for i in range(100)
     ]
     session = FakeSession([first_page, first_page], "")
-    monkeypatch.setattr(fund_etf_sina.requests, "Session", lambda: session)
+    monkeypatch.setattr(fund_etf_sina.http, "Session", lambda: session)
 
     with pytest.raises(ValueError, match="重复代码"):
         fund_etf_sina.fund_etf_spot_sina()

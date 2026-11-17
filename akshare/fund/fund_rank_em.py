@@ -11,9 +11,9 @@ https://help.1234567.com.cn/list_236.html
 from datetime import datetime, date
 
 import pandas as pd
-import requests
 
-from akshare.utils import demjson
+from akshare.utils import jsonish
+from akshare.utils import http
 
 
 def __one_year_ago(date_str: str) -> date:
@@ -74,12 +74,12 @@ def fund_open_fund_rank_em(symbol: str = "全部") -> pd.DataFrame:
         "Chrome/81.0.4044.138 Safari/537.36",
         "Referer": "https://fund.eastmoney.com/fundguzhi.html",
     }
-    r = requests.get(url, params=params, headers=headers)
+    r = http.get(url, params=params, headers=headers)
     data_text = r.text
-    data_json = demjson.decode(data_text[data_text.find("{") : -1])
+    data_json = jsonish.loads(data_text[data_text.find("{") : -1])
     temp_df = pd.DataFrame(data_json["datas"])
     temp_df = temp_df.iloc[:, 0].str.split(",", expand=True)
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = list(range(1, len(temp_df) + 1))
     temp_df.columns = [
         "序号",
@@ -173,12 +173,12 @@ def fund_exchange_rank_em() -> pd.DataFrame:
         "Chrome/81.0.4044.138 Safari/537.36",
         "Referer": "https://fund.eastmoney.com/fundguzhi.html",
     }
-    r = requests.get(url, params=params, headers=headers)
+    r = http.get(url, params=params, headers=headers)
     text_data = r.text
-    json_data = demjson.decode(text_data[text_data.find("{") : -1])
+    json_data = jsonish.loads(text_data[text_data.find("{") : -1])
     temp_df = pd.DataFrame(json_data["datas"])
     temp_df = temp_df.iloc[:, 0].str.split(",", expand=True)
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = list(range(1, len(temp_df) + 1))
     temp_df.columns = [
         "序号",
@@ -265,41 +265,33 @@ def fund_money_rank_em() -> pd.DataFrame:
         "Chrome/81.0.4044.138 Safari/537.36",
         "Referer": "https://fund.eastmoney.com/fundguzhi.html",
     }
-    r = requests.get(url, params=params, headers=headers)
+    r = http.get(url, params=params, headers=headers)
     json_data = r.json()
     temp_df = pd.DataFrame(json_data["Data"])
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = list(range(1, len(temp_df) + 1))
-    temp_df.columns = [
-        "序号",
-        "近1年",
-        "近2年",
-        "近3年",
-        "近5年",
-        "_",
-        "_",
-        "基金代码",
-        "基金简称",
-        "日期",
-        "万份收益",
-        "年化收益率7日",
-        "_",
-        "年化收益率14日",
-        "年化收益率28日",
-        "近1月",
-        "近3月",
-        "近6月",
-        "今年来",
-        "成立来",
-        "_",
-        "手续费",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "index": "序号",
+            "SYL_1N": "近1年",
+            "SYL_2N": "近2年",
+            "SYL_3N": "近3年",
+            "SYL_5N": "近5年",
+            "FCODE": "基金代码",
+            "SHORTNAME": "基金简称",
+            "FSRQ": "日期",
+            "DWJZ": "万份收益",
+            "LJJZ": "年化收益率7日",
+            "FTYI": "年化收益率14日",
+            "TEYI": "年化收益率28日",
+            "SYL_Y": "近1月",
+            "SYL_3Y": "近3月",
+            "SYL_6Y": "近6月",
+            "SYL_JN": "今年来",
+            "SYL_LN": "成立来",
+            "RATE": "手续费",
+        }
+    )
     temp_df = temp_df[
         [
             "序号",
@@ -343,87 +335,6 @@ def fund_money_rank_em() -> pd.DataFrame:
     return temp_df
 
 
-def fund_lcx_rank_em() -> pd.DataFrame:
-    """
-    东方财富网-数据中心-理财基金排行
-    # 该接口暂时没有数据
-    https://fund.eastmoney.com/data/lcxfundranking.html#t;c0;r;sSYL_Z;ddesc;pn50;f;os1;
-    :return: 理财基金排行
-    :rtype: pandas.DataFrame
-    """
-    url = "https://api.fund.eastmoney.com/FundRank/GetLcRankList"
-    params = {
-        "intCompany": "0",
-        "MinsgType": "undefined",
-        "IsSale": "1",
-        "strSortCol": "SYL_Z",
-        "orderType": "desc",
-        "pageIndex": "1",
-        "pageSize": "50",
-        "FBQ": "",
-        "callback": "jQuery18303264654966943197_1603867158043",
-    }
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/81.0.4044.138 Safari/537.36",
-        "Referer": "https://fund.eastmoney.com/fundguzhi.html",
-    }
-    r = requests.get(url, params=params, headers=headers)
-    try:
-        data_json = r.json()
-    except:  # noqa: E722
-        return pd.DataFrame()
-    temp_df = pd.DataFrame(data_json["Data"])
-    temp_df.reset_index(inplace=True)
-    temp_df["index"] = list(range(1, len(temp_df) + 1))
-    temp_df.columns = [
-        "序号",
-        "近1周",
-        "基金代码",
-        "基金简称",
-        "日期",
-        "万份收益",
-        "年化收益率-7日",
-        "_",
-        "年化收益率-14日",
-        "年化收益率-28日",
-        "近1月",
-        "近3月",
-        "近6月",
-        "今年来",
-        "成立来",
-        "可购买",
-        "手续费",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-    ]
-    temp_df = temp_df[
-        [
-            "序号",
-            "基金代码",
-            "基金简称",
-            "日期",
-            "万份收益",
-            "年化收益率-7日",
-            "年化收益率-14日",
-            "年化收益率-28日",
-            "近1周",
-            "近1月",
-            "近3月",
-            "近6月",
-            "今年来",
-            "成立来",
-            "可购买",
-            "手续费",
-        ]
-    ]
-    return temp_df
-
-
 def fund_hk_rank_em() -> pd.DataFrame:
     """
     东方财富网-数据中心-香港基金排行
@@ -451,34 +362,34 @@ def fund_hk_rank_em() -> pd.DataFrame:
         "Chrome/81.0.4044.138 Safari/537.36",
         "Referer": "https://fund.eastmoney.com/fundguzhi.html",
     }
-    r = requests.get(url, params=params, headers=headers)
+    r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["Data"])
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = list(range(1, len(temp_df) + 1))
-    temp_df.columns = [
-        "序号",
-        "_",
-        "香港基金代码",
-        "基金代码",
-        "_",
-        "基金简称",
-        "可购买",
-        "日期",
-        "单位净值",
-        "日增长率",
-        "_",
-        "近1周",
-        "近1月",
-        "近3月",
-        "近6月",
-        "近1年",
-        "近2年",
-        "近3年",
-        "今年来",
-        "成立来",
-        "币种",
-    ]
+    # 上游每条记录的字段顺序不固定，只能按字段名对应
+    temp_df = temp_df.rename(
+        columns={
+            "index": "序号",
+            "HKFCODE": "香港基金代码",
+            "FCODE": "基金代码",
+            "SHORTNAME": "基金简称",
+            "CURRENCY": "币种",
+            "JZRQ": "日期",
+            "NAV": "单位净值",
+            "NAVCHGRT": "日增长率",
+            "W": "近1周",
+            "M": "近1月",
+            "Q": "近3月",
+            "HY": "近6月",
+            "Y": "近1年",
+            "TWY": "近2年",
+            "TRY": "近3年",
+            "SY": "今年来",
+            "SE": "成立来",
+            "ISBUY": "可购买",
+        }
+    )
     temp_df = temp_df[
         [
             "序号",
@@ -513,7 +424,6 @@ def fund_hk_rank_em() -> pd.DataFrame:
     temp_df["近3年"] = pd.to_numeric(temp_df["近3年"], errors="coerce")
     temp_df["今年来"] = pd.to_numeric(temp_df["今年来"], errors="coerce")
     temp_df["成立来"] = pd.to_numeric(temp_df["成立来"], errors="coerce")
-    temp_df["成立来"] = pd.to_numeric(temp_df["成立来"], errors="coerce")
     temp_df["可购买"] = temp_df["可购买"].map(
         lambda x: "可购买" if x == "1" else "不可购买"
     )
@@ -547,9 +457,6 @@ if __name__ == "__main__":
 
     fund_money_rank_em_df = fund_money_rank_em()
     print(fund_money_rank_em_df)
-
-    fund_lcx_rank_em_df = fund_lcx_rank_em()
-    print(fund_lcx_rank_em_df)
 
     fund_hk_rank_em_df = fund_hk_rank_em()
     print(fund_hk_rank_em_df)

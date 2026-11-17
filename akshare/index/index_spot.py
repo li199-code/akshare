@@ -7,10 +7,11 @@ https://finance.sina.com.cn/futuremarket/spotprice.shtml#titlePos_0
 """
 
 import pandas as pd
-import requests
+
+from akshare.utils import http
 
 
-def spot_goods(symbol: str = "波罗的海干散货指数") -> pd.DataFrame:
+def index_commodity_price_sina(symbol: str = "波罗的海干散货指数") -> pd.DataFrame:
     """
     新浪财经-商品现货价格指数
     https://finance.sina.com.cn/futuremarket/spotprice.shtml#titlePos_0
@@ -26,7 +27,7 @@ def spot_goods(symbol: str = "波罗的海干散货指数") -> pd.DataFrame:
         "澳大利亚粉矿价格": "PB",
     }
     params = {"symbol": symbol_url_dict[symbol], "table": "0"}
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     r.encoding = "gbk"
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["result"]["data"]["data"])
@@ -38,10 +39,12 @@ def spot_goods(symbol: str = "波罗的海干散货指数") -> pd.DataFrame:
     temp_df["指数"] = pd.to_numeric(temp_df["指数"], errors="coerce")
     temp_df["涨跌额"] = pd.to_numeric(temp_df["涨跌额"], errors="coerce")
     temp_df["涨跌幅"] = pd.to_numeric(temp_df["涨跌幅"], errors="coerce")
-    temp_df.dropna(inplace=True, ignore_index=True)
+    temp_df = temp_df.dropna(ignore_index=True)
     return temp_df
 
 
 if __name__ == "__main__":
-    spot_goods_df = spot_goods(symbol="波罗的海干散货指数")
-    print(spot_goods_df)
+    index_commodity_price_sina_df = index_commodity_price_sina(
+        symbol="波罗的海干散货指数"
+    )
+    print(index_commodity_price_sina_df)

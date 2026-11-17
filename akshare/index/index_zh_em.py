@@ -8,13 +8,13 @@ Desc: 东方财富网-指数行情数据
 from functools import lru_cache
 
 import pandas as pd
-import requests
 
+from akshare.utils import http
 from akshare.utils.func import fetch_paginated_data
 
 
 @lru_cache()
-def index_code_id_map_em() -> dict:
+def _index_code_id_map() -> dict:
     """
     东方财富-股票和市场代码
     https://quote.eastmoney.com/center/gridlist.html#hs_a_board
@@ -39,7 +39,20 @@ def index_code_id_map_em() -> dict:
     return code_id_dict
 
 
-def index_zh_a_hist(
+def index_code_id_map_em() -> pd.DataFrame:
+    """
+    东方财富-股票和市场代码
+    https://quote.eastmoney.com/center/gridlist.html#hs_a_board
+    :return: 股票代码与市场代码的对照
+    :rtype: pandas.DataFrame
+    """
+    code_id_dict = _index_code_id_map()
+    return pd.DataFrame(
+        {"代码": list(code_id_dict.keys()), "市场代码": list(code_id_dict.values())}
+    )
+
+
+def index_zh_hist_em(
     symbol: str = "000859",
     period: str = "daily",
     start_date: str = "19700101",
@@ -59,7 +72,7 @@ def index_zh_a_hist(
     :return: 行情数据
     :rtype: pandas.DataFrame
     """
-    code_id_dict = index_code_id_map_em()
+    code_id_dict = _index_code_id_map()
     period_dict = {"daily": "101", "weekly": "102", "monthly": "103"}
     url = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
     try:
@@ -84,7 +97,7 @@ def index_zh_a_hist(
             "beg": "0",
             "end": "20500000",
         }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         if data_json["data"] is None:
             params = {
@@ -97,7 +110,7 @@ def index_zh_a_hist(
                 "beg": "0",
                 "end": "20500000",
             }
-            r = requests.get(url, params=params)
+            r = http.get(url, params=params)
             data_json = r.json()
             if data_json["data"] is None:
                 params = {
@@ -110,7 +123,7 @@ def index_zh_a_hist(
                     "beg": "0",
                     "end": "20500000",
                 }
-                r = requests.get(url, params=params)
+                r = http.get(url, params=params)
                 data_json = r.json()
                 if data_json["data"] is None:
                     params = {
@@ -123,13 +136,13 @@ def index_zh_a_hist(
                         "beg": "0",
                         "end": "20500000",
                     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     try:
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["klines"]]
         )
-    except:  # noqa: E722
+    except Exception:
         # 兼容 000859(中证国企一路一带) 和 000861(中证央企创新)
         params = {
             "secid": f"2.{symbol}",
@@ -141,7 +154,7 @@ def index_zh_a_hist(
             "beg": "0",
             "end": "20500000",
         }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["klines"]]
@@ -161,7 +174,7 @@ def index_zh_a_hist(
     ]
     temp_df.index = pd.to_datetime(temp_df["日期"], errors="coerce")
     temp_df = temp_df[start_date:end_date]
-    temp_df.reset_index(inplace=True, drop=True)
+    temp_df = temp_df.reset_index(drop=True)
     temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
     temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
     temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -175,7 +188,7 @@ def index_zh_a_hist(
     return temp_df
 
 
-def index_zh_a_hist_min_em(
+def index_zh_hist_min_em(
     symbol: str = "399006",
     period: str = "1",
     start_date: str = "1979-09-01 09:32:00",
@@ -195,7 +208,7 @@ def index_zh_a_hist_min_em(
     :return: 每日分时行情
     :rtype: pandas.DataFrame
     """
-    code_id_dict = index_code_id_map_em()
+    code_id_dict = _index_code_id_map()
     if period == "1":
         url = "https://push2his.eastmoney.com/api/qt/stock/trends2/get"
         try:
@@ -214,7 +227,7 @@ def index_zh_a_hist_min_em(
                 "ndays": "5",
                 "secid": f"1.{symbol}",
             }
-            r = requests.get(url, params=params)
+            r = http.get(url, params=params)
             data_json = r.json()
             if data_json["data"] is None:
                 params = {
@@ -224,7 +237,7 @@ def index_zh_a_hist_min_em(
                     "ndays": "5",
                     "secid": f"0.{symbol}",
                 }
-                r = requests.get(url, params=params)
+                r = http.get(url, params=params)
                 data_json = r.json()
                 if data_json["data"] is None:
                     params = {
@@ -234,7 +247,7 @@ def index_zh_a_hist_min_em(
                         "ndays": "5",
                         "secid": f"47.{symbol}",
                     }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["trends"]]
@@ -251,7 +264,7 @@ def index_zh_a_hist_min_em(
         ]
         temp_df.index = pd.to_datetime(temp_df["时间"], errors="coerce")
         temp_df = temp_df[start_date:end_date]
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
         temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
         temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -274,7 +287,7 @@ def index_zh_a_hist_min_em(
                 "beg": "0",
                 "end": "20500000",
             }
-        except:  # noqa: E722
+        except Exception:
             params = {
                 "secid": f"0.{symbol}",
                 "ut": "7eea3edcaed734bea9cbfc24409ed989",
@@ -285,7 +298,7 @@ def index_zh_a_hist_min_em(
                 "beg": "0",
                 "end": "20500000",
             }
-            r = requests.get(url, params=params)
+            r = http.get(url, params=params)
             data_json = r.json()
             if data_json["data"] is None:
                 params = {
@@ -298,7 +311,7 @@ def index_zh_a_hist_min_em(
                     "beg": "0",
                     "end": "20500000",
                 }
-                r = requests.get(url, params=params)
+                r = http.get(url, params=params)
                 data_json = r.json()
                 if data_json["data"] is None:
                     params = {
@@ -311,7 +324,7 @@ def index_zh_a_hist_min_em(
                         "beg": "0",
                         "end": "20500000",
                     }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["klines"]]
@@ -331,7 +344,7 @@ def index_zh_a_hist_min_em(
         ]
         temp_df.index = pd.to_datetime(temp_df["时间"], errors="coerce")
         temp_df = temp_df[start_date:end_date]
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
         temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
         temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -362,18 +375,18 @@ def index_zh_a_hist_min_em(
 
 
 if __name__ == "__main__":
-    index_zh_a_hist_df = index_zh_a_hist(
+    index_zh_hist_em_df = index_zh_hist_em(
         symbol="932000",
         period="daily",
         start_date="19700101",
         end_date="22220101",
     )
-    print(index_zh_a_hist_df)
+    print(index_zh_hist_em_df)
 
-    index_zh_a_hist_min_em_df = index_zh_a_hist_min_em(
+    index_zh_hist_min_em_df = index_zh_hist_min_em(
         symbol="000003",
         period="1",
         start_date="2025-03-17 09:30:00",
         end_date="2025-03-17 19:00:00",
     )
-    print(index_zh_a_hist_min_em_df)
+    print(index_zh_hist_min_em_df)

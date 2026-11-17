@@ -6,9 +6,12 @@ Desc: 中国证券投资基金业协会-信息公示数据
 中国证券投资基金业协会-新版：https://gs.amac.org.cn
 """
 
-import pandas as pd
-import requests
+import ssl
 
+import pandas as pd
+from requests.adapters import HTTPAdapter
+
+from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
 headers = {
@@ -18,12 +21,39 @@ headers = {
 }
 
 
+def _is_not_json(response) -> bool:
+    """
+    响应内容是否不是 JSON
+    协会网站在连续翻页时偶尔以 200 状态码返回空内容或拦截页面
+    :param response: 响应对象
+    :type response: requests.Response
+    :return: 不是 JSON 时为 True
+    :rtype: bool
+    """
+    return not response.text.lstrip().startswith(("{", "["))
+
+
+def _post(url: str, **kwargs):
+    """
+    向协会网站发送 POST 请求
+    多数接口需要翻几十到几百页，途中偶发的连接中断或非 JSON 响应会让整次调用失败，
+    因此统一经 http.request_with_retry 重试
+    :param url: 请求地址
+    :type url: str
+    :return: 响应对象
+    :rtype: requests.Response
+    """
+    return http.request_with_retry(
+        "POST", url, max_retries=4, retry_if=_is_not_json, **kwargs
+    )
+
+
 def _get_pages(url: str = "", payload: str = "") -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-私募基金管理人公示 页数
     暂时不使用本函数，直接可以获取所有数据
     """
-    res = requests.post(url=url, json=payload, headers=headers)
+    res = _post(url=url, json=payload, headers=headers)
     res.encoding = "utf-8"
     json_df = res.json()
     return json_df["totalPages"]
@@ -33,7 +63,7 @@ def get_data(url: str = "", payload: str = "") -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-私募基金管理人公示
     """
-    res = requests.post(url=url, json=payload, headers=headers)
+    res = _post(url=url, json=payload, headers=headers)
     res.encoding = "utf-8"
     json_df = res.json()
     return json_df
@@ -41,7 +71,7 @@ def get_data(url: str = "", payload: str = "") -> pd.DataFrame:
 
 # 中国证券投资基金业协会-信息公示-会员信息
 # 中国证券投资基金业协会-信息公示-会员信息-会员机构综合查询
-def amac_member_info() -> pd.DataFrame:
+def fund_member_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-会员信息-会员机构综合查询
     https://gs.amac.org.cn/amac-infodisc/res/pof/member/index.html
@@ -54,14 +84,14 @@ def amac_member_info() -> pd.DataFrame:
         "page": "1",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -76,14 +106,27 @@ def amac_member_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "机构（会员）名称",
-        "会员代表",
-        "会员类型",
-        "会员编号",
-        "入会时间",
-        "机构类型",
-        "是否星标",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "managerName": "机构（会员）名称",
+            "memberBehalf": "会员代表",
+            "memberType": "会员类型",
+            "memberCode": "会员编号",
+            "memberDate": "入会时间",
+            "primaryInvestType": "机构类型",
+            "markStar": "是否星标",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "机构（会员）名称",
+            "会员代表",
+            "会员类型",
+            "会员编号",
+            "入会时间",
+            "机构类型",
+            "是否星标",
+        ]
     ]
     manager_data_out["入会时间"] = pd.to_datetime(
         manager_data_out["入会时间"], unit="ms"
@@ -93,7 +136,7 @@ def amac_member_info() -> pd.DataFrame:
 
 # 中国证券投资基金业协会-信息公示-从业人员信息
 # 中国证券投资基金业协会-信息公示-从业人员信息-基金从业人员资格注册信息
-def amac_person_fund_org_list(symbol: str = "公募基金管理公司") -> pd.DataFrame:
+def fund_person_fund_org_list_amac(symbol: str = "公募基金管理公司") -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-从业人员信息-基金从业人员资格注册信息
     https://gs.amac.org.cn/amac-infodisc/res/pof/person/personOrgList.html
@@ -139,7 +182,7 @@ def amac_person_fund_org_list(symbol: str = "公募基金管理公司") -> pd.Da
         "page": "1",
         "size": "20",
     }
-    r = requests.post(
+    r = _post(
         url,
         params=params,
         json={"orgType": symbol_map[symbol], "page": "1"},
@@ -151,11 +194,10 @@ def amac_person_fund_org_list(symbol: str = "公募基金管理公司") -> pd.Da
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(
+        r = _post(
             url,
             params=params,
             json={"orgType": symbol_map[symbol], "page": "1"},
-            verify=False,
             headers=headers,
         )
         data_json = r.json()
@@ -172,17 +214,31 @@ def amac_person_fund_org_list(symbol: str = "公募基金管理公司") -> pd.Da
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.reset_index(inplace=True)
+    manager_data_out = manager_data_out.reset_index()
     manager_data_out["index"] = manager_data_out.index + 1
-    manager_data_out.columns = [
-        "序号",
-        "机构名称",
-        "机构类型",
-        "员工人数",
-        "基金从业资格",
-        "基金销售业务资格",
-        "基金经理",
-        "投资经理",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "index": "序号",
+            "orgName": "机构名称",
+            "orgType": "机构类型",
+            "workerTotalNum": "员工人数",
+            "operNum": "基金从业资格",
+            "salesmanNum": "基金销售业务资格",
+            "investmentManagerNum": "投资经理",
+            "fundManagerNum": "基金经理",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "序号",
+            "机构名称",
+            "机构类型",
+            "员工人数",
+            "基金从业资格",
+            "基金销售业务资格",
+            "基金经理",
+            "投资经理",
+        ]
     ]
     manager_data_out["员工人数"] = pd.to_numeric(manager_data_out["员工人数"])
     manager_data_out["基金从业资格"] = pd.to_numeric(manager_data_out["基金从业资格"])
@@ -194,36 +250,50 @@ def amac_person_fund_org_list(symbol: str = "公募基金管理公司") -> pd.Da
     return manager_data_out
 
 
+class _LegacySSLAdapter(HTTPAdapter):
+    """
+    允许旧式 TLS 重协商的适配器：human.amac.org.cn 不支持 RFC 5746，
+    OpenSSL 3 默认拒绝与其握手；直连与经代理两条路径都需替换 SSL 上下文
+    """
+
+    def __init__(self, **kwargs):
+        self._ssl_context = ssl.create_default_context()
+        self._ssl_context.options |= ssl.OP_LEGACY_SERVER_CONNECT
+        super().__init__(**kwargs)
+
+    def init_poolmanager(self, *args, **kwargs):
+        kwargs["ssl_context"] = self._ssl_context
+        return super().init_poolmanager(*args, **kwargs)
+
+    def proxy_manager_for(self, proxy, **proxy_kwargs):
+        proxy_kwargs["ssl_context"] = self._ssl_context
+        return super().proxy_manager_for(proxy, **proxy_kwargs)
+
+
 # 中国证券投资基金业协会-信息公示-从业人员信息-债券投资交易相关人员公示
-def amac_person_bond_org_list() -> pd.DataFrame:
+def fund_person_bond_org_list_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-从业人员信息-债券投资交易相关人员公示
     https://human.amac.org.cn/web/org/personPublicity.html
     :return: 债券投资交易相关人员公示
     :rtype: pandas.DataFrame
     """
-    import urllib3
-    import ssl
-
-    ctx = ssl.create_default_context()
-    ctx.options |= ssl.OP_LEGACY_SERVER_CONNECT
-    # 使用自定义的 SSL 上下文发起 HTTPS 请求
-    http = urllib3.PoolManager(ssl_context=ctx)
-
+    session = http.Session()
+    session.mount("https://", _LegacySSLAdapter())
     url = "https://human.amac.org.cn/web/api/publicityAddress?rand=0.6288001872566391&pageNum=1&pageSize=5000"
-    r = http.request(method="GET", url=url)
+    r = session.get(url)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["list"])
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = range(1, len(temp_df) + 1)
-    temp_df.columns = [
-        "序号",
-        "_",
-        "_",
-        "机构名称",
-        "机构类型",
-        "公示网址",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "index": "序号",
+            "orgName": "机构名称",
+            "orgClass": "机构类型",
+            "publicityAddress": "公示网址",
+        }
+    )
     temp_df = temp_df[
         [
             "序号",
@@ -237,7 +307,7 @@ def amac_person_bond_org_list() -> pd.DataFrame:
 
 # 中国证券投资基金业协会-信息公示-私募基金管理人公示
 # 中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人综合查询
-def amac_manager_info() -> pd.DataFrame:
+def fund_manager_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人综合查询
     https://gs.amac.org.cn/amac-infodisc/res/pof/manager/index.html
@@ -250,14 +320,14 @@ def amac_manager_info() -> pd.DataFrame:
         "page": "1",
         "size": "100",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -272,14 +342,27 @@ def amac_manager_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "私募基金管理人名称",
-        "法定代表人/执行事务合伙人(委派代表)姓名",
-        "机构类型",
-        "注册地",
-        "登记编号",
-        "成立时间",
-        "登记时间",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "managerName": "私募基金管理人名称",
+            "artificialPersonName": "法定代表人/执行事务合伙人(委派代表)姓名",
+            "primaryInvestType": "机构类型",
+            "registerProvince": "注册地",
+            "registerNo": "登记编号",
+            "establishDate": "成立时间",
+            "registerDate": "登记时间",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "私募基金管理人名称",
+            "法定代表人/执行事务合伙人(委派代表)姓名",
+            "机构类型",
+            "注册地",
+            "登记编号",
+            "成立时间",
+            "登记时间",
+        ]
     ]
     manager_data_out["成立时间"] = pd.to_datetime(
         manager_data_out["成立时间"], unit="ms"
@@ -291,7 +374,7 @@ def amac_manager_info() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人分类公示
-def amac_manager_classify_info() -> pd.DataFrame:
+def fund_manager_classify_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人分类公示
     https://gs.amac.org.cn/amac-infodisc/res/pof/manager/managerList.html
@@ -304,14 +387,14 @@ def amac_manager_classify_info() -> pd.DataFrame:
         "page": "1",
         "size": "100",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -331,19 +414,37 @@ def amac_manager_classify_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "私募基金管理人名称",
-        "法定代表人/执行事务合伙人(委派代表)姓名",
-        "机构类型",
-        "登记编号",
-        "注册地",
-        "办公地",
-        "成立时间",
-        "登记时间",
-        "在管基金数量",
-        "会员类型",
-        "是否有提示信息",
-        "是否有诚信信息",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "managerName": "私募基金管理人名称",
+            "artificialPersonName": "法定代表人/执行事务合伙人(委派代表)姓名",
+            "primaryInvestType": "机构类型",
+            "registerNo": "登记编号",
+            "registerProvince": "注册地",
+            "officeAdrAgg": "办公地",
+            "establishDate": "成立时间",
+            "registerDate": "登记时间",
+            "fundCount": "在管基金数量",
+            "memberType": "会员类型",
+            "hasSpecialTips": "是否有提示信息",
+            "hasCreditTips": "是否有诚信信息",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "私募基金管理人名称",
+            "法定代表人/执行事务合伙人(委派代表)姓名",
+            "机构类型",
+            "登记编号",
+            "注册地",
+            "办公地",
+            "成立时间",
+            "登记时间",
+            "在管基金数量",
+            "会员类型",
+            "是否有提示信息",
+            "是否有诚信信息",
+        ]
     ]
     manager_data_out["成立时间"] = pd.to_datetime(
         manager_data_out["成立时间"], unit="ms"
@@ -362,7 +463,7 @@ def amac_manager_classify_info() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-私募基金管理人公示-证券公司私募基金子公司管理人信息公示
-def amac_member_sub_info() -> pd.DataFrame:
+def fund_member_sub_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-私募基金管理人公示-证券公司私募基金子公司管理人信息公示
     https://gs.amac.org.cn/amac-infodisc/res/pof/member/index.html?primaryInvestType=private
@@ -375,14 +476,14 @@ def amac_member_sub_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -396,13 +497,18 @@ def amac_member_sub_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "机构（会员）名称",
-        "会员代表",
-        "会员类型",
-        "会员编号",
-        "入会时间",
-        "公司类型",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "managerName": "机构（会员）名称",
+            "memberBehalf": "会员代表",
+            "memberType": "会员类型",
+            "memberCode": "会员编号",
+            "memberDate": "入会时间",
+            "primaryInvestType": "公司类型",
+        }
+    )
+    manager_data_out = manager_data_out[
+        ["机构（会员）名称", "会员代表", "会员类型", "会员编号", "入会时间", "公司类型"]
     ]
     manager_data_out["入会时间"] = pd.to_datetime(
         manager_data_out["入会时间"], unit="ms"
@@ -412,7 +518,9 @@ def amac_member_sub_info() -> pd.DataFrame:
 
 # 中国证券投资基金业协会-信息公示-基金产品
 # 中国证券投资基金业协会-信息公示-基金产品-私募基金管理人基金产品
-def amac_fund_info(start_page: str = "1", end_page: str = "2000") -> pd.DataFrame:
+def fund_private_fund_info_amac(
+    start_page: str = "1", end_page: str = "2000"
+) -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品-私募基金管理人基金产品
     https://gs.amac.org.cn/amac-infodisc/res/pof/fund/index.html
@@ -429,7 +537,7 @@ def amac_fund_info(start_page: str = "1", end_page: str = "2000") -> pd.DataFram
         "page": "1",
         "size": "100",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = int(data_json["totalPages"])
     if total_page > int(end_page):
@@ -440,7 +548,7 @@ def amac_fund_info(start_page: str = "1", end_page: str = "2000") -> pd.DataFram
     tqdm = get_tqdm()
     for page in tqdm(range(int(start_page) - 1, real_end_page), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -454,14 +562,27 @@ def amac_fund_info(start_page: str = "1", end_page: str = "2000") -> pd.DataFram
         "mandatorName",
     ]  # 定义要取的 value 的 keys
     manager_data_out = big_df[keys_list].copy()
-    manager_data_out.columns = [
-        "基金名称",
-        "私募基金管理人名称",
-        "私募基金管理人类型",
-        "运行状态",
-        "备案时间",
-        "建立时间",
-        "托管人名称",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "fundName": "基金名称",
+            "managerName": "私募基金管理人名称",
+            "managerType": "私募基金管理人类型",
+            "workingState": "运行状态",
+            "putOnRecordDate": "备案时间",
+            "establishDate": "建立时间",
+            "mandatorName": "托管人名称",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "基金名称",
+            "私募基金管理人名称",
+            "私募基金管理人类型",
+            "运行状态",
+            "备案时间",
+            "建立时间",
+            "托管人名称",
+        ]
     ]
     manager_data_out["建立时间"] = pd.to_datetime(
         manager_data_out["建立时间"], unit="ms"
@@ -473,7 +594,7 @@ def amac_fund_info(start_page: str = "1", end_page: str = "2000") -> pd.DataFram
 
 
 # 中国证券投资基金业协会-信息公示-基金产品-证券公司集合资管产品公示
-def amac_securities_info() -> pd.DataFrame:
+def fund_securities_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-证券公司集合资管产品公示
     https://gs.amac.org.cn/amac-infodisc/res/pof/securities/index.html
@@ -486,14 +607,14 @@ def amac_securities_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -511,23 +632,39 @@ def amac_securities_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "产品名称",
-        "产品编码",
-        "管理人名称",
-        "成立日期",
-        "到期时间",
-        "投资类型",
-        "是否分级",
-        "托管人名称",
-        "备案日期",
-        "运作状态",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "cpmc": "产品名称",
+            "cpbm": "产品编码",
+            "gljg": "管理人名称",
+            "slrq": "成立日期",
+            "dqr": "到期时间",
+            "tzlx": "投资类型",
+            "sffj": "是否分级",
+            "tgjg": "托管人名称",
+            "barq": "备案日期",
+            "yzzt": "运作状态",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "产品名称",
+            "产品编码",
+            "管理人名称",
+            "成立日期",
+            "到期时间",
+            "投资类型",
+            "是否分级",
+            "托管人名称",
+            "备案日期",
+            "运作状态",
+        ]
     ]
     return manager_data_out
 
 
 # 中国证券投资基金业协会-信息公示-基金产品-证券公司直投基金
-def amac_aoin_info() -> pd.DataFrame:
+def fund_aoin_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-证券公司直投基金
     https://gs.amac.org.cn/amac-infodisc/res/aoin/product/index.html
@@ -540,14 +677,14 @@ def amac_aoin_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -560,12 +697,17 @@ def amac_aoin_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "产品编码",
-        "产品名称",
-        "直投子公司",
-        "管理机构",
-        "设立日期",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "code": "产品编码",
+            "name": "产品名称",
+            "aoinName": "直投子公司",
+            "managerName": "管理机构",
+            "createDate": "设立日期",
+        }
+    )
+    manager_data_out = manager_data_out[
+        ["产品编码", "产品名称", "直投子公司", "管理机构", "设立日期"]
     ]
     manager_data_out["设立日期"] = pd.to_datetime(
         manager_data_out["设立日期"], unit="ms"
@@ -574,7 +716,7 @@ def amac_aoin_info() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-基金产品公示-证券公司私募投资基金
-def amac_fund_sub_info() -> pd.DataFrame:
+def fund_private_sub_fund_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-证券公司私募投资基金
     https://gs.amac.org.cn/amac-infodisc/res/pof/subfund/index.html
@@ -587,14 +729,14 @@ def amac_fund_sub_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -608,13 +750,25 @@ def amac_fund_sub_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "产品编码",
-        "产品名称",
-        "私募基金管理人名称",
-        "托管人名称",
-        "成立日期",
-        "备案日期",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "productCode": "产品编码",
+            "productName": "产品名称",
+            "mgrName": "私募基金管理人名称",
+            "trustee": "托管人名称",
+            "foundDate": "成立日期",
+            "registeredDate": "备案日期",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "产品编码",
+            "产品名称",
+            "私募基金管理人名称",
+            "托管人名称",
+            "成立日期",
+            "备案日期",
+        ]
     ]
     manager_data_out["备案日期"] = pd.to_datetime(
         manager_data_out["备案日期"], unit="ms"
@@ -626,7 +780,7 @@ def amac_fund_sub_info() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-基金产品公示-基金公司及子公司集合资管产品公示
-def amac_fund_account_info() -> pd.DataFrame:
+def fund_account_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-基金公司及子公司集合资管产品公示
     https://gs.amac.org.cn/amac-infodisc/res/fund/account/index.html
@@ -643,14 +797,14 @@ def amac_fund_account_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -662,11 +816,16 @@ def amac_fund_account_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "成立日期",
-        "产品编码",
-        "产品名称",
-        "管理人名称",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "registerDate": "成立日期",
+            "registerCode": "产品编码",
+            "name": "产品名称",
+            "manager": "管理人名称",
+        }
+    )
+    manager_data_out = manager_data_out[
+        ["成立日期", "产品编码", "产品名称", "管理人名称"]
     ]
     manager_data_out["成立日期"] = pd.to_datetime(
         manager_data_out["成立日期"], unit="ms"
@@ -675,7 +834,7 @@ def amac_fund_account_info() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-基金产品公示-资产支持专项计划
-def amac_fund_abs() -> pd.DataFrame:
+def fund_abs_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-资产支持专项计划公示信息
     https://gs.amac.org.cn/amac-infodisc/res/fund/abs/index.html
@@ -688,30 +847,42 @@ def amac_fund_abs() -> pd.DataFrame:
         "page": "1",
         "size": "100",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.reset_index(inplace=True)
+    big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
-    big_df.columns = [
-        "编号",
-        "_",
-        "_",
-        "专项计划全称",
-        "备案编号",
-        "管理人",
-        "托管人",
-        "备案通过时间",
-        "成立日期",
-        "预期到期时间",
+    big_df = big_df.rename(
+        columns={
+            "index": "编号",
+            "productName": "专项计划全称",
+            "productCode": "备案编号",
+            "orgName": "管理人",
+            "trustee": "托管人",
+            "registeredDate": "备案通过时间",
+            "fundFoundDate": "成立日期",
+            "fundDueDate": "预期到期时间",
+        }
+    )
+    big_df = big_df[
+        [
+            "编号",
+            "专项计划全称",
+            "备案编号",
+            "管理人",
+            "托管人",
+            "备案通过时间",
+            "成立日期",
+            "预期到期时间",
+        ]
     ]
     big_df["备案通过时间"] = pd.to_datetime(big_df["备案通过时间"], unit="ms").dt.date
     big_df["成立日期"] = pd.to_datetime(big_df["成立日期"], unit="ms").dt.date
@@ -734,7 +905,7 @@ def amac_fund_abs() -> pd.DataFrame:
 
 
 # 中国证券投资基金业协会-信息公示-基金产品公示-期货公司集合资管产品公示
-def amac_futures_info() -> pd.DataFrame:
+def fund_futures_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品公示-期货公司集合资管产品公示
     https://gs.amac.org.cn/amac-infodisc/res/pof/futures/index.html
@@ -747,14 +918,14 @@ def amac_futures_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -772,24 +943,40 @@ def amac_futures_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "产品名称",
-        "产品编码",
-        "管理人名称",
-        "托管人名称",
-        "成立日期",
-        "投资类型",
-        "是否分级",
-        "备案日期",
-        "到期日",
-        "运作状态",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "mpiName": "产品名称",
+            "mpiProductCode": "产品编码",
+            "aoiName": "管理人名称",
+            "mpiTrustee": "托管人名称",
+            "mpiCreateDate": "成立日期",
+            "tzlx": "投资类型",
+            "sfjgh": "是否分级",
+            "registeredDate": "备案日期",
+            "dueDate": "到期日",
+            "fundStatus": "运作状态",
+        }
+    )
+    manager_data_out = manager_data_out[
+        [
+            "产品名称",
+            "产品编码",
+            "管理人名称",
+            "托管人名称",
+            "成立日期",
+            "投资类型",
+            "是否分级",
+            "备案日期",
+            "到期日",
+            "运作状态",
+        ]
     ]
     return manager_data_out
 
 
 # 中国证券投资基金业协会-信息公示-诚信信息
 # 中国证券投资基金业协会-信息公示-诚信信息-已注销私募基金管理人名单
-def amac_manager_cancelled_info() -> pd.DataFrame:
+def fund_manager_cancelled_info_amac() -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-诚信信息公示-已注销私募基金管理人名单
     https://gs.amac.org.cn/amac-infodisc/res/cancelled/manager/index.html
@@ -805,14 +992,14 @@ def amac_manager_cancelled_info() -> pd.DataFrame:
         "page": "0",
         "size": "20",
     }
-    r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+    r = _post(url, params=params, json={}, headers=headers)
     data_json = r.json()
     total_page = data_json["totalPages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(0, int(total_page)), leave=False):
         params.update({"page": page})
-        r = requests.post(url, params=params, json={}, verify=False, headers=headers)
+        r = _post(url, params=params, json={}, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["content"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -825,12 +1012,17 @@ def amac_manager_cancelled_info() -> pd.DataFrame:
     ]  # 定义要取的 value 的 keys
     manager_data_out = pd.DataFrame(big_df)
     manager_data_out = manager_data_out[keys_list]
-    manager_data_out.columns = [
-        "管理人名称",
-        "统一社会信用代码",
-        "登记时间",
-        "注销时间",
-        "注销类型",
+    manager_data_out = manager_data_out.rename(
+        columns={
+            "orgName": "管理人名称",
+            "orgCode": "统一社会信用代码",
+            "orgSignDate": "登记时间",
+            "cancelDate": "注销时间",
+            "status": "注销类型",
+        }
+    )
+    manager_data_out = manager_data_out[
+        ["管理人名称", "统一社会信用代码", "登记时间", "注销时间", "注销类型"]
     ]
     manager_data_out["登记时间"] = pd.to_datetime(
         manager_data_out["登记时间"], unit="ms"
@@ -838,74 +1030,78 @@ def amac_manager_cancelled_info() -> pd.DataFrame:
     manager_data_out["注销时间"] = pd.to_datetime(
         manager_data_out["注销时间"], unit="ms"
     ).dt.date
-    manager_data_out.sort_values(["注销时间"], ignore_index=True, inplace=True)
+    manager_data_out = manager_data_out.sort_values(["注销时间"], ignore_index=True)
     return manager_data_out
 
 
 if __name__ == "__main__":
     # 中国证券投资基金业协会-信息公示-会员信息
     # 中国证券投资基金业协会-信息公示-会员信息-会员机构综合查询
-    amac_member_info_df = amac_member_info()
-    print(amac_member_info_df)
+    fund_member_info_amac_df = fund_member_info_amac()
+    print(fund_member_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-从业人员信息
     # 中国证券投资基金业协会-信息公示-从业人员信息-基金从业人员资格注册信息
-    amac_person_fund_org_list_df = amac_person_fund_org_list(symbol="公募基金管理公司")
-    print(amac_person_fund_org_list_df)
+    fund_person_fund_org_list_amac_df = fund_person_fund_org_list_amac(
+        symbol="公募基金管理公司"
+    )
+    print(fund_person_fund_org_list_amac_df)
 
     # 中国证券投资基金业协会-信息公示-从业人员信息
     # 中国证券投资基金业协会-信息公示-从业人员信息-债券投资交易相关人员公示
-    amac_person_bond_org_list_df = amac_person_bond_org_list()
-    print(amac_person_bond_org_list_df)
+    fund_person_bond_org_list_amac_df = fund_person_bond_org_list_amac()
+    print(fund_person_bond_org_list_amac_df)
 
     # 中国证券投资基金业协会-信息公示-私募基金管理人公示
     # 中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人综合查询
-    amac_manager_info_df = amac_manager_info()
-    print(amac_manager_info_df)
+    fund_manager_info_amac_df = fund_manager_info_amac()
+    print(fund_manager_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-私募基金管理人公示-私募基金管理人分类公示
-    amac_manager_classify_info_df = amac_manager_classify_info()
-    print(amac_manager_classify_info_df)
+    fund_manager_classify_info_amac_df = fund_manager_classify_info_amac()
+    print(fund_manager_classify_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-私募基金管理人公示-证券公司私募基金子公司管理人信息公示
-    amac_member_sub_info_df = amac_member_sub_info()
-    print(amac_member_sub_info_df)
+    fund_member_sub_info_amac_df = fund_member_sub_info_amac()
+    print(fund_member_sub_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品
     # 中国证券投资基金业协会-信息公示-基金产品-私募基金管理人基金产品
-    amac_fund_info_df = amac_fund_info(start_page="1", end_page="100")
-    print(amac_fund_info_df)
+    fund_private_fund_info_amac_df = fund_private_fund_info_amac(
+        start_page="1", end_page="100"
+    )
+    print(fund_private_fund_info_amac_df)
 
-    example_df = amac_fund_info_df[
-        amac_fund_info_df["私募基金管理人名称"].str.contains("聚宽")
+    example_df = fund_private_fund_info_amac_df[
+        fund_private_fund_info_amac_df["私募基金管理人名称"].str.contains("聚宽")
     ]
     print(example_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品-证券公司集合资管产品公示
-    amac_securities_info_df = amac_securities_info()
-    print(amac_securities_info_df)
+    fund_securities_info_amac_df = fund_securities_info_amac()
+    print(fund_securities_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品-证券公司直投基金
-    amac_aoin_info_df = amac_aoin_info()
-    print(amac_aoin_info_df)
+    fund_aoin_info_amac_df = fund_aoin_info_amac()
+    print(fund_aoin_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品公示-证券公司私募投资基金
-    amac_fund_sub_info_df = amac_fund_sub_info()
-    print(amac_fund_sub_info_df)
+    fund_private_sub_fund_info_amac_df = fund_private_sub_fund_info_amac()
+    print(fund_private_sub_fund_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品公示-基金公司及子公司集合资管产品公示
-    amac_fund_account_info_df = amac_fund_account_info()
-    print(amac_fund_account_info_df)
+    fund_account_info_amac_df = fund_account_info_amac()
+    print(fund_account_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品公示-资产支持专项计划
-    amac_fund_abs_df = amac_fund_abs()
-    print(amac_fund_abs_df)
+    fund_abs_amac_df = fund_abs_amac()
+    print(fund_abs_amac_df)
 
     # 中国证券投资基金业协会-信息公示-基金产品公示-期货公司集合资管产品公示
-    amac_futures_info_df = amac_futures_info()
-    print(amac_futures_info_df)
+    fund_futures_info_amac_df = fund_futures_info_amac()
+    print(fund_futures_info_amac_df)
 
     # 中国证券投资基金业协会-信息公示-诚信信息
     # 中国证券投资基金业协会-信息公示-诚信信息-已注销私募基金管理人名单
-    amac_manager_cancelled_info_df = amac_manager_cancelled_info()
-    print(amac_manager_cancelled_info_df)
+    fund_manager_cancelled_info_amac_df = fund_manager_cancelled_info_amac()
+    print(fund_manager_cancelled_info_amac_df)

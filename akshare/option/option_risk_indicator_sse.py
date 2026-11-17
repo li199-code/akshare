@@ -6,7 +6,8 @@ Desc: 上海证券交易所-产品-股票期权-期权风险指标
 """
 
 import pandas as pd
-import requests
+
+from akshare.utils import http
 
 
 def option_risk_indicator_sse(date: str = "20240626") -> pd.DataFrame:
@@ -37,7 +38,7 @@ def option_risk_indicator_sse(date: str = "20240626") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/101.0.4951.67 Safari/537.36",
     }
-    r = requests.get(url, params=params, headers=headers)
+    r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["result"])
     temp_df = temp_df[
@@ -64,6 +65,20 @@ def option_risk_indicator_sse(date: str = "20240626") -> pd.DataFrame:
     temp_df["RHO_VALUE"] = pd.to_numeric(temp_df["RHO_VALUE"], errors="coerce")
     temp_df["IMPLC_VOLATLTY"] = pd.to_numeric(
         temp_df["IMPLC_VOLATLTY"], errors="coerce"
+    )
+    temp_df = temp_df.rename(
+        columns={
+            "TRADE_DATE": "交易日期",
+            "SECURITY_ID": "合约编码",
+            "CONTRACT_ID": "合约交易代码",
+            "CONTRACT_SYMBOL": "合约简称",
+            "DELTA_VALUE": "Delta",
+            "THETA_VALUE": "Theta",
+            "GAMMA_VALUE": "Gamma",
+            "VEGA_VALUE": "Vega",
+            "RHO_VALUE": "Rho",
+            "IMPLC_VOLATLTY": "隐含波动率",
+        }
     )
     return temp_df
 

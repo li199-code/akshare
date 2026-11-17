@@ -11,7 +11,6 @@ import re
 
 import pandas as pd
 import py_mini_racer
-import requests
 
 from akshare.bond.cons import (
     zh_sina_bond_hs_cov_count_url,
@@ -20,7 +19,8 @@ from akshare.bond.cons import (
     zh_sina_bond_hs_cov_hist_url,
 )
 from akshare.stock.cons import hk_js_decode
-from akshare.utils import demjson
+from akshare.utils import jsonish
+from akshare.utils import http
 from akshare.utils.func import fetch_paginated_data
 from akshare.utils.tqdm import get_tqdm
 
@@ -35,7 +35,7 @@ def _get_zh_bond_hs_cov_page_count() -> int:
     params = {
         "node": "hskzz_z",
     }
-    r = requests.get(zh_sina_bond_hs_cov_count_url, params=params)
+    r = http.get(zh_sina_bond_hs_cov_count_url, params=params)
     page_count = int(re.findall(re.compile(r"\d+"), r.text)[0]) / 80
     if isinstance(page_count, int):
         return page_count
@@ -43,7 +43,7 @@ def _get_zh_bond_hs_cov_page_count() -> int:
         return int(page_count) + 1
 
 
-def bond_zh_hs_cov_spot() -> pd.DataFrame:
+def bond_cb_realtime_sina() -> pd.DataFrame:
     """
     新浪财经-债券-沪深可转债的实时行情数据；大量抓取容易封IP
     https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z
@@ -56,13 +56,13 @@ def bond_zh_hs_cov_spot() -> pd.DataFrame:
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_count + 1), leave=False):
         zh_sina_bond_hs_payload_copy.update({"page": page})
-        res = requests.get(zh_sina_bond_hs_cov_url, params=zh_sina_bond_hs_payload_copy)
-        data_json = demjson.decode(res.text)
+        res = http.get(zh_sina_bond_hs_cov_url, params=zh_sina_bond_hs_payload_copy)
+        data_json = jsonish.loads(res.text)
         big_df = pd.concat(objs=[big_df, pd.DataFrame(data_json)], ignore_index=True)
     return big_df
 
 
-def bond_zh_hs_cov_daily(symbol: str = "sh010107") -> pd.DataFrame:
+def bond_cb_daily_sina(symbol: str = "sh010107") -> pd.DataFrame:
     """
     新浪财经-债券-沪深可转债的历史行情数据，大量抓取容易封 IP
     https://vip.stock.finance.sina.com.cn/mkt/#hskzz_z
@@ -71,7 +71,7 @@ def bond_zh_hs_cov_daily(symbol: str = "sh010107") -> pd.DataFrame:
     :return: 指定沪深可转债代码的日 K 线数据
     :rtype: pandas.DataFrame
     """
-    r = requests.get(
+    r = http.get(
         zh_sina_bond_hs_cov_hist_url.format(
             symbol, datetime.datetime.now().strftime("%Y_%m_%d")
         )
@@ -108,7 +108,7 @@ def _code_id_map() -> dict:
     }
     temp_df = fetch_paginated_data(url, params)
     temp_df["market_id"] = 1
-    temp_df.rename(columns={"f12": "sh_code", "market_id": "sh_id"}, inplace=True)
+    temp_df = temp_df.rename(columns={"f12": "sh_code", "market_id": "sh_id"})
     code_id_dict = dict(zip(temp_df["sh_code"], temp_df["sh_id"]))
     params = {
         "pn": "1",
@@ -128,7 +128,7 @@ def _code_id_map() -> dict:
     return code_id_dict
 
 
-def bond_zh_hs_cov_min(
+def bond_cb_hist_min_em(
     symbol: str = "sz128039",
     period: str = "15",
     adjust: str = "",
@@ -163,7 +163,7 @@ def bond_zh_hs_cov_min(
             "ut": "f057cbcbce2a86e2866ab8877db1d059",
             "ndays": "1",
         }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["trends"]]
@@ -180,7 +180,7 @@ def bond_zh_hs_cov_min(
         ]
         temp_df.index = pd.to_datetime(temp_df["时间"])
         temp_df = temp_df[start_date:end_date]
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
         temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
         temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -211,7 +211,7 @@ def bond_zh_hs_cov_min(
             "ut": "7eea3edcaed734bea9cbfc24409ed989",
             "forcect": "1",
         }
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(
             [item.split(",") for item in data_json["data"]["klines"]]
@@ -231,7 +231,7 @@ def bond_zh_hs_cov_min(
         ]
         temp_df.index = pd.to_datetime(temp_df["时间"])
         temp_df = temp_df[start_date:end_date]
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
         temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
         temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -261,7 +261,7 @@ def bond_zh_hs_cov_min(
         return temp_df
 
 
-def bond_zh_hs_cov_pre_min(symbol: str = "sh113570") -> pd.DataFrame:
+def bond_cb_pre_min_em(symbol: str = "sh113570") -> pd.DataFrame:
     """
     东方财富网-可转债-分时行情-盘前
     https://quote.eastmoney.com/concept/sz128039.html
@@ -280,7 +280,7 @@ def bond_zh_hs_cov_pre_min(symbol: str = "sh113570") -> pd.DataFrame:
         "iscca": "0",
         "secid": f"{market_type[symbol[:2]]}.{symbol[2:]}",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame([item.split(",") for item in data_json["data"]["trends"]])
     temp_df.columns = [
@@ -294,7 +294,7 @@ def bond_zh_hs_cov_pre_min(symbol: str = "sh113570") -> pd.DataFrame:
         "最新价",
     ]
     temp_df.index = pd.to_datetime(temp_df["时间"])
-    temp_df.reset_index(drop=True, inplace=True)
+    temp_df = temp_df.reset_index(drop=True)
     temp_df["开盘"] = pd.to_numeric(temp_df["开盘"], errors="coerce")
     temp_df["收盘"] = pd.to_numeric(temp_df["收盘"], errors="coerce")
     temp_df["最高"] = pd.to_numeric(temp_df["最高"], errors="coerce")
@@ -306,7 +306,7 @@ def bond_zh_hs_cov_pre_min(symbol: str = "sh113570") -> pd.DataFrame:
     return temp_df
 
 
-def bond_zh_cov() -> pd.DataFrame:
+def bond_cb_list_em() -> pd.DataFrame:
     """
     东方财富网-数据中心-新股数据-可转债数据
     https://data.eastmoney.com/kzz/default.html
@@ -329,14 +329,14 @@ def bond_zh_cov() -> pd.DataFrame:
         "source": "WEB",
         "client": "WEB",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     total_page = data_json["result"]["pages"]
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["result"]["data"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -462,7 +462,7 @@ def bond_zh_cov() -> pd.DataFrame:
     return big_df
 
 
-def bond_cov_comparison() -> pd.DataFrame:
+def bond_cb_comparison_em() -> pd.DataFrame:
     """
     东方财富网-行情中心-债券市场-可转债比价表
     https://quote.eastmoney.com/center/fullscreenlist.html#convertible_comparison
@@ -539,12 +539,12 @@ def bond_cov_comparison() -> pd.DataFrame:
     return temp_df
 
 
-def bond_zh_cov_info(
+def bond_cb_info_em(
     symbol: str = "123121", indicator: str = "基本信息"
 ) -> pd.DataFrame:
     """
-    https://data.eastmoney.com/kzz/detail/123121.html
     东方财富网-数据中心-新股数据-可转债详情
+    https://data.eastmoney.com/kzz/detail/123121.html
     :param symbol: 可转债代码
     :type symbol: str
     :param indicator: choice of {"基本信息", "中签号", "筹资用途", "重要日期"}
@@ -581,7 +581,7 @@ def bond_zh_cov_info(
                 "f240~10~SECURITY_CODE~REDEEM_TRIG_PRICE,f23~01~CONVERT_STOCK_CODE~PBV_RATIO",
             }
         )
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
         return temp_df
@@ -592,7 +592,7 @@ def bond_zh_cov_info(
                 "quoteColumns": "",
             }
         )
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
         return temp_df
@@ -605,7 +605,7 @@ def bond_zh_cov_info(
                 "sortTypes": "1",
             }
         )
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
         return temp_df
@@ -616,7 +616,7 @@ def bond_zh_cov_info(
                 "quoteColumns": "",
             }
         )
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
         return temp_df
@@ -624,10 +624,10 @@ def bond_zh_cov_info(
         return pd.DataFrame()
 
 
-def bond_zh_cov_value_analysis(symbol: str = "113527") -> pd.DataFrame:
+def bond_cb_value_analysis_em(symbol: str = "113527") -> pd.DataFrame:
     """
-    https://data.eastmoney.com/kzz/detail/113527.html
     东方财富网-数据中心-新股数据-可转债数据-价值分析-溢价率分析
+    https://data.eastmoney.com/kzz/detail/113527.html
     :param symbol: 可转债代码
     :type symbol: str
     :return: 可转债价值分析
@@ -645,10 +645,10 @@ def bond_zh_cov_value_analysis(symbol: str = "113527") -> pd.DataFrame:
         "p": "1",
         "ps": "8000",
     }
-    r = requests.get(url, params=params, timeout=15)
+    r = http.get(url, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["result"]["data"])
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "DATE": "日期",
             "SWAPVALUE": "转股价值",
@@ -657,7 +657,6 @@ def bond_zh_cov_value_analysis(symbol: str = "113527") -> pd.DataFrame:
             "SWAPOR": "转股溢价率",
             "FCLOSE": "收盘价",
         },
-        inplace=True,
     )
     temp_df = temp_df[
         [
@@ -679,32 +678,32 @@ def bond_zh_cov_value_analysis(symbol: str = "113527") -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    bond_zh_hs_cov_min_df = bond_zh_hs_cov_min(
+    bond_cb_hist_min_em_df = bond_cb_hist_min_em(
         symbol="sz128039",
         period="1",
         adjust="hfq",
         start_date="1979-09-01 09:32:00",
         end_date="2222-01-01 09:32:00",
     )
-    print(bond_zh_hs_cov_min_df)
+    print(bond_cb_hist_min_em_df)
 
-    bond_zh_hs_cov_pre_min_df = bond_zh_hs_cov_pre_min(symbol="sz128039")
-    print(bond_zh_hs_cov_pre_min_df)
+    bond_cb_pre_min_em_df = bond_cb_pre_min_em(symbol="sz128039")
+    print(bond_cb_pre_min_em_df)
 
-    bond_zh_hs_cov_daily_df = bond_zh_hs_cov_daily(symbol="sz128039")
-    print(bond_zh_hs_cov_daily_df)
+    bond_cb_daily_sina_df = bond_cb_daily_sina(symbol="sz128039")
+    print(bond_cb_daily_sina_df)
 
-    bond_zh_hs_cov_spot_df = bond_zh_hs_cov_spot()
-    print(bond_zh_hs_cov_spot_df)
+    bond_cb_realtime_sina_df = bond_cb_realtime_sina()
+    print(bond_cb_realtime_sina_df)
 
-    bond_zh_cov_df = bond_zh_cov()
-    print(bond_zh_cov_df)
+    bond_cb_list_em_df = bond_cb_list_em()
+    print(bond_cb_list_em_df)
 
-    bond_cov_comparison_df = bond_cov_comparison()
-    print(bond_cov_comparison_df)
+    bond_cb_comparison_em_df = bond_cb_comparison_em()
+    print(bond_cb_comparison_em_df)
 
-    bond_zh_cov_info_df = bond_zh_cov_info(symbol="123121", indicator="基本信息")
-    print(bond_zh_cov_info_df)
+    bond_cb_info_em_df = bond_cb_info_em(symbol="123121", indicator="基本信息")
+    print(bond_cb_info_em_df)
 
-    bond_zh_cov_value_analysis_df = bond_zh_cov_value_analysis(symbol="113527")
-    print(bond_zh_cov_value_analysis_df)
+    bond_cb_value_analysis_em_df = bond_cb_value_analysis_em(symbol="113527")
+    print(bond_cb_value_analysis_em_df)

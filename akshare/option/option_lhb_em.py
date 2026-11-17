@@ -7,13 +7,14 @@ https://data.eastmoney.com/other/qqlhb.html
 """
 
 import pandas as pd
-import requests
+
+from akshare.utils import http
 
 
 def option_lhb_em(
     symbol: str = "510050",
     indicator: str = "期权交易情况-认沽交易量",
-    trade_date: str = "20220121",
+    date: str = "20220121",
 ) -> pd.DataFrame:
     """
     东方财富网-数据中心-期货期权-期权龙虎榜单
@@ -22,8 +23,8 @@ def option_lhb_em(
     :type symbol: str
     :param indicator: 需要获取的指标；choice of {"期权交易情况-认沽交易量","期权持仓情况-认沽持仓量", "期权交易情况-认购交易量", "期权持仓情况-认购持仓量"}
     :type indicator: str
-    :param trade_date: 交易日期
-    :type trade_date: str
+    :param date: 交易日期
+    :type date: str
     :return: 期权龙虎榜单
     :rtype: pandas.DataFrame
     """
@@ -32,7 +33,7 @@ def option_lhb_em(
         "type": "RPT_IF_BILLBOARD_TD",
         "sty": "ALL",
         "filter": f"""(SECURITY_CODE="{symbol}")(TRADE_DATE='{
-            "-".join([trade_date[:4], trade_date[4:6], trade_date[6:]])
+            "-".join([date[:4], date[4:6], date[6:]])
         }')""",
         "p": "1",
         "pss": "200",
@@ -40,7 +41,7 @@ def option_lhb_em(
         "client": "WEB",
         "ut": "b2884a393a59ad64002292a3e90d46a5",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["result"]["data"])
     if indicator == "期权交易情况-认沽交易量":
@@ -96,7 +97,7 @@ def option_lhb_em(
         temp_df["占总交易量比例"] = pd.to_numeric(
             temp_df["占总交易量比例"], errors="coerce"
         )
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         return temp_df
     elif indicator == "期权持仓情况-认沽持仓量":
         temp_df = temp_df.iloc[7:14, :]
@@ -151,7 +152,7 @@ def option_lhb_em(
         temp_df["占总交易量比例"] = pd.to_numeric(
             temp_df["占总交易量比例"], errors="coerce"
         )
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         return temp_df
     elif indicator == "期权交易情况-认购交易量":
         temp_df = temp_df.iloc[14:21, :]
@@ -206,11 +207,11 @@ def option_lhb_em(
         temp_df["占总交易量比例"] = pd.to_numeric(
             temp_df["占总交易量比例"], errors="coerce"
         )
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         return temp_df
     elif indicator == "期权持仓情况-认购持仓量":
         temp_df = temp_df.iloc[21:, :]
-        temp_df.rename(
+        temp_df = temp_df.rename(
             columns={
                 "MEMBER_RANK": "名次",
                 "MEMBER_NAME_ABBR": "机构",
@@ -223,7 +224,6 @@ def option_lhb_em(
                 "SECURITY_CODE": "证券代码",
                 "TARGET_NAME": "标的名称",
             },
-            inplace=True,
         )
         temp_df = temp_df[
             [
@@ -249,27 +249,27 @@ def option_lhb_em(
         temp_df["占总交易量比例"] = pd.to_numeric(
             temp_df["占总交易量比例"], errors="coerce"
         )
-        temp_df.reset_index(drop=True, inplace=True)
+        temp_df = temp_df.reset_index(drop=True)
         return temp_df
 
 
 if __name__ == "__main__":
     option_lhb_em_df = option_lhb_em(
-        symbol="510300", indicator="期权交易情况-认购交易量", trade_date="20220124"
+        symbol="510300", indicator="期权交易情况-认购交易量", date="20220124"
     )
     print(option_lhb_em_df)
 
     option_lhb_em_df = option_lhb_em(
-        symbol="510300", indicator="期权交易情况-认沽交易量", trade_date="20220124"
+        symbol="510300", indicator="期权交易情况-认沽交易量", date="20220124"
     )
     print(option_lhb_em_df)
 
     option_lhb_em_df = option_lhb_em(
-        symbol="159919", indicator="期权持仓情况-认购持仓量", trade_date="20240712"
+        symbol="159919", indicator="期权持仓情况-认购持仓量", date="20240712"
     )
     print(option_lhb_em_df)
 
     option_lhb_em_df = option_lhb_em(
-        symbol="510300", indicator="期权持仓情况-认沽持仓量", trade_date="20220124"
+        symbol="510300", indicator="期权持仓情况-认沽持仓量", date="20220124"
     )
     print(option_lhb_em_df)

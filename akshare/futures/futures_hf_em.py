@@ -10,8 +10,8 @@ import math
 from typing import Optional
 
 import pandas as pd
-import requests
 
+from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
 
@@ -19,7 +19,7 @@ def __futures_global_hist_market_code(symbol: str = "HG00Y") -> Optional[int]:
     """
     东方财富网-行情中心-期货市场-国际期货-品种市场对照表
     https://quote.eastmoney.com/center/gridlist.html#futures_global
-    :param symbol: HG00Y，品种代码；可以通过 ak.futures_global_spot_em() 来获取所有可获取历史行情数据的品种代码
+    :param symbol: HG00Y，品种代码；可以通过 ak.futures_global_realtime_em() 来获取所有可获取历史行情数据的品种代码
     :type symbol: str
     :return: 品种所属于的市场
     :rtype: str
@@ -84,7 +84,7 @@ def __futures_global_hist_market_code(symbol: str = "HG00Y") -> Optional[int]:
     return None
 
 
-def futures_global_spot_em() -> pd.DataFrame:
+def futures_global_realtime_em() -> pd.DataFrame:
     """
     东方财富网-行情中心-期货市场-国际期货
     https://quote.eastmoney.com/center/gridlist.html#futures_global
@@ -101,7 +101,7 @@ def futures_global_spot_em() -> pd.DataFrame:
         "field": "dm,sc,name,p,zsjd,zde,zdf,f152,o,h,l,zjsj,vol,wp,np,ccl",
         "blockName": "callback",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     total_num = data_json["total"]
     total_page = math.ceil(total_num / 20) - 1
@@ -109,13 +109,13 @@ def futures_global_spot_em() -> pd.DataFrame:
     big_df = pd.DataFrame()
     for page in tqdm(range(total_page), leave=False):
         params.update({"pageIndex": page})
-        r = requests.get(url, params=params)
+        r = http.get(url, params=params)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["list"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.reset_index(inplace=True)
+    big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
-    big_df.rename(
+    big_df = big_df.rename(
         columns={
             "index": "序号",
             "np": "卖盘",
@@ -134,7 +134,6 @@ def futures_global_spot_em() -> pd.DataFrame:
             "zdf": "涨跌幅",
             "zjsj": "昨结",
         },
-        inplace=True,
     )
     big_df = big_df[
         [
@@ -172,7 +171,7 @@ def futures_global_hist_em(symbol: str = "HG00Y") -> pd.DataFrame:
     """
     东方财富网-行情中心-期货市场-国际期货-历史行情数据
     https://quote.eastmoney.com/globalfuture/HG25J.html
-    :param symbol: 品种代码；可以通过 ak.futures_global_spot_em() 来获取所有可获取历史行情数据的品种代码
+    :param symbol: 品种代码；可以通过 ak.futures_global_realtime_em() 来获取所有可获取历史行情数据的品种代码
     :type symbol: str
     :return: 历史行情数据
     :rtype: pandas.DataFrame
@@ -191,7 +190,7 @@ def futures_global_hist_em(symbol: str = "HG00Y") -> pd.DataFrame:
         "ut": "f057cbcbce2a86e2866ab8877db1d059",
         "forcect": "1",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame([item.split(",") for item in data_json["data"]["klines"]])
     temp_df["code"] = data_json["data"]["code"]
@@ -245,8 +244,8 @@ def futures_global_hist_em(symbol: str = "HG00Y") -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    futures_global_spot_em_df = futures_global_spot_em()
-    print(futures_global_spot_em_df)
+    futures_global_realtime_em_df = futures_global_realtime_em()
+    print(futures_global_realtime_em_df)
 
     futures_global_hist_em_df = futures_global_hist_em(symbol="HG00Y")
     print(futures_global_hist_em_df)

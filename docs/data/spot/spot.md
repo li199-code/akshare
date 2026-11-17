@@ -1,5 +1,6 @@
-# [AKShare](https://github.com/akfamily/akshare) 现货数据
+# 现货数据
 
+(spot_price_qh)=
 ## 99 现货走势
 
 接口：spot_price_qh
@@ -51,8 +52,60 @@ print(spot_price_qh_df)
 [2471 rows x 3 columns]
 ```
 
+(spot_price_table_qh)=
+## 现货走势-品种对照表
+
+接口：spot_price_table_qh
+
+目标地址：https://www.99qh.com/data/spotTrend
+
+描述：99 期货-数据-期现-交易所与品种的对照表，品种名称可作为 spot_price_qh 的 symbol 参数
+
+限量：单次返回全部品种
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称    | 类型  | 描述 |
+|-------|-----|----|
+| 交易所名称 | str | -  |
+| 品种名称  | str | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+spot_price_table_qh_df = ak.spot_price_table_qh()
+print(spot_price_table_qh_df)
+```
+
+数据示例
+
+```
+      交易所名称   品种名称
+0   上海期货交易所      铜
+1   上海期货交易所  铜(BC)
+2   上海期货交易所      铝
+3   上海期货交易所      锌
+4   上海期货交易所      铅
+..      ...    ...
+77  广州期货交易所    碳酸锂
+78  广州期货交易所    工业硅
+79  广州期货交易所    多晶硅
+80  广州期货交易所      铂
+81  广州期货交易所      钯
+[82 rows x 2 columns]
+```
+
 ## 上海黄金交易所
 
+(spot_hist_sge)=
 ### 历史行情数据
 
 接口：spot_hist_sge
@@ -106,9 +159,66 @@ print(spot_hist_sge_df)
 [1780 rows x 5 columns]
 ```
 
+(spot_symbol_table_sge)=
+### 上海黄金交易所-品种表
+
+接口：spot_symbol_table_sge
+
+目标地址：https://www.sge.com.cn/sjzx/mrhq
+
+描述：上海黄金交易所-数据资讯-行情走势-可查询的品种，可作为 spot_hist_sge、spot_realtime_sge 的 symbol 参数
+
+限量：单次返回全部品种
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称 | 类型    | 描述 |
+|----|-------|----|
+| 序号 | int64 | -  |
+| 品种 | str   | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+spot_symbol_table_sge_df = ak.spot_symbol_table_sge()
+print(spot_symbol_table_sge_df)
+```
+
+数据示例
+
+```
+    序号        品种
+0    1   Au99.99
+1    2   Au99.95
+2    3    Au100g
+3    4   Pt99.95
+4    5   Ag(T+D)
+5    6   Au(T+D)
+6    7  mAu(T+D)
+7    8  Au(T+N1)
+8    9  Au(T+N2)
+9   10   Ag99.99
+10  11  iAu99.99
+11  12    Au99.5
+12  13   iAu100g
+13  14   iAu99.5
+14  15    PGC30g
+15  16  NYAuTN06
+16  17  NYAuTN12
+```
+
+(spot_realtime_sge)=
 ### 实时行情数据
 
-接口：spot_quotations_sge
+接口：spot_realtime_sge
 
 目标地址：https://www.sge.com.cn/
 
@@ -126,18 +236,18 @@ print(spot_hist_sge_df)
 
 | 名称   | 类型      | 描述 |
 |------|---------|----|
-| 品种   | object  | -  |
+| 品种   | str     | -  |
 | 时间   | object  | -  |
 | 现价   | float64 | -  |
-| 更新时间 | object  | -  |
+| 更新时间 | str     | -  |
 
 接口示例
 
 ```python
 import akshare as ak
 
-spot_quotations_sge_df = ak.spot_quotations_sge(symbol="Au99.99")
-print(spot_quotations_sge_df)
+spot_realtime_sge_df = ak.spot_realtime_sge(symbol="Au99.99")
+print(spot_realtime_sge_df)
 ```
 
 数据示例
@@ -158,6 +268,7 @@ print(spot_quotations_sge_df)
 [691 rows x 4 columns]
 ```
 
+(spot_golden_benchmark_sge)=
 ### 上海金基准价
 
 接口：spot_golden_benchmark_sge
@@ -209,6 +320,7 @@ print(spot_golden_benchmark_sge_df)
 [1806 rows x 3 columns]
 ```
 
+(spot_silver_benchmark_sge)=
 ### 上海银基准价
 
 接口：spot_silver_benchmark_sge
@@ -262,6 +374,7 @@ print(spot_silver_benchmark_sge_df)
 
 ## 生猪大数据
 
+(spot_hog_soozhu)=
 ### 各省均价实时排行榜
 
 接口：spot_hog_soozhu
@@ -329,6 +442,7 @@ print(spot_hog_soozhu_df)
 27   贵州  19.18 -0.16
 ```
 
+(spot_hog_year_trend_soozhu)=
 ### 今年以来全国出栏均价走势
 
 接口：spot_hog_year_trend_soozhu
@@ -379,6 +493,7 @@ print(spot_hog_year_trend_soozhu_df)
 [200 rows x 2 columns]
 ```
 
+(spot_hog_lean_price_soozhu)=
 ### 全国瘦肉型肉猪
 
 接口：spot_hog_lean_price_soozhu
@@ -432,6 +547,7 @@ print(spot_hog_lean_price_soozhu_df)
 14  2024-08-04  19.80
 ```
 
+(spot_hog_three_way_soozhu)=
 ### 全国三元仔猪
 
 接口：spot_hog_three_way_soozhu
@@ -485,6 +601,7 @@ print(spot_hog_three_way_soozhu_df)
 14  2024-08-06  718.02
 ```
 
+(spot_hog_crossbred_soozhu)=
 ### 全国后备二元母猪
 
 接口：spot_hog_crossbred_soozhu
@@ -538,6 +655,7 @@ print(spot_hog_crossbred_soozhu_df)
 14  2024-08-09  1960.00
 ```
 
+(spot_corn_price_soozhu)=
 ### 全国玉米价格走势
 
 接口：spot_corn_price_soozhu
@@ -591,6 +709,7 @@ print(spot_corn_price_soozhu_df)
 14  2024-08-10  2.57
 ```
 
+(spot_soybean_price_soozhu)=
 ### 全国豆粕价格走势
 
 接口：spot_soybean_price_soozhu
@@ -644,6 +763,7 @@ print(spot_soybean_price_soozhu_df)
 14  2024-08-11  3.18
 ```
 
+(spot_mixed_feed_soozhu)=
 ### 全国育肥猪合料（含自配料）半月走势
 
 接口：spot_mixed_feed_soozhu
@@ -695,4 +815,68 @@ print(spot_mixed_feed_soozhu_df)
 12  2024-08-10  3.55
 13  2024-08-11  3.42
 14  2024-08-12  3.22
+```
+
+## 上海黄金交易所报告
+
+(spot_sge_report_js)=
+### 上海黄金交易所报告
+
+接口：spot_sge_report_js
+
+目标地址：https://datacenter.jin10.com/reportType/dc_sge_report
+
+描述：上海黄金交易所报告，数据区间从 20140905-至今
+
+限量：单次返回所有历史数据
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称    | 类型      | 描述  |
+|-------|---------|-----|
+| 日期    | object  | -   |
+| 商品    | str     | -   |
+| 开盘价   | float64 | -   |
+| 最高价   | float64 | -   |
+| 最低价   | float64 | -   |
+| 收盘价   | float64 | -   |
+| 涨跌    | float64 | -   |
+| 涨跌幅   | float64 | -   |
+| 加权平均价 | float64 | -   |
+| 成交量   | float64 | -   |
+| 成交金额  | float64 | -   |
+| 持仓量   | float64 | -   |
+| 交收方向  | str     | -   |
+| 交收量   | float64 | -   |
+
+接口示例
+
+```python
+import akshare as ak
+
+spot_sge_report_js_df = ak.spot_sge_report_js()
+print(spot_sge_report_js_df)
+```
+
+数据示例
+
+```
+               日期        商品      开盘价  ...        持仓量   交收方向      交收量
+0      2014-09-05    Pt9995   293.50  ...        NaN             NaN
+1      2014-09-05   Ag(T+D)  4159.00  ...  5252236.0   空支付多      NaN
+2      2014-09-05   Ag99.99  4218.00  ...      322.0             NaN
+3      2014-09-05   Au(T+D)   250.52  ...   144574.0   多支付空  11848.0
+4      2014-09-05  mAu(T+D)   250.87  ...   130808.0   多支付空  23644.0
+           ...       ...      ...  ...        ...    ...      ...
+24389  2023-03-23  NYAuTN12   437.60  ...    28328.0             NaN
+24390  2023-03-23    PGC30g   444.00  ...        NaN             NaN
+24391  2023-03-23   Pt99.95   227.20  ...        NaN             NaN
+24392  2023-03-23   Au99.99   434.00  ...        NaN             NaN
+24393  2023-03-23   Ag(T+D)  5108.00  ...  4965526.0  空支付给多  17670.0
 ```

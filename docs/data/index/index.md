@@ -1,10 +1,11 @@
-# [AKShare](https://github.com/akfamily/akshare) 指数数据
+# 指数数据
 
 ## A股股票指数
 
+(index_zh_spot_em)=
 ### 实时行情数据-东财
 
-接口：stock_zh_index_spot_em
+接口：index_zh_spot_em
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#index_sz
 
@@ -23,7 +24,7 @@
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
 | 序号  | int64   | -       |
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -42,8 +43,8 @@
 ```python
 import akshare as ak
 
-stock_zh_index_spot_em_df = ak.stock_zh_index_spot_em(symbol="上证系列指数")
-print(stock_zh_index_spot_em_df)
+index_zh_spot_em_df = ak.index_zh_spot_em(symbol="上证系列指数")
+print(index_zh_spot_em_df)
 ```
 
 数据示例
@@ -64,9 +65,10 @@ print(stock_zh_index_spot_em_df)
 [179 rows x 14 columns]
 ```
 
+(index_zh_spot_sina)=
 ### 实时行情数据-新浪
 
-接口：stock_zh_index_spot_sina
+接口：index_zh_spot_sina
 
 目标地址：https://vip.stock.finance.sina.com.cn/mkt/#hs_s
 
@@ -84,7 +86,7 @@ print(stock_zh_index_spot_em_df)
 
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -101,8 +103,8 @@ print(stock_zh_index_spot_em_df)
 ```python
 import akshare as ak
 
-stock_zh_index_spot_sina_df = ak.stock_zh_index_spot_sina()
-print(stock_zh_index_spot_sina_df)
+index_zh_spot_sina_df = ak.index_zh_spot_sina()
+print(index_zh_spot_sina_df)
 ```
 
 数据示例
@@ -125,9 +127,10 @@ print(stock_zh_index_spot_sina_df)
 
 ### 历史行情数据
 
+(index_zh_daily_sina)=
 #### 历史行情数据-新浪
 
-接口：stock_zh_index_daily
+接口：index_zh_daily_sina
 
 目标地址：https://finance.sina.com.cn/realstock/company/sz399552/nc.shtml(示例)
 
@@ -157,8 +160,8 @@ print(stock_zh_index_spot_sina_df)
 ```python
 import akshare as ak
 
-stock_zh_index_daily_df = ak.stock_zh_index_daily(symbol="sz399552")
-print(stock_zh_index_daily_df)
+index_zh_daily_sina_df = ak.index_zh_daily_sina(symbol="sz399552")
+print(index_zh_daily_sina_df)
 ```
 
 数据示例-历史行情数据
@@ -179,9 +182,10 @@ print(stock_zh_index_daily_df)
 [4571 rows x 6 columns]
 ```
 
+(index_zh_daily_tx)=
 #### 历史行情数据-腾讯
 
-接口：stock_zh_index_daily_tx
+接口：index_zh_daily_tx
 
 目标地址：https://gu.qq.com/sh000919/zs
 
@@ -199,45 +203,49 @@ print(stock_zh_index_daily_df)
 
 输出参数-历史行情数据
 
-| 名称     | 类型      | 描述                  |
-|--------|---------|---------------------|
-| date   | object  | 腾讯的数据开始时间，不是证券上市时间 |
-| open   | float64 | -                   |
-| close  | float64 | -                   |
-| high   | float64 | -                   |
-| low    | float64 | -                   |
-| amount | float64 | 注意单位：手             |
+| 名称       | 类型      | 描述                  |
+|----------|---------|---------------------|
+| date     | object  | 腾讯的数据开始时间，不是证券上市时间 |
+| open     | float64 | -                   |
+| close    | float64 | -                   |
+| high     | float64 | -                   |
+| low      | float64 | -                   |
+| volume   | float64 | 成交量；注意单位：股          |
+| turnover | float64 | 换手率；注意单位：小数，0.0125 即 1.25% |
+| amount   | float64 | 成交额；注意单位：元          |
 
 接口示例
 
 ```python
 import akshare as ak
 
-stock_zh_index_daily_tx_df = ak.stock_zh_index_daily_tx(symbol="sh000001", start_date="20260101", end_date="20260429")
-print(stock_zh_index_daily_tx_df)
+index_zh_daily_tx_df = ak.index_zh_daily_tx(symbol="sh000001", start_date="20260101", end_date="20260429")
+print(index_zh_daily_tx_df)
 ```
 
 数据示例
 
 ```
-          date     open    close     high      low       amount
-0   2026-01-05  3986.97  4023.42  4025.26  3983.58  596950455.0
-1   2026-01-06  4026.02  4083.67  4083.67  4025.09  702472270.0
-2   2026-01-07  4083.84  4085.77  4098.78  4069.44  683384352.0
-3   2026-01-08  4077.72  4082.98  4093.87  4067.12  666131337.0
-4   2026-01-09  4086.76  4120.43  4121.72  4083.62  729837985.0
-..         ...      ...      ...      ...      ...          ...
-71  2026-04-23  4110.79  4093.25  4114.84  4070.46  671166092.0
-72  2026-04-24  4081.03  4079.90  4092.61  4061.15  605031798.0
-73  2026-04-27  4074.81  4086.34  4092.83  4071.08  589950867.0
-74  2026-04-28  4076.14  4078.64  4090.20  4062.87  600507498.0
-75  2026-04-29  4061.82  4107.51  4112.15  4061.82  614221451.0
-[76 rows x 6 columns]
+          date     open    close     high      low        volume  turnover        amount
+0   2026-01-05  3986.97  4023.42  4025.26  3983.58  5.969505e+10    0.0125  1.067334e+12
+1   2026-01-06  4026.02  4083.67  4083.67  4025.09  7.024723e+10    0.0147  1.175769e+12
+2   2026-01-07  4083.84  4085.77  4098.78  4069.44  6.833844e+10    0.0143  1.197423e+12
+3   2026-01-08  4077.72  4082.98  4093.87  4067.12  6.661313e+10    0.0139  1.183189e+12
+4   2026-01-09  4086.76  4120.43  4121.72  4083.62  7.298380e+10    0.0153  1.289206e+12
+..         ...      ...      ...      ...      ...           ...       ...           ...
+71  2026-04-23  4110.79  4093.25  4114.84  4070.46  6.711661e+10    0.0140  1.234396e+12
+72  2026-04-24  4081.03  4079.90  4092.61  4061.15  6.050318e+10    0.0126  1.143000e+12
+73  2026-04-27  4074.81  4086.34  4092.83  4071.08  5.899509e+10    0.0123  1.136052e+12
+74  2026-04-28  4076.14  4078.64  4090.20  4062.87  6.005075e+10    0.0125  1.113956e+12
+75  2026-04-29  4061.82  4107.51  4112.15  4061.82  6.142215e+10    0.0128  1.126615e+12
+
+[76 rows x 8 columns]
 ```
 
+(index_zh_daily_em)=
 #### 历史行情数据-东方财富
 
-接口：stock_zh_index_daily_em
+接口：index_zh_daily_em
 
 目标地址：http://quote.eastmoney.com/center/hszs.html
 
@@ -257,7 +265,7 @@ print(stock_zh_index_daily_tx_df)
 
 | 名称     | 类型      | 描述                    |
 |--------|---------|-----------------------|
-| date   | object  | 东方财富的数据开始时间，不是证券上市时间 |
+| date   | str     | 东方财富的数据开始时间，不是证券上市时间 |
 | open   | float64 | -                     |
 | close  | float64 | -                     |
 | high   | float64 | -                     |
@@ -270,8 +278,8 @@ print(stock_zh_index_daily_tx_df)
 ```python
 import akshare as ak
 
-stock_zh_index_daily_em_df = ak.stock_zh_index_daily_em(symbol="sz399812")
-print(stock_zh_index_daily_em_df)
+index_zh_daily_em_df = ak.index_zh_daily_em(symbol="sz399812")
+print(index_zh_daily_em_df)
 ```
 
 数据示例
@@ -292,9 +300,10 @@ print(stock_zh_index_daily_em_df)
 [4571 rows x 7 columns]
 ```
 
+(index_zh_hist_em)=
 #### 历史行情数据-通用
 
-接口：index_zh_a_hist
+接口：index_zh_hist_em
 
 目标地址：http://quote.eastmoney.com/center/hszs.html
 
@@ -332,8 +341,8 @@ print(stock_zh_index_daily_em_df)
 ```python
 import akshare as ak
 
-index_zh_a_hist_df = ak.index_zh_a_hist(symbol="000016", period="daily", start_date="19700101", end_date="22220101")
-print(index_zh_a_hist_df)
+index_zh_hist_em_df = ak.index_zh_hist_em(symbol="000016", period="daily", start_date="19700101", end_date="22220101")
+print(index_zh_hist_em_df)
 ```
 
 数据示例
@@ -353,9 +362,10 @@ print(index_zh_a_hist_df)
 4404  2022-02-21  3155.32  3144.86  3155.88  ...  0.86 -0.57 -17.96  0.21
 ```
 
+(index_zh_hist_min_em)=
 ### 分时行情数据
 
-接口：index_zh_a_hist_min_em
+接口：index_zh_hist_min_em
 
 目标地址：https://quote.eastmoney.com/center/hszs.html
 
@@ -390,8 +400,8 @@ print(index_zh_a_hist_df)
 ```python
 import akshare as ak
 
-index_zh_a_hist_min_em_df = ak.index_zh_a_hist_min_em(symbol="000001", period="1", start_date="2023-12-11 09:30:00", end_date="2023-12-11 19:00:00")
-print(index_zh_a_hist_min_em_df)
+index_zh_hist_min_em_df = ak.index_zh_hist_min_em(symbol="000001", period="1", start_date="2023-12-11 09:30:00", end_date="2023-12-11 19:00:00")
+print(index_zh_hist_min_em_df)
 ```
 
 数据示例
@@ -412,11 +422,56 @@ print(index_zh_a_hist_min_em_df)
 [241 rows x 8 columns]
 ```
 
+(index_code_id_map_em)=
+### 股票与市场代码对照
+
+接口：index_code_id_map_em
+
+目标地址：https://quote.eastmoney.com/center/gridlist.html#hs_a_board
+
+描述：东方财富-沪深京 A 股的股票代码与市场代码的对照，返回以股票代码为键、市场代码（1 为上海，0 为深圳和北京）为值的字典；该接口请求东方财富的行情服务器，短时间内多次调用会被临时限流
+
+限量：单次返回全部 A 股，需翻页获取，耗时较长；数据示例为示意
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| 代码 | object | 股票代码 |
+| 市场代码 | int64 | 1: 上海；0: 深圳与北京 |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_code_id_map_em_df = ak.index_code_id_map_em()
+print(index_code_id_map_em_df)
+```
+
+数据示例
+
+```
+          代码  市场代码
+0     000001     0
+1     000002     0
+...      ...   ...
+      600000     1
+...      ...   ...
+```
+
 ## 港股股票指数
 
+(index_hk_spot_sina)=
 ### 实时行情数据-新浪
 
-接口：stock_hk_index_spot_sina
+接口：index_hk_spot_sina
 
 目标地址：https://vip.stock.finance.sina.com.cn/mkt/#zs_hk
 
@@ -434,7 +489,7 @@ print(index_zh_a_hist_min_em_df)
 
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -449,8 +504,8 @@ print(index_zh_a_hist_min_em_df)
 ```python
 import akshare as ak
 
-stock_hk_index_spot_sina_df = ak.stock_hk_index_spot_sina()
-print(stock_hk_index_spot_sina_df)
+index_hk_spot_sina_df = ak.index_hk_spot_sina()
+print(index_hk_spot_sina_df)
 ```
 
 数据示例
@@ -498,9 +553,10 @@ print(stock_hk_index_spot_sina_df)
 [38 rows x 9 columns]
 ```
 
+(index_hk_daily_sina)=
 ### 历史行情数据-新浪
 
-接口：stock_hk_index_daily_sina
+接口：index_hk_daily_sina
 
 目标地址：https://stock.finance.sina.com.cn/hkstock/quotes/CES100.html
 
@@ -519,7 +575,7 @@ print(stock_hk_index_spot_sina_df)
 | 名称     | 类型      | 描述      |
 |--------|---------|---------|
 | date   | object  | -       |
-| open   | object  | -       |
+| open   | float64 | -       |
 | close  | float64 | -       |
 | high   | float64 | -       |
 | low    | float64 | 注意单位：% |
@@ -530,8 +586,8 @@ print(stock_hk_index_spot_sina_df)
 ```python
 import akshare as ak
 
-stock_hk_index_daily_sina_df = ak.stock_hk_index_daily_sina(symbol="CES100")
-print(stock_hk_index_daily_sina_df)
+index_hk_daily_sina_df = ak.index_hk_daily_sina(symbol="CES100")
+print(index_hk_daily_sina_df)
 ```
 
 数据示例
@@ -552,9 +608,10 @@ print(stock_hk_index_daily_sina_df)
 [2298 rows x 6 columns]
 ```
 
+(index_hk_spot_em)=
 ### 实时行情数据-东财
 
-接口：stock_hk_index_spot_em
+接口：index_hk_spot_em
 
 目标地址：https://quote.eastmoney.com/center/gridlist.html#hk_index
 
@@ -574,7 +631,7 @@ print(stock_hk_index_daily_sina_df)
 |------|---------|----------|
 | 序号   | int64   | -        |
 | 内部编号 | int64   | -        |
-| 代码   | object  | -        |
+| 代码   | str     | -        |
 | 名称   | object  | -        |
 | 最新价  | float64 | -        |
 | 涨跌额  | float64 | -        |
@@ -591,8 +648,8 @@ print(stock_hk_index_daily_sina_df)
 ```python
 import akshare as ak
 
-stock_hk_index_spot_em_df = ak.stock_hk_index_spot_em()
-print(stock_hk_index_spot_em_df)
+index_hk_spot_em_df = ak.index_hk_spot_em()
+print(index_hk_spot_em_df)
 ```
 
 数据示例
@@ -613,9 +670,10 @@ print(stock_hk_index_spot_em_df)
 [359 rows x 13 columns]
 ```
 
+(index_hk_daily_em)=
 ### 历史行情数据-东财
 
-接口：stock_hk_index_daily_em
+接口：index_hk_daily_em
 
 目标地址：https://quote.eastmoney.com/gb/zsHSTECF2L.html
 
@@ -627,13 +685,13 @@ print(stock_hk_index_spot_em_df)
 
 | 名称     | 类型  | 描述                                                     |
 |--------|-----|--------------------------------------------------------|
-| symbol | str | symbol="HSTECF2L"；可以通过 ak.stock_hk_index_spot_em() 获取 |
+| symbol | str | symbol="HSTECF2L"；可以通过 ak.index_hk_spot_em() 获取 |
 
 输出参数
 
 | 名称     | 类型      | 描述  |
 |--------|---------|-----|
-| date   | object  | -   |
+| date   | str     | -   |
 | open   | float64 | -   |
 | high   | float64 | -   |
 | low    | float64 | -   |
@@ -644,8 +702,8 @@ print(stock_hk_index_spot_em_df)
 ```python
 import akshare as ak
 
-stock_zh_index_daily_em_df = ak.stock_hk_index_daily_em(symbol="HSTECF2L")
-print(stock_zh_index_daily_em_df)
+index_zh_daily_em_df = ak.index_hk_daily_em(symbol="HSTECF2L")
+print(index_zh_daily_em_df)
 ```
 
 数据示例
@@ -668,9 +726,10 @@ print(stock_zh_index_daily_em_df)
 
 ## 美股股票指数
 
+(index_us_daily_sina)=
 ### 指数行情
 
-接口：index_us_stock_sina
+接口：index_us_daily_sina
 
 目标地址：https://stock.finance.sina.com.cn/usstock/quotes/.IXIC.html
 
@@ -699,8 +758,8 @@ print(stock_zh_index_daily_em_df)
 ```python
 import akshare as ak
 
-index_us_stock_sina_df = ak.index_us_stock_sina(symbol=".INX")
-print(index_us_stock_sina_df)
+index_us_daily_sina_df = ak.index_us_daily_sina(symbol=".INX")
+print(index_us_daily_sina_df)
 ```
 
 数据示例
@@ -721,8 +780,118 @@ print(index_us_stock_sina_df)
 [4956 rows x 7 columns]
 ```
 
+## 美股指数补充数据
+
+(index_us_sp500_min)=
+### 标普 500 指数
+
+接口：index_us_sp500_min
+
+目标地址：https://github.com/FutureSharks/financial-data
+
+描述：获取标普 500 指数的分钟数据，由于数据量比较大，需要等待，由于服务器在国外，建议使用代理访问
+
+输入参数
+
+| 名称   | 类型  | 描述                                   |
+|------|-----|--------------------------------------|
+| year | str | year="2017"；只能获取 **2012-2018** 年的数据 |
+
+输出参数
+
+| 名称    | 类型      | 描述   |
+|-------|---------|------|
+| date  | object  | 日期时间 |
+| open  | float64 | 开盘价  |
+| high  | float64 | 最高价  |
+| low   | float64 | 最低价  |
+| close | float64 | 收盘价  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_us_sp500_min_df = ak.index_us_sp500_min(year="2017")
+print(index_us_sp500_min_df)
+```
+
+数据示例
+
+```
+              date     open     high      low    close  price
+0       2017-01-02  2241.00  2244.50  2241.00  2243.50      0
+1       2017-01-02  2243.75  2243.75  2243.00  2243.00      0
+2       2017-01-02  2243.25  2243.25  2243.00  2243.25      0
+3       2017-01-02  2243.00  2243.00  2243.00  2243.00      0
+4       2017-01-02  2243.25  2243.75  2243.25  2243.75      0
+...            ...      ...      ...      ...      ...    ...
+222021  2017-12-29  2669.50  2669.75  2669.25  2669.25      0
+222022  2017-12-29  2669.00  2669.25  2669.00  2669.00      0
+222023  2017-12-29  2668.75  2668.75  2668.00  2668.25      0
+222024  2017-12-29  2667.75  2668.50  2667.75  2668.00      0
+222025  2017-12-29  2668.25  2668.50  2667.75  2668.50      0
+```
+
+(index_us_sox_em)=
+### 费城半导体指数
+
+接口：index_us_sox_em
+
+目标地址：https://data.eastmoney.com/cjsj/hyzs_list_EMI00055562.html
+
+描述：费城半导体指数数据，数据区间从 19940504-至今
+
+限量：单次返回所有历史数据
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称     | 类型      | 描述      |
+|--------|---------|---------|
+| 日期     | object  | -       |
+| 最新值    | int64   | -       |
+| 涨跌幅    | float64 | 注意单位：% |
+| 近3月涨跌幅 | float64 | 注意单位：% |
+| 近6月涨跌幅 | float64 | 注意单位：% |
+| 近1年涨跌幅 | float64 | 注意单位：% |
+| 近2年涨跌幅 | float64 | 注意单位：% |
+| 近3年涨跌幅 | float64 | 注意单位：% |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_us_sox_em_df = ak.index_us_sox_em()
+print(index_us_sox_em_df)
+```
+
+数据示例
+
+```
+         日期     最新值    涨跌幅  ...     近1年涨跌幅   近2年涨跌幅      近3年涨跌幅
+0     1994-05-04   119.0       NaN  ...        NaN         NaN         NaN
+1     1994-05-05   118.3 -0.588235  ...        NaN         NaN         NaN
+2     1994-05-06   117.7 -0.507185  ...        NaN         NaN         NaN
+3     1994-05-09   115.6 -1.784197  ...        NaN         NaN         NaN
+4     1994-05-10   117.4  1.557093  ...        NaN         NaN         NaN
+          ...     ...       ...  ...        ...         ...         ...
+6957  2022-03-25  3525.3 -0.209472  ...  19.102801  139.397788  154.948472
+6958  2022-03-28  3547.2  0.621224  ...  14.194471  138.267003  158.203523
+6959  2022-03-29  3625.6  2.210194  ...  18.691953  143.533165  159.804659
+6960  2022-03-30  3508.6 -3.227052  ...  15.241990  127.048295  151.420628
+6961  2022-03-31  3429.0 -2.268711  ...   9.730107  126.997398  145.716620
+```
+
 ## 全球指数
 
+(index_global_spot_em)=
 ### 全球指数-实时行情数据
 
 接口：index_global_spot_em
@@ -741,8 +910,8 @@ print(index_us_stock_sina_df)
 
 | 名称     | 类型      | 描述          |
 |--------|---------|-------------|
-| 序号     | object  | -           |
-| 代码     | object  | -           |
+| 序号     | str     | -           |
+| 代码     | str     | -           |
 | 名称     | object  | -           |
 | 最新价    | float64 | -           |
 | 涨跌额    | float64 | -           |
@@ -826,6 +995,7 @@ print(index_global_spot_em_df)
 [56 rows x 12 columns]
 ```
 
+(index_global_hist_em)=
 ### 全球指数-历史行情数据-东财
 
 接口：index_global_hist_em
@@ -845,7 +1015,7 @@ print(index_global_spot_em_df)
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
 | 日期  | object  | -       |
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 今开  | float64 | -       |
 | 最新价 | float64 | -       |
@@ -880,6 +1050,7 @@ print(index_global_hist_em_df)
 [10032 rows x 8 columns]
 ```
 
+(index_global_hist_sina)=
 ### 全球指数-历史行情数据-新浪
 
 接口：index_global_hist_sina
@@ -901,8 +1072,8 @@ print(index_global_hist_em_df)
 | 名称     | 类型      | 描述 |
 |--------|---------|----|
 | date   | object  | -  |
-| open   | object  | -  |
-| high   | object  | -  |
+| open   | float64 | -  |
+| high   | float64 | -  |
 | low    | float64 | -  |
 | close  | float64 | -  |
 | volume | float64 | -  |
@@ -934,8 +1105,68 @@ print(index_global_hist_sina_df)
 [1000 rows x 6 columns]
 ```
 
+(index_global_name_table)=
+### 全球指数-名称代码映射表
+
+接口：index_global_name_table
+
+目标地址：https://finance.sina.com.cn/stock/globalindex/quotes/UKX
+
+描述：新浪财经-行情中心-环球市场-指数名称与代码的映射表，指数名称可作为 index_global_hist_sina 的 symbol 参数
+
+限量：单次返回全部指数
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称   | 类型  | 描述 |
+|------|-----|----|
+| 指数名称 | str | -  |
+| 代码   | str | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_global_name_table_df = ak.index_global_name_table()
+print(index_global_name_table_df)
+```
+
+数据示例
+
+```
+              指数名称       代码
+0        英国富时100指数      UKX
+1    德国DAX 30种股价指数      DAX
+2       俄罗斯MICEX指数  INDEXCF
+3         法CAC40指数      CAC
+4           瑞士股票指数    SWI20
+5       富时意大利MIB指数  FTSEMIB
+6        荷兰AEX综合指数      AEX
+7        西班牙IBEX指数     IBEX
+8      欧洲Stoxx50指数     SX5E
+9   加拿大S&P/TSX综合指数   GSPTSE
+10      墨西哥BOLSA指数      MXX
+11   巴西BOVESPA股票指数     IBOV
+12        中国台湾加权指数     TWJQ
+13         日经225指数      NKY
+14          首尔综合指数    KOSPI
+15    印度尼西亚雅加达综合指数      JCI
+16    印度孟买SENSEX指数   SENSEX
+17   澳大利亚标准普尔200指数     AS51
+18    新西兰NZSE 50指数    NZ250
+19     埃及CASE 30指数     CASE
+```
+
 ## 中国股票指数成份
 
+(index_stock_cons)=
 ### 最新成份
 
 接口：index_stock_cons
@@ -1649,9 +1880,9 @@ print(index_stock_info_df)
 
 | 名称   | 类型     | 描述      |
 |------|--------|---------|
-| 品种代码 | object | 股票代码    |
-| 品种名称 | object | 股票名称    |
-| 纳入日期 | object | 成份股纳入日期 |
+| 品种代码 | str    | 股票代码    |
+| 品种名称 | str    | 股票名称    |
+| 纳入日期 | str    | 成份股纳入日期 |
 
 接口示例
 
@@ -1684,9 +1915,9 @@ print(index_stock_cons_df)
 
 | 名称   | 类型     | 描述      |
 |------|--------|---------|
-| 品种代码 | object | 股票代码    |
-| 品种名称 | object | 股票名称    |
-| 纳入日期 | object | 成份股纳入日期 |
+| 品种代码 | str    | 股票代码    |
+| 品种名称 | str    | 股票名称    |
+| 纳入日期 | str    | 成份股纳入日期 |
 
 接口示例-按市场归类
 
@@ -1745,13 +1976,135 @@ print(index_stock_cons_df)
 [40 rows x 4 columns]
 ```
 
+(index_stock_info)=
+### 指数列表-聚宽
+
+接口：index_stock_info
+
+目标地址：https://www.joinquant.com/data/dict/indexData
+
+描述：聚宽-指数数据-指数列表，包含指数代码、名称与发布日期
+
+限量：单次返回全部指数
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称           | 类型  | 描述 |
+|--------------|-----|----|
+| index_code   | str | -  |
+| display_name | str | -  |
+| publish_date | str | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_stock_info_df = ak.index_stock_info()
+print(index_stock_info_df)
+```
+
+数据示例
+
+```
+    index_code display_name publish_date
+0       000001         上证指数   1991-07-15
+1       000002         A股指数   1992-02-21
+2       000003         B股指数   1992-02-21
+3       000004         工业指数   1993-05-03
+4       000005         商业指数   1993-05-03
+..         ...          ...          ...
+727     399994   中证信息安全主题指数   2015-03-12
+728     399995     中证基建工程指数   2015-03-12
+729     399996     中证智能家居指数   2014-09-17
+730     399997       中证白酒指数   2015-01-21
+731     399998       中证煤炭指数   2015-02-13
+[732 rows x 3 columns]
+```
+
+(index_stock_cons_sina)=
+### 指数成份-新浪新版
+
+接口：index_stock_cons_sina
+
+目标地址：https://vip.stock.finance.sina.com.cn/mkt/#zhishu_000040
+
+描述：新浪财经新版页面的指数成份股及其实时行情；可查询的指数较少
+
+限量：单次返回指定指数的全部成份股
+
+输入参数
+
+| 名称     | 类型  | 描述                   |
+|--------|-----|----------------------|
+| symbol | str | symbol="000300"；指数代码 |
+
+输出参数
+
+| 名称            | 类型      | 描述 |
+|---------------|---------|----|
+| symbol        | str     | -  |
+| code          | str     | -  |
+| name          | str     | -  |
+| trade         | str     | -  |
+| pricechange   | object  | -  |
+| changepercent | object  | -  |
+| buy           | str     | -  |
+| sell          | str     | -  |
+| settlement    | str     | -  |
+| open          | str     | -  |
+| high          | str     | -  |
+| low           | str     | -  |
+| volume        | int64   | -  |
+| amount        | int64   | -  |
+| ticktime      | str     | -  |
+| per           | float64 | -  |
+| pb            | float64 | -  |
+| mktcap        | float64 | -  |
+| nmc           | float64 | -  |
+| turnoverratio | float64 | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_stock_cons_sina_df = ak.index_stock_cons_sina(symbol="000300")
+print(index_stock_cons_sina_df)
+```
+
+数据示例
+
+```
+       symbol    code  name  ...        mktcap           nmc  turnoverratio
+0    sh600000  600000  浦发银行  ...  3.463807e+07  3.463807e+07        0.22866
+1    sh600009  600009  上海机场  ...  6.086414e+06  6.074306e+06        0.53937
+2    sh600010  600010  包钢股份  ...  8.909528e+06  6.169688e+06        0.80747
+3    sh600011  600011  华能国际  ...  1.222881e+07  8.567216e+06        0.84726
+4    sh600015  600015  华夏银行  ...  1.059934e+07  1.024789e+07        0.45260
+..        ...     ...   ...  ...           ...           ...            ...
+295  sz300919  300919  中伟新材  ...  3.249334e+06  2.846048e+06        1.31380
+296  sz300957  300957   贝泰妮  ...  1.155157e+06  1.155157e+06        1.68655
+297  sz300979  300979  华利集团  ...  4.307397e+06  4.307397e+06        0.49432
+298  sz300999  300999   金龙鱼  ...  1.370036e+07  1.371269e+06        0.99602
+299  sz301269  301269  华大九天  ...  5.025106e+06  5.025090e+06        2.24356
+[300 rows x 20 columns]
+```
+
+(index_stock_cons_csindex)=
 ### 中证指数成份股
 
 接口：index_stock_cons_csindex
 
 目标地址：http://www.csindex.com.cn/zh-CN/indices/index-detail/000300
 
-描述：中证指数网站-成份股目录，可以通过 ak.index_csindex_all() 获取所有指数
+描述：中证指数网站-成份股目录，可以通过 ak.index_all_csindex() 获取所有指数
 
 输入参数
 
@@ -1764,14 +2117,14 @@ print(index_stock_cons_df)
 | 名称      | 类型     | 描述  |
 |---------|--------|-----|
 | 日期      | object | -   |
-| 指数代码    | object | -   |
-| 指数名称    | object | -   |
-| 指数英文名称  | object | -   |
-| 成分券代码   | object | -   |
-| 成分券名称   | object | -   |
-| 成分券英文名称 | object | -   |
-| 交易所     | object | -   |
-| 交易所英文名称 | object | -   |
+| 指数代码    | str    | -   |
+| 指数名称    | str    | -   |
+| 指数英文名称  | str    | -   |
+| 成分券代码   | str    | -   |
+| 成分券名称   | str    | -   |
+| 成分券英文名称 | str    | -   |
+| 交易所     | str    | -   |
+| 交易所英文名称 | str    | -   |
 
 示例代码
 
@@ -1800,6 +2153,7 @@ print(index_stock_cons_csindex_df)
 [300 rows x 9 columns]
 ```
 
+(index_stock_cons_weight_csindex)=
 ### 中证指数成份股权重
 
 接口：index_stock_cons_weight_csindex
@@ -1819,14 +2173,14 @@ print(index_stock_cons_csindex_df)
 | 名称      | 类型      | 描述      |
 |---------|---------|---------|
 | 日期      | object  | -       |
-| 指数代码    | object  | -       |
-| 指数名称    | object  | -       |
-| 指数英文名称  | object  | -       |
-| 成分券代码   | object  | -       |
-| 成分券名称   | object  | -       |
-| 成分券英文名称 | object  | -       |
-| 交易所     | object  | -       |
-| 交易所英文名称 | object  | -       |
+| 指数代码    | str     | -       |
+| 指数名称    | str     | -       |
+| 指数英文名称  | str     | -       |
+| 成分券代码   | str     | -       |
+| 成分券名称   | str     | -       |
+| 成分券英文名称 | str     | -       |
+| 交易所     | str     | -       |
+| 交易所英文名称 | str     | -       |
 | 权重      | float64 | 注意单位：% |
 
 示例代码
@@ -1856,8 +2210,142 @@ print(index_stock_cons_weight_csindex_df)
 [300 rows x 10 columns]
 ```
 
+(index_hist_csindex)=
+## 中证指数
+
+接口：index_hist_csindex
+
+目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+
+描述：中证指数日频率的数据
+
+限量：该接口返回指定 symbol 的 start_date 和 end_date 的指数日频率数据；中证指数网站的数据通常滞后一到两个交易日，查询区间内没有数据时返回空表
+
+输入参数
+
+| 名称         | 类型  | 描述                    |
+|------------|-----|-----------------------|
+| symbol     | str | symbol="000928"；指数代码 |
+| start_date | str | start_date="20180526" |
+| end_date   | str | end_date="20240604"   |
+
+输出参数
+
+| 名称     | 类型      | 描述       |
+|--------|---------|----------|
+| 日期     | object  | -        |
+| 指数代码   | str     | -        |
+| 指数中文全称 | str     | -        |
+| 指数中文简称 | str     | -        |
+| 指数英文全称 | str     | -        |
+| 指数英文简称 | str     | -        |
+| 开盘     | float64 | -        |
+| 最高     | float64 | -        |
+| 最低     | float64 | -        |
+| 收盘     | float64 | -        |
+| 涨跌     | float64 | -        |
+| 涨跌幅    | float64 | 注意单位：%  |
+| 成交量    | float64 | 注意单位：万手 |
+| 成交金额   | float64 | 注意单位：亿元 |
+| 样本数量   | float64 | -        |
+| 滚动市盈率  | float64 | -        |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_hist_csindex_df = ak.index_hist_csindex(symbol="000928", start_date="20100101", end_date="20240604")
+print(index_hist_csindex_df)
+```
+
+数据示例
+
+```
+          日期    指数代码  指数中文全称 指数中文简称  ... 成交量   成交金额 样本数量 滚动市盈率
+0     2010-01-01  000928  中证能源指数  800能源  ...   189.61   19.89  38.0  11.51
+1     2012-08-31  000928  中证能源指数  800能源  ...   189.61   19.89  38.0  11.51
+2     2012-09-03  000928  中证能源指数  800能源  ...   256.16   27.91  38.0    NaN
+3     2012-09-04  000928  中证能源指数  800能源  ...   259.30   28.01  38.0  11.51
+4     2012-09-05  000928  中证能源指数  800能源  ...   230.82   26.39  38.0  11.43
+...          ...     ...     ...    ...  ...      ...     ...   ...    ...
+2851  2024-05-29  000928  中证能源指数  800能源  ...  1062.61  114.86  24.0  12.70
+2852  2024-05-30  000928  中证能源指数  800能源  ...  1209.83  112.27  24.0  12.45
+2853  2024-05-31  000928  中证能源指数  800能源  ...   954.20   94.05  24.0  12.37
+2854  2024-06-03  000928  中证能源指数  800能源  ...  1294.04  115.08  24.0  12.41
+2855  2024-06-04  000928  中证能源指数  800能源  ...  1169.28  127.39  24.0  12.20
+[2856 rows x 16 columns]
+```
+
+(index_all_csindex)=
+## 中证指数列表
+
+接口：index_all_csindex
+
+目标地址：https://www.csindex.com.cn/#/indices/family/list?index_series=1
+
+描述：中证指数网站-全部指数的列表及基本信息
+
+限量：单次返回全部指数
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称      | 类型      | 描述 |
+|---------|---------|----|
+| 指数代码    | str     | -  |
+| 指数简称    | str     | -  |
+| 指数全称    | str     | -  |
+| 基日      | object  | -  |
+| 基点      | float64 | -  |
+| 指数系列    | str     | -  |
+| 样本数量    | float64 | -  |
+| 最新收盘    | float64 | -  |
+| 近一个月收益率 | float64 | -  |
+| 资产类别    | str     | -  |
+| 指数热点    | str     | -  |
+| 指数币种    | str     | -  |
+| 合作指数    | str     | -  |
+| 跟踪产品    | str     | -  |
+| 指数合规    | str     | -  |
+| 指数类别    | str     | -  |
+| 发布时间    | object  | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_all_csindex_df = ak.index_all_csindex()
+print(index_all_csindex_df)
+```
+
+数据示例
+
+```
+        指数代码       指数简称             指数全称  ...   指数合规 指数类别        发布时间
+0     000300      沪深300          沪深300指数  ...  IOSCO   规模  2005-04-08
+1     000510     中证A500         中证A500指数  ...      无   规模  2024-09-23
+2     000802      500沪市        中证500沪市指数  ...      无   主题  2011-11-08
+3     000814       细分医药     中证细分医药产业主题指数  ...      无   主题  2012-04-11
+4     000819       有色金属       中证申万有色金属指数  ...      无   行业  2012-05-09
+...      ...        ...              ...  ...    ...  ...         ...
+2384  L11643    300证券公司      沪深300证券公司指数  ...  IOSCO   行业  2009-06-16
+2385  L11644  300保险(三级)  沪深300保险(三级行业)指数  ...  IOSCO   行业  2009-06-16
+2386  L11649      300电脑        沪深300电脑指数  ...  IOSCO   行业  2009-06-16
+2387  L11655      300电力        沪深300电力指数  ...  IOSCO   行业  2009-06-16
+2388  SHHKSI       沪港精明   中证恒生沪港通AH股精明指数  ...      无   策略  2014-11-17
+[2389 rows x 17 columns]
+```
+
 ## 国证指数
 
+(index_all_cni)=
 ### 全部指数
 
 接口：index_all_cni
@@ -1914,6 +2402,7 @@ print(index_all_cni_df)
 [1262 rows x 10 columns]
 ```
 
+(index_hist_cni)=
 ### 指数行情
 
 接口：index_hist_cni
@@ -1970,6 +2459,7 @@ print(index_hist_cni_df)
 [242 rows x 8 columns]
 ```
 
+(index_detail_cni)=
 ### 指数样本详情
 
 接口：index_detail_cni
@@ -1988,10 +2478,10 @@ print(index_hist_cni_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 日期     | object  | -        |
-| 样本代码   | object  | -        |
-| 样本简称   | object  | -        |
-| 所属行业   | object  | -        |
+| 日期     | str     | -        |
+| 样本代码   | str     | -        |
+| 样本简称   | str     | -        |
+| 所属行业   | str     | -        |
 | 自由流通市值 | float64 | 注意单位：亿元 |
 | 总市值    | float64 | 注意单位：亿元 |
 | 权重     | float64 | 注意单位：%  |
@@ -2023,6 +2513,7 @@ print(index_detail_cni_df)
 [30500 rows x 6 columns]
 ```
 
+(index_detail_hist_cni)=
 ### 历史样本
 
 接口：index_detail_hist_cni
@@ -2041,10 +2532,10 @@ print(index_detail_cni_df)
 
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
-| 日期     | object  | -        |
-| 样本代码   | object  | -        |
-| 样本简称   | object  | -        |
-| 所属行业   | object  | -        |
+| 日期     | str     | -        |
+| 样本代码   | str     | -        |
+| 样本简称   | str     | -        |
+| 所属行业   | str     | -        |
 | 自由流通市值 | float64 | 注意单位：亿元 |
 | 总市值    | float64 | 注意单位：亿元 |
 | 权重     | float64 | 注意单位：%  |
@@ -2076,60 +2567,896 @@ print(index_detail_hist_cni_df)
 [30500 rows x 6 columns]
 ```
 
-### 历史调样
+## 指数估值
 
-接口：index_detail_hist_adjust_cni
+(index_value_csindex)=
+### 指数估值-中证
 
-目标地址：http://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001
+接口：index_value_csindex
 
-描述：国证指数-样本详情-历史调样
+目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+
+描述：中证指数-指数估值数据
+
+限量：该接口返回指定的指数的估值数据，该接口只能返回近期的数据
 
 输入参数
 
-| 名称     | 类型  | 描述                                                 |
-|--------|-----|----------------------------------------------------|
-| symbol | str | symbol='399005'；从 **ak.index_all_cni()** 接口获取指数代码 |
+| 名称     | 类型  | 描述                    |
+|--------|-----|-----------------------|
+| symbol | str | symbol="H30374"；指数代码 |
 
 输出参数
 
-| 名称   | 类型     | 描述  |
-|------|--------|-----|
-| 开始日期 | object | -   |
-| 结束日期 | object | -   |
-| 样本代码 | object | -   |
-| 样本简称 | object | -   |
-| 所属行业 | object | -   |
-| 调整类型 | object | -   |
+| 名称     | 类型      | 描述              |
+|--------|---------|-----------------|
+| 日期     | object  | -               |
+| 指数代码   | str     | -               |
+| 指数中文全称 | str     | -               |
+| 指数中文简称 | str     | -               |
+| 指数英文全称 | str     | -               |
+| 指数英文简称 | str     | -               |
+| 市盈率1   | float64 | 注意：（总股本）P/E1   |
+| 市盈率2   | float64 | 注意：（计算用股本）P/E2 |
+| 股息率1   | float64 | 注意：（总股本）D/P1   |
+| 股息率2   | float64 | 注意：（计算用股本）D/P2 |
 
 接口示例
 
 ```python
 import akshare as ak
 
-index_detail_hist_adjust_cni_df = ak.index_detail_hist_adjust_cni(symbol='399005')
-print(index_detail_hist_adjust_cni_df)
+index_value_csindex_df = ak.index_value_csindex(symbol="H30374")
+print(index_value_csindex_df)
 ```
 
 数据示例
 
 ```
-      开始日期        结束日期  样本代码  样本简称 所属行业 调整类型
-0     2024-06-17  2024-12-13  002001  新 和 成  医药卫生  OLD
-1     2024-06-17  2024-12-13  002007   华兰生物  医药卫生  OLD
-2     2024-06-17  2024-12-13  002008   大族激光  信息技术  OLD
-3     2024-06-17  2024-12-13  002025   航天电器  信息技术  OLD
-4     2024-06-17  2024-12-13  002027   分众传媒  可选消费  OLD
-...          ...         ...     ...    ...   ...  ...
-1185  2019-12-16  2020-06-12  002926   华西证券    金融  OLD
-1186  2019-12-16  2020-06-12  002938   鹏鼎控股  信息技术  OLD
-1187  2019-12-16  2020-06-12  002939   长城证券    金融  OLD
-1188  2019-12-16  2020-06-12  002958   青农商行    金融    +
-1189  2019-12-16  2020-06-12  003816   中国广核  公用事业  OLD
-[1190 rows x 6 columns]
+         日期    指数代码           指数中文全称  指数中文简称  ...   市盈率1  市盈率2 股息率1 股息率2
+0   2025-01-02  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.34  14.86  2.64  2.41
+1   2025-01-01  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.72  15.25  2.51  2.28
+2   2024-12-31  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.72  15.25  2.51  2.28
+3   2024-12-30  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.93  15.48  2.45  2.23
+4   2024-12-27  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.94  15.49  2.45  2.22
+5   2024-12-26  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.93  15.49  2.44  2.22
+6   2024-12-25  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.89  15.43  2.45  2.23
+7   2024-12-24  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.92  15.49  2.44  2.22
+8   2024-12-23  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.75  15.32  2.47  2.24
+9   2024-12-20  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.83  15.43  2.45  2.22
+10  2024-12-19  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.82  15.41  2.47  2.26
+11  2024-12-18  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.83  15.40  2.47  2.26
+12  2024-12-17  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.75  15.33  2.48  2.27
+13  2024-12-16  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.86  15.44  2.46  2.25
+14  2024-12-13  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.07  15.67  2.46  2.24
+15  2024-12-12  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.37  16.00  2.41  2.19
+16  2024-12-11  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.21  15.84  2.43  2.22
+17  2024-12-10  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.18  15.80  2.44  2.22
+18  2024-12-09  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.16  15.80  2.44  2.22
+19  2024-12-06  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.06  15.66  2.46  2.24
+[20 rows x 10 columns]
+```
+
+## 申万宏源研究
+
+(index_spot_fund_sw)=
+### 基金指数实时行情
+
+接口：index_spot_fund_sw
+
+目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
+
+描述：申万宏源研究-申万指数-指数发布-基金指数-实时行情
+
+限量：该接口返回指定 symbol 的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                                        |
+|--------|-----|-----------------------------------------------------------|
+| symbol | str | symbol="基础一级"; choice of {"基础一级", "基础二级", "基础三级", "特色指数"} |
+
+输出参数
+
+| 名称   | 类型      | 描述      |
+|------|---------|---------|
+| 指数代码 | str     | -       |
+| 指数名称 | str     | -       |
+| 昨收盘  | float64 | -       |
+| 日涨跌幅 | float64 | 注意单位：% |
+| 年涨跌幅 | float64 | 注意单位：% |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_spot_fund_sw_df = ak.index_spot_fund_sw(symbol="基础一级")
+print(index_spot_fund_sw_df)
+```
+
+数据示例
+
+```
+     指数代码          指数名称      昨收盘  日涨跌幅  年涨跌幅
+0  807100    申万宏源权益基金指数  1001.50 -1.14 -8.11
+1  807200    申万宏源债券基金指数  1119.33 -0.10  1.93
+2  807300    申万宏源混合基金指数  1073.76 -0.44 -1.69
+3  807400    申万宏源货币基金指数  1065.22  0.00  0.90
+4  807500    申万宏源另类基金指数  1347.70 -0.88 -3.89
+5  807600    申万宏源组合基金指数  1025.46  0.24 -2.93
+6  807700  申万宏源QDII基金指数  1445.67  0.59 -1.97
+```
+
+(index_hist_fund_sw)=
+### 基金指数历史行情
+
+接口：index_hist_fund_sw
+
+目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/fundDetail?code=807100
+
+描述：申万宏源研究-申万指数-指数发布-基金指数-历史行情
+
+限量：该接口返回指定 symbol 的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                               |
+|--------|-----|--------------------------------------------------|
+| symbol | str | symbol="807200"；基金指数代码                          |
+| period | str | period="day"; choice of {"day", "week", "month"} |
+
+输出参数
+
+| 名称   | 类型      | 描述      |
+|------|---------|---------|
+| 日期   | object  | -       |
+| 收盘指数 | float64 | -       |
+| 开盘指数 | float64 | -       |
+| 最高指数 | float64 | -       |
+| 最低指数 | float64 | -       |
+| 涨跌幅  | float64 | 注意单位：% |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_hist_fund_sw_df = ak.index_hist_fund_sw(symbol="807200", period="day")
+print(index_hist_fund_sw_df)
+```
+
+数据示例
+
+```
+        日期     收盘指数  开盘指数  最高指数  最低指数   涨跌幅
+0     2005-12-30   369.78   0.0   0.0   0.0  0.00
+1     2006-01-04   370.80   0.0   0.0   0.0  0.27
+2     2006-01-05   371.72   0.0   0.0   0.0  0.25
+3     2006-01-06   372.28   0.0   0.0   0.0  0.15
+4     2006-01-09   372.64   0.0   0.0   0.0  0.10
+          ...      ...   ...   ...   ...   ...
+4430  2024-03-27  1041.49   0.0   0.0   0.0  0.01
+4431  2024-03-28  1041.83   0.0   0.0   0.0  0.03
+4432  2024-03-29  1042.52   0.0   0.0   0.0  0.07
+4433  2024-04-01  1042.91   0.0   0.0   0.0  0.04
+4434  2024-04-02  1043.30   0.0   0.0   0.0  0.04
+[4435 rows x 6 columns]
+```
+
+(index_spot_sw)=
+### 申万指数实时行情
+
+接口：index_spot_sw
+
+目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
+
+描述：申万宏源研究-指数系列；注意其中大类风格指数和金创指数的字段与其他分类不同
+
+限量：该接口返回指定 symbol 的数据；源站无数据时返回空的 pandas.DataFrame
+
+输入参数
+
+| 名称     | 类型  | 描述                                                                          |
+|--------|-----|-----------------------------------------------------------------------------|
+| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数", "大类风格指数", "金创指数"} |
+
+说明：
+
+- `symbol` 为 `"市场表征"`, `"一级行业"`, `"二级行业"`, `"风格指数"` 时，返回字段为 `指数代码`, `指数名称`, `昨收盘`, `今开盘`, `最新价`, `成交额`, `成交量`, `最高价`, `最低价`
+- `symbol` 为 `"大类风格指数"` 或 `"金创指数"` 时，返回字段为 `指数代码`, `指数名称`, `昨收盘`, `日涨跌幅`, `年涨跌幅`
+- 当前若源站对某一分类暂无实时数据，接口会返回结构化空表
+
+输出参数
+
+| 名称   | 类型      | 描述      |
+|------|---------|---------|
+| 指数代码 | str     | -       |
+| 指数名称 | str     | -       |
+| 昨收盘  | float64 | -       |
+| 今开盘  | float64 | -       |
+| 最新价  | float64 | -       |
+| 成交额  | float64 | 注意：百万元 |
+| 成交量  | float64 | 注意：百万股 |
+| 最高价  | float64 | -       |
+| 最低价  | float64 | -       |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_spot_sw_df = ak.index_spot_sw(symbol="市场表征")
+print(index_spot_sw_df)
+```
+
+数据示例
+
+```
+   指数代码    指数名称  昨收盘    今开盘  ...     成交额      成交量    最高价    最低价
+0  801001     申万50   2845.16  2844.33  ...   89538.41   4310.15  2853.79  2833.67
+1  801002     申万中小  5717.78  5709.18  ...  149570.04  16788.79  5736.68  5697.45
+2  801003     申万Ａ指  3409.20  3407.15  ...  819763.29  78217.24  3420.04  3402.91
+3  801005     申万创业  2296.71  2295.44  ...  200968.64  13626.32  2319.26  2289.86
+4  801250     申万制造  3830.41  3828.93  ...  306683.14  21249.49  3868.12  3815.46
+5  801260     申万消费  6539.86  6537.97  ...  127630.86   9024.97  6544.94  6480.16
+6  801270     申万投资  3242.39  3240.25  ...  167726.08  21787.65  3262.87  3233.94
+7  801280     申万服务  2246.82  2244.55  ...  216829.66  25970.62  2258.63  2240.85
+8  801300  申万300指数  2644.59  2642.95  ...  247861.13  15722.26  2652.15  2635.43
+[9 rows x 9 columns]
+```
+
+(index_hist_sw)=
+### 申万指数历史行情
+
+接口：index_hist_sw
+
+目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801002&name=申万中小
+
+描述：申万宏源研究-指数发布-指数详情-指数历史数据
+
+限量：该接口返回指定 symbol 和 period 的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                               |
+|--------|-----|--------------------------------------------------|
+| symbol | str | symbol="801030"；指数代码                            |
+| period | str | period="day"; choice of {"day", "week", "month"} |
+
+输出参数
+
+| 名称  | 类型      | 描述  |
+|-----|---------|-----|
+| 代码  | str     | -   |
+| 日期  | object  | -   |
+| 收盘  | float64 | -   |
+| 开盘  | float64 | -   |
+| 最高  | float64 | -   |
+| 最低  | float64 | -   |
+| 成交量 | float64 | -   |
+| 成交额 | float64 | -   |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_hist_sw_df = ak.index_hist_sw(symbol="801193", period="day")
+print(index_hist_sw_df)
+```
+
+数据示例
+
+```
+        代码     日期       收盘  ...     最低        成交量          成交额
+0     801193  1999-12-30  1000.00  ...  1000.00    0.007658     0.084756
+1     801193  2000-01-04  1035.54  ...  1000.64    0.017623     0.199261
+2     801193  2000-01-05  1050.67  ...  1023.45    0.033997     0.391641
+3     801193  2000-01-06  1096.88  ...  1031.74    0.057862     0.681682
+4     801193  2000-01-07  1127.42  ...  1091.98    0.110529     1.353346
+...      ...         ...      ...  ...      ...         ...          ...
+4081  801193  2024-10-16  6271.85  ...  6103.77   81.423515   849.555269
+4082  801193  2024-10-17  6224.13  ...  6166.22   74.126046   793.383788
+4083  801193  2024-10-18  6667.02  ...  6152.42  138.155039  1648.638901
+4084  801193  2024-10-21  6532.56  ...  6441.85  103.932491  1157.084810
+4085  801193  2024-10-22  6591.44  ...  6472.62   78.312127   848.761688
+[4086 rows x 8 columns]
+```
+
+(index_min_sw)=
+### 申万指数分时行情
+
+接口：index_min_sw
+
+目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=申万中小
+
+描述：申万宏源研究-指数发布-指数详情-指数分时数据
+
+限量：该接口返回指定 symbol 的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                               |
+|--------|-----|--------------------------------------------------|
+| symbol | str | symbol="801030"；指数代码                            |
+
+输出参数
+
+| 名称  | 类型      | 描述  |
+|-----|---------|-----|
+| 代码  | str     | -   |
+| 名称  | object  | -   |
+| 价格  | float64 | -   |
+| 日期  | object  | -   |
+| 时间  | str     | -   |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_min_sw_df = ak.index_min_sw(symbol="801001")
+print(index_min_sw_df)
+```
+
+数据示例
+
+```
+     代码    名称       价格       日期        时间
+0    801001  申万50  3076.03  2024-10-23  09:30:00
+1    801001  申万50  3074.62  2024-10-23  09:30:10
+2    801001  申万50  3072.27  2024-10-23  09:30:20
+3    801001  申万50  3070.98  2024-10-23  09:30:30
+4    801001  申万50  3068.14  2024-10-23  09:30:40
+..      ...   ...      ...         ...       ...
+968  801001  申万50  3105.32  2024-10-23  13:41:20
+969  801001  申万50  3104.96  2024-10-23  13:41:30
+970  801001  申万50  3105.10  2024-10-23  13:41:40
+971  801001  申万50  3104.75  2024-10-23  13:41:50
+972  801001  申万50  3104.46  2024-10-23  13:42:00
+[973 rows x 5 columns]
+```
+
+(index_component_sw)=
+### 申万指数成分股
+
+接口：index_component_sw
+
+目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=申万中小
+
+描述：申万宏源研究-指数发布-指数详情-成分股
+
+限量：该接口返回指定 symbol 的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                               |
+|--------|-----|--------------------------------------------------|
+| symbol | str | symbol="801001"；指数代码                            |
+
+输出参数
+
+| 名称   | 类型      | 描述  |
+|------|---------|-----|
+| 序号   | int64   | -   |
+| 证券代码 | str     | -   |
+| 证券名称 | str     | -   |
+| 最新权重 | float64 | -   |
+| 计入日期 | object  | -   |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_component_sw_df = ak.index_component_sw(symbol="801001")
+print(index_component_sw_df)
+```
+
+数据示例
+
+```
+      序号 证券代码  证券名称  最新权重  计入日期
+0      1  000001  平安银行  1.2094  2023-07-03
+1      2  000002   万科A  1.1122  2023-07-03
+2      3  000063  中兴通讯  1.1810  2023-07-03
+3      4  000333  美的集团  3.5702  2023-07-03
+4      5  000568  泸州老窖  2.2004  2023-07-03
+..   ...     ...   ...     ...         ...
+145  146  601919  中远海控  0.6996  2024-07-01
+146  147  603259  药明康德  1.2209  2024-07-01
+147  148  603993  洛阳钼业  0.7059  2024-07-01
+148  149  688041  海光信息  1.2586  2024-07-01
+149  150  688111  金山办公  0.6166  2024-07-01
+[150 rows x 5 columns]
+```
+
+(index_analysis_daily_sw)=
+### 申万指数分析-日报表
+
+接口：index_analysis_daily_sw
+
+目标地址：https://www.swsresearch.com//institute_sw/allIndex/analysisIndex
+
+描述：申万宏源研究-指数分析-日报表
+
+限量：该接口返回指定参数的数据
+
+输入参数
+
+| 名称         | 类型  | 描述                                                        |
+|------------|-----|-----------------------------------------------------------|
+| symbol     | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"} |
+| start_date | str | start_date="20221103"                                     |
+| end_date   | str | end_date="20221103"                                       |
+
+输出参数
+
+| 名称     | 类型      | 描述       |
+|--------|---------|----------|
+| 指数代码   | str     | -        |
+| 指数名称   | str     | -        |
+| 发布日期   | object  | -        |
+| 收盘指数   | float64 | -        |
+| 成交量    | float64 | 注意单位：亿股 |
+| 涨跌幅    | float64 | 注意单位：%  |
+| 换手率    | float64 | 注意单位：%  |
+| 市盈率    | float64 | 注意单位：倍  |
+| 市净率    | float64 | 注意单位：倍  |
+| 均价     | float64 | 注意单位：元  |
+| 成交额占比  | float64 | 注意单位：%  |
+| 流通市值   | float64 | 注意单位：亿元 |
+| 平均流通市值 | float64 | 注意单位：亿元 |
+| 股息率    | float64 | 注意单位：%  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_analysis_daily_sw_df = ak.index_analysis_daily_sw(symbol="市场表征", start_date="20241025", end_date="20241025")
+print(index_analysis_daily_sw_df)
+```
+
+数据示例
+
+```
+   指数代码    指数名称   发布日期    收盘指数  ...  成交额占比   流通市值 平均流通市值 股息率
+0  801001     申万50   2024-10-25  3073.15  ...    9.48   80271.53  1605.43  2.85
+1  801002     申万中小  2024-10-25  6137.80  ...   17.40   58574.66    63.39  1.47
+2  801003     申万Ａ指  2024-10-25  3694.53  ...  100.00  349595.86    74.51  1.86
+3  801005     申万创业  2024-10-25  2830.78  ...   32.76   58026.76    61.34  0.78
+4  801250     申万制造  2024-10-25  4513.51  ...   44.94  121638.16    63.35  1.01
+5  801260     申万消费  2024-10-25  6427.74  ...   13.15   72040.49    72.62  2.18
+6  801270     申万投资  2024-10-25  3117.80  ...   11.75   49872.16    60.67  2.32
+7  801280     申万服务  2024-10-25  2524.14  ...   29.99  112674.97    83.71  2.37
+8  801300  申万300指数  2024-10-25  2877.66  ...   31.51  169457.12   564.86  2.46
+[9 rows x 14 columns]
+```
+
+(index_analysis_weekly_sw)=
+### 申万指数分析-周报表
+
+接口：index_analysis_weekly_sw
+
+目标地址：https://www.swsresearch.com//institute_sw/allIndex/analysisIndex
+
+描述：申万宏源研究-指数分析-周报表
+
+限量：该接口返回指定参数的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                                                            |
+|--------|-----|-------------------------------------------------------------------------------|
+| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"}                     |
+| date   | str | start_date="20221104"；通过调用 ak.index_analysis_week_month_sw(date="week") 接口获取 |
+
+输出参数
+
+| 名称     | 类型      | 描述       |
+|--------|---------|----------|
+| 指数代码   | str     | -        |
+| 指数名称   | str     | -        |
+| 发布日期   | object  | -        |
+| 收盘指数   | float64 | -        |
+| 成交量    | float64 | 注意单位：亿股 |
+| 涨跌幅    | float64 | 注意单位：%  |
+| 换手率    | float64 | 注意单位：%  |
+| 市盈率    | float64 | 注意单位：倍  |
+| 市净率    | float64 | 注意单位：倍  |
+| 均价     | float64 | 注意单位：元  |
+| 成交额占比  | float64 | 注意单位：%  |
+| 流通市值   | float64 | 注意单位：亿元 |
+| 平均流通市值 | float64 | 注意单位：亿元 |
+| 股息率    | float64 | 注意单位：%  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_analysis_weekly_sw_df = ak.index_analysis_weekly_sw(symbol="市场表征", date="20241025")
+print(index_analysis_weekly_sw_df)
+```
+
+数据示例
+
+```
+   指数代码     指数名称 发布日期     收盘指数  ...   成交额占比 流通市值  平均流通市值 股息率
+0  801001     申万50   2024-10-25  3073.15  ...   12.21   80271.53  1605.43  2.85
+1  801002     申万中小  2024-10-25  6137.80  ...   20.65   58574.66    63.39  1.47
+2  801003     申万Ａ指  2024-10-25  3694.53  ...  100.00  349595.86    74.51  1.86
+3  801005     申万创业  2024-10-25  2830.78  ...   42.01   58026.76    61.34  0.78
+4  801250     申万制造  2024-10-25  4513.51  ...   56.09  121638.16    63.35  1.01
+5  801260     申万消费  2024-10-25  6427.74  ...   15.56   72040.49    72.62  2.18
+6  801270     申万投资  2024-10-25  3117.80  ...   12.77   49872.16    60.67  2.32
+7  801280     申万服务  2024-10-25  2524.14  ...   38.88  112674.97    83.71  2.37
+8  801300  申万300指数  2024-10-25  2877.66  ...   33.49  169457.12   564.86  2.46
+[9 rows x 14 columns]
+```
+
+(index_analysis_monthly_sw)=
+### 申万指数分析-月报表
+
+接口：index_analysis_monthly_sw
+
+目标地址：https://www.swsresearch.com/institute_sw/allIndex/analysisIndex
+
+描述：申万宏源研究-指数分析-月报表
+
+限量：该接口返回指定参数的数据
+
+输入参数
+
+| 名称     | 类型  | 描述                                                                             |
+|--------|-----|--------------------------------------------------------------------------------|
+| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"}                      |
+| date   | str | start_date="20221031"；通过调用 ak.index_analysis_week_month_sw(date="month") 接口获取 |
+
+输出参数
+
+| 名称     | 类型      | 描述       |
+|--------|---------|----------|
+| 指数代码   | str     | -        |
+| 指数名称   | str     | -        |
+| 发布日期   | object  | -        |
+| 收盘指数   | float64 | -        |
+| 成交量    | float64 | 注意单位：亿股 |
+| 涨跌幅    | float64 | 注意单位：%  |
+| 换手率    | float64 | 注意单位：%  |
+| 市盈率    | float64 | 注意单位：倍  |
+| 市净率    | float64 | 注意单位：倍  |
+| 均价     | float64 | 注意单位：元  |
+| 成交额占比  | float64 | 注意单位：%  |
+| 流通市值   | float64 | 注意单位：亿元 |
+| 平均流通市值 | float64 | 注意单位：亿元 |
+| 股息率    | float64 | 注意单位：%  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_analysis_monthly_sw_df = ak.index_analysis_monthly_sw(symbol="市场表征", date="20240930")
+print(index_analysis_monthly_sw_df)
+```
+
+数据示例
+
+```
+   指数代码    指数名称   发布日期    收盘指数  ...  成交额占比  流通市值 平均流通市值 股息率
+0  801001     申万50   2024-09-30  3152.14  ...   16.29   82379.30  1647.59  2.72
+1  801002     申万中小  2024-09-30  5988.52  ...   21.36   57060.17    61.75  1.47
+2  801003     申万Ａ指  2024-09-30  3636.02  ...  100.00  343958.32    73.31  1.84
+3  801005     申万创业  2024-09-30  2636.53  ...   30.85   53963.62    57.04  0.84
+4  801250     申万制造  2024-09-30  4218.84  ...   44.72  113449.40    59.06  1.04
+5  801260     申万消费  2024-09-30  6665.38  ...   20.02   74580.85    75.18  2.07
+6  801270     申万投资  2024-09-30  3193.45  ...   16.36   50974.14    62.16  2.22
+7  801280     申万服务  2024-09-30  2489.15  ...   39.48  110978.29    82.63  2.33
+8  801300  申万300指数  2024-09-30  2889.29  ...   35.97  170126.42   567.09  2.39
+[9 rows x 14 columns]
+```
+
+(index_analysis_week_month_sw)=
+### 指数分析-周报表与月报表的日期
+
+接口：index_analysis_week_month_sw
+
+目标地址：https://www.swsresearch.com/institute_sw/allIndex/analysisIndex
+
+描述：申万宏源研究-指数分析-周报表、月报表可查询的日期序列，用于填写 index_analysis_weekly_sw、index_analysis_monthly_sw 的 date 参数
+
+限量：单次返回全部可查询的日期
+
+输入参数
+
+| 名称     | 类型  | 描述                                         |
+|--------|-----|--------------------------------------------|
+| symbol | str | symbol="month"；choice of {"week", "month"} |
+
+输出参数
+
+| 名称   | 类型     | 描述 |
+|------|--------|----|
+| date | object | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_analysis_week_month_sw_df = ak.index_analysis_week_month_sw(symbol="month")
+print(index_analysis_week_month_sw_df)
+```
+
+数据示例
+
+```
+           date
+0    2000-01-28
+1    2000-02-29
+2    2000-03-31
+3    2000-04-28
+4    2000-05-31
+..          ...
+317  2026-06-30
+318  2026-07-31
+319  2026-08-31
+320  2026-09-30
+321  2026-10-30
+[322 rows x 1 columns]
+```
+
+(index_first_info_sw)=
+## 申万一级行业信息
+
+接口：index_first_info_sw
+
+目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
+
+描述：申万一级行业信息
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称         | 类型      | 描述  |
+|------------|---------|-----|
+| 行业代码       | str     |     |
+| 行业名称       | str     |     |
+| 成份个数       | int64   |     |
+| 静态市盈率      | float64 |     |
+| TTM(滚动)市盈率 | float64 |     |
+| 市净率        | float64 |     |
+| 静态股息率      | float64 |     |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_first_info_sw_df = ak.index_first_info_sw()
+print(index_first_info_sw_df)
+```
+
+数据示例
+
+```
+    行业代码  行业名称  成份个数  静态市盈率  TTM(滚动)市盈率   市净率  静态股息率
+0   801010.SI  农林牧渔    97  43.49       48.28  2.76   1.39
+1   801030.SI  基础化工   341  14.94       13.45  2.40   1.48
+2   801040.SI    钢铁    44   6.83        9.66  0.92   6.83
+3   801050.SI  有色金属   128  22.40       15.26  2.57   0.92
+4   801080.SI    电子   296  21.74       23.02  2.83   0.94
+5   801880.SI    汽车   238  27.56       29.76  2.25   1.69
+6   801110.SI  家用电器    79  16.70       15.68  2.90   2.97
+7   801120.SI  食品饮料   118  38.60       35.83  7.54   1.22
+8   801130.SI  纺织服饰   112  14.58       14.85  1.75   3.68
+9   801140.SI  轻工制造   142  19.92       23.64  2.26   1.77
+10  801150.SI  医药生物   353  24.22       22.19  3.08   1.15
+11  801160.SI  公用事业   122  20.54       19.11  1.90   2.41
+12  801170.SI  交通运输   123   9.20        8.07  1.24   2.16
+13  801180.SI   房地产   115   9.14       10.07  0.94   5.05
+14  801200.SI  商贸零售   104  23.41       25.75  2.29   1.35
+15  801210.SI  社会服务    73  43.26       42.17  3.18   0.51
+16  801780.SI    银行    42   4.67        4.50  0.54   5.52
+17  801790.SI  非银金融    87  11.43       12.91  1.16   2.79
+18  801230.SI    综合    24  48.95       40.81  2.07   0.66
+19  801710.SI  建筑材料    74   8.47        9.11  1.35   2.96
+20  801720.SI  建筑装饰   156   7.64        7.29  0.84   2.55
+21  801730.SI  电力设备   261  39.23       32.34  4.26   0.46
+22  801890.SI  机械设备   390  21.37       24.12  2.09   1.67
+23  801740.SI  国防军工    98  54.96       51.40  3.82   0.43
+24  801750.SI   计算机   265  30.96       32.51  3.03   1.03
+25  801760.SI    传媒   138  16.00       17.11  1.62   2.67
+26  801770.SI    通信   105  15.35       13.98  1.27   1.06
+27  801950.SI    煤炭    38  11.37        7.84  1.70   3.54
+28  801960.SI  石油石化    47  10.37        8.33  0.99   4.07
+29  801970.SI    环保   108  16.02       18.38  1.55   1.77
+30  801980.SI  美容护理    28  40.38       41.16  5.36   0.78
+```
+
+(index_second_info_sw)=
+## 申万二级行业信息
+
+接口：index_second_info_sw
+
+目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
+
+描述：申万二级行业信息
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称         | 类型      | 描述  |
+|------------|---------|-----|
+| 行业代码       | str     |     |
+| 行业名称       | str     |     |
+| 上级行业       | str     |     |
+| 成份个数       | int64   |     |
+| 静态市盈率      | float64 |     |
+| TTM(滚动)市盈率 | float64 |     |
+| 市净率        | float64 |     |
+| 静态股息率      | float64 |     |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_second_info_sw_df = ak.index_second_info_sw()
+print(index_second_info_sw_df)
+```
+
+数据示例
+
+```
+     行业代码   行业名称  上级行业  成份个数 静态市盈率 TTM(滚动)市盈率 市净率 静态股息率
+0    801016.SI    种植业  农林牧渔    19  35.38       37.23  2.69   2.05
+1    801015.SI     渔业  农林牧渔     6  29.29       30.42  1.04   0.88
+2    801014.SI     饲料  农林牧渔    16  33.07       22.95  3.80   1.22
+3    801012.SI  农产品加工  农林牧渔    22  35.96       46.34  2.03   1.26
+4    801017.SI    养殖业  农林牧渔    21  10.64        6.61  2.08   1.44
+..         ...    ...   ...   ...    ...         ...   ...    ...
+119  801963.SI  炼化及贸易  石油石化    31  11.03       11.54  1.04   5.05
+120  801971.SI   环境治理    环保   105  18.89       17.79  1.47   1.89
+121  801972.SI  环保设备Ⅱ    环保    28  24.18       25.12  1.67   2.27
+122  801981.SI   个护用品  美容护理    13  32.54       31.44  2.46   2.59
+123  801982.SI    化妆品  美容护理    15  26.26       28.75  2.89   1.21
+[124 rows x 8 columns]
+```
+
+(index_third_info_sw)=
+## 申万三级行业信息
+
+接口：index_third_info_sw
+
+目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
+
+描述：申万三级行业信息
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称         | 类型      | 描述  |
+|------------|---------|-----|
+| 行业代码       | str     |     |
+| 行业名称       | str     |     |
+| 成份个数       | int64   |     |
+| 静态市盈率      | float64 |     |
+| TTM(滚动)市盈率 | float64 |     |
+| 市净率        | float64 |     |
+| 静态股息率      | float64 |     |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_third_info_sw_df = ak.index_third_info_sw()
+print(index_third_info_sw_df)
+```
+
+数据示例
+
+```
+     行业代码      行业名称   上级行业  成份个数  静态市盈率  TTM(滚动)市盈率 市净率 静态股息率
+0    850111.SI        种子    种植业     8  49.00       53.27  3.63   0.78
+1    850113.SI     其他种植业    种植业     5  71.56       67.46  2.31   0.27
+2    850122.SI      水产养殖     渔业     4  70.32       82.58  1.03   0.55
+3    850142.SI      畜禽饲料     饲料     9  28.63       64.62  1.84   2.05
+4    850151.SI      果蔬加工  农产品加工     5  19.19       30.98  2.97   1.16
+..         ...       ...    ...   ...    ...         ...   ...    ...
+253  859714.SI    综合环境治理   环境治理    14  11.03       10.15  2.33   1.67
+254  859721.SI     环保设备Ⅲ  环保设备Ⅱ    28  24.18       25.12  1.67   2.27
+255  859811.SI      生活用纸   个护用品     9  29.10       30.32  2.23   2.72
+256  859821.SI  化妆品制造及其他    化妆品     7  23.92       28.49  2.17   1.33
+257  859822.SI     品牌化妆品    化妆品     8  26.90       28.81  3.14   1.18
+[258 rows x 8 columns]
+```
+
+(index_third_cons_sw)=
+## 申万三级行业成份
+
+接口：index_third_cons_sw
+
+目标地址：https://legulegu.com/stockdata/index-composition?industryCode=851921.SI
+
+描述：申万三级行业成份
+
+说明：乐咕乐股当前表头已调整为 `申万3级`、`细分概念`、`ROE(%)` 以及带交易日后缀的涨幅字段；接口会先清洗表头中的页面元数据噪声，再按真实列名解析
+
+输入参数
+
+| 名称     | 类型  | 描述                                                               |
+|--------|-----|------------------------------------------------------------------|
+| symbol | str | symbol="850111.SI"；行业代码；可以通过 ak.index_third_info_sw() 获取所有行业代码 |
+
+输出参数
+
+| 名称               | 类型      | 描述       |
+|------------------|---------|----------|
+| 序号               | int64   |          |
+| 股票代码             | str     |          |
+| 股票简称             | str     |          |
+| 纳入时间             | str     |          |
+| 申万3级             | str     |          |
+| 细分概念             | float64 | 该列可能为空   |
+| 价格               | float64 |          |
+| 市盈率              | float64 |          |
+| 市盈率ttm           | float64 |          |
+| 市净率              | float64 |          |
+| ROE(%)           | float64 | 注意单位：%  |
+| 股息率              | float64 | 注意单位：%  |
+| 市值               | float64 | 注意单位：亿元 |
+| 近1日涨幅(YYYY-MM-DD)  | float64 | 注意单位：%  |
+| 近5日涨幅(YYYY-MM-DD)  | float64 | 注意单位：%  |
+| 今年以来涨幅(YYYY-MM-DD) | float64 | 注意单位：%  |
+| 净利润增速(%)         | float64 | 注意单位：%  |
+| 营收增速(%)          | float64 | 注意单位：%  |
+
+接口示例
+
+```python
+import akshare as ak
+
+index_third_cons_sw_df = ak.index_third_cons_sw(symbol="850111.SI")
+print(index_third_cons_sw_df)
+```
+
+数据示例
+
+```
+   序号       股票代码  股票简称        纳入时间 申万3级  细分概念    价格     市盈率  市盈率ttm   市净率  ROE(%)   股息率      市值  近1日涨幅(2026-08-07)  近5日涨幅(2026-08-07)  今年以来涨幅(2026-08-07)  净利润增速(%)  营收增速(%)
+0   1  600313.SH  农发种业  2011-01-10   种子   NaN  5.76   80.03  131.33  2.77    0.86  0.16   66.90              -3.19               2.13              -13.36    -63.25     5.33
+1   2  000713.SZ  国投丰乐  1997-04-22   种子   NaN  5.76   69.64   76.81  1.47   -0.53  0.52   45.98              -2.04               0.17              -16.89    -58.19   -11.27
+2   3  600371.SH  万向德农  2002-09-16   种子   NaN  7.05  372.13     NaN  3.84    0.20  1.42   20.63              -0.56               3.98              -23.88    -95.39   -37.05
+3   4  300087.SZ  ST荃银  2010-01-12   种子   NaN  5.32     NaN     NaN  2.97    0.67   NaN   50.40              -0.56               3.91              -53.86    418.29   -16.58
+4   5  000998.SZ  隆平高科  2000-06-29   种子   NaN  8.21   72.75  325.28  1.78   -1.95  0.51  120.64              -0.48              -2.26              -14.68  -6145.62   -35.56
+5   6  300189.SZ  神农种业  2011-03-16   种子   NaN  4.00     NaN     NaN  6.15    0.64   NaN   38.87              -0.25               4.17              -15.97  -1372.78   -20.56
+6   7  600354.SH  敦煌种业  2004-01-15   种子   NaN  6.17  665.44   73.73  3.68    0.55   NaN   53.28               0.00               3.18              -18.41     19.54   -18.50
+7   8  002041.SZ  登海种业  2004-06-29   种子   NaN  9.65   78.60   70.55  2.68    0.60  0.62   84.92               0.63               0.10               -9.05    -31.75   -25.14
 ```
 
 ## 期权波动率指数
 
+(index_option_50etf_qvix)=
 ### 50ETF 期权波动率指数
 
 接口：index_option_50etf_qvix
@@ -2138,7 +3465,7 @@ print(index_detail_hist_adjust_cni_df)
 
 描述：50ETF 期权波动率指数 QVIX；又称中国版的恐慌指数
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2183,6 +3510,7 @@ print(index_option_50etf_qvix_df)
 [2113 rows x 5 columns]
 ```
 
+(index_option_50etf_min_qvix)=
 ### 50ETF 期权波动率指数-分时
 
 接口：index_option_50etf_min_qvix
@@ -2203,7 +3531,7 @@ print(index_option_50etf_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2233,6 +3561,7 @@ print(index_option_50etf_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_300etf_qvix)=
 ### 300ETF 期权波动率指数
 
 接口：index_option_300etf_qvix
@@ -2241,7 +3570,7 @@ print(index_option_50etf_min_qvix_df)
 
 描述：300ETF 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2286,6 +3615,7 @@ print(index_option_300etf_qvix_df)
 [2113 rows x 5 columns]
 ```
 
+(index_option_300etf_min_qvix)=
 ### 300ETF 期权波动率指数-分时
 
 接口：index_option_300etf_min_qvix
@@ -2306,7 +3636,7 @@ print(index_option_300etf_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2336,6 +3666,7 @@ print(index_option_300etf_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_500etf_qvix)=
 ### 500ETF 期权波动率指数
 
 接口：index_option_500etf_qvix
@@ -2344,7 +3675,7 @@ print(index_option_300etf_min_qvix_df)
 
 描述：500ETF 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2389,6 +3720,7 @@ print(index_option_500etf_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_500etf_min_qvix)=
 ### 500ETF 期权波动率指数-分时
 
 接口：index_option_500etf_min_qvix
@@ -2409,7 +3741,7 @@ print(index_option_500etf_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2439,6 +3771,7 @@ print(index_option_500etf_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_cyb_qvix)=
 ### 创业板 期权波动率指数
 
 接口：index_option_cyb_qvix
@@ -2447,7 +3780,7 @@ print(index_option_500etf_min_qvix_df)
 
 描述：创业板 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2492,6 +3825,7 @@ print(index_option_cyb_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_cyb_min_qvix)=
 ### 创业板 期权波动率指数-分时
 
 接口：index_option_cyb_min_qvix
@@ -2512,7 +3846,7 @@ print(index_option_cyb_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2542,6 +3876,7 @@ print(index_option_cyb_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_kcb_qvix)=
 ### 科创板 期权波动率指数
 
 接口：index_option_kcb_qvix
@@ -2550,7 +3885,7 @@ print(index_option_cyb_min_qvix_df)
 
 描述：科创板 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2595,6 +3930,7 @@ print(index_option_kcb_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_kcb_min_qvix)=
 ### 科创板 期权波动率指数-分时
 
 接口：index_option_kcb_min_qvix
@@ -2615,7 +3951,7 @@ print(index_option_kcb_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2645,6 +3981,7 @@ print(index_option_kcb_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_100etf_qvix)=
 ### 深证100ETF 期权波动率指数
 
 接口：index_option_100etf_qvix
@@ -2653,7 +3990,7 @@ print(index_option_kcb_min_qvix_df)
 
 描述：深证100ETF 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2698,6 +4035,7 @@ print(index_option_100etf_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_100etf_min_qvix)=
 ### 深证100ETF 期权波动率指数-分时
 
 接口：index_option_100etf_min_qvix
@@ -2718,7 +4056,7 @@ print(index_option_100etf_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2748,6 +4086,7 @@ print(index_option_100etf_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_300index_qvix)=
 ### 中证300股指 期权波动率指数
 
 接口：index_option_300index_qvix
@@ -2756,7 +4095,7 @@ print(index_option_100etf_min_qvix_df)
 
 描述：中证300股指 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2801,6 +4140,7 @@ print(index_option_300index_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_300index_min_qvix)=
 ### 中证300股指 期权波动率指数-分时
 
 接口：index_option_300index_min_qvix
@@ -2821,7 +4161,7 @@ print(index_option_300index_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2851,6 +4191,7 @@ print(index_option_300index_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_1000index_qvix)=
 ### 中证1000股指 期权波动率指数
 
 接口：index_option_1000index_qvix
@@ -2859,7 +4200,7 @@ print(index_option_300index_min_qvix_df)
 
 描述：中证1000股指 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -2904,6 +4245,7 @@ print(index_option_1000index_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_1000index_min_qvix)=
 ### 中证1000股指 期权波动率指数-分时
 
 接口：index_option_1000index_min_qvix
@@ -2924,7 +4266,7 @@ print(index_option_1000index_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -2954,6 +4296,7 @@ print(index_option_1000index_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
+(index_option_50index_qvix)=
 ### 上证50股指 期权波动率指数
 
 接口：index_option_50index_qvix
@@ -2962,7 +4305,7 @@ print(index_option_1000index_min_qvix_df)
 
 描述：上证50股指 期权波动率指数 QVIX
 
-限量：单次返回所有数据
+限量：单次返回所有数据；上游服务器响应较慢，数据文件约 1 MB，单次调用通常需要 1～2 分钟，网络不稳定时可能超时，可用 ak.set_timeout 调大读取超时
 
 输入参数
 
@@ -3007,6 +4350,7 @@ print(index_option_50index_qvix_df)
 [2398 rows x 5 columns]
 ```
 
+(index_option_50index_min_qvix)=
 ### 上证50股指 期权波动率指数-分时
 
 接口：index_option_50index_min_qvix
@@ -3027,7 +4371,7 @@ print(index_option_50index_qvix_df)
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| time  | object  | -   |
+| time  | str     | -   |
 | qvix  | float64 | -   |
 
 接口示例
@@ -3057,250 +4401,10 @@ print(index_option_50index_min_qvix_df)
 [239 rows x 2 columns]
 ```
 
-## 申万一级行业信息
-
-接口：sw_index_first_info
-
-目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
-
-描述：申万一级行业信息
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称         | 类型      | 描述  |
-|------------|---------|-----|
-| 行业代码       | object  |     |
-| 行业名称       | object  |     |
-| 成份个数       | int64   |     |
-| 静态市盈率      | float64 |     |
-| TTM(滚动)市盈率 | float64 |     |
-| 市净率        | float64 |     |
-| 静态股息率      | float64 |     |
-
-接口示例
-
-```python
-import akshare as ak
-
-sw_index_first_info_df = ak.sw_index_first_info()
-print(sw_index_first_info_df)
-```
-
-数据示例
-
-```
-    行业代码  行业名称  成份个数  静态市盈率  TTM(滚动)市盈率   市净率  静态股息率
-0   801010.SI  农林牧渔    97  43.49       48.28  2.76   1.39
-1   801030.SI  基础化工   341  14.94       13.45  2.40   1.48
-2   801040.SI    钢铁    44   6.83        9.66  0.92   6.83
-3   801050.SI  有色金属   128  22.40       15.26  2.57   0.92
-4   801080.SI    电子   296  21.74       23.02  2.83   0.94
-5   801880.SI    汽车   238  27.56       29.76  2.25   1.69
-6   801110.SI  家用电器    79  16.70       15.68  2.90   2.97
-7   801120.SI  食品饮料   118  38.60       35.83  7.54   1.22
-8   801130.SI  纺织服饰   112  14.58       14.85  1.75   3.68
-9   801140.SI  轻工制造   142  19.92       23.64  2.26   1.77
-10  801150.SI  医药生物   353  24.22       22.19  3.08   1.15
-11  801160.SI  公用事业   122  20.54       19.11  1.90   2.41
-12  801170.SI  交通运输   123   9.20        8.07  1.24   2.16
-13  801180.SI   房地产   115   9.14       10.07  0.94   5.05
-14  801200.SI  商贸零售   104  23.41       25.75  2.29   1.35
-15  801210.SI  社会服务    73  43.26       42.17  3.18   0.51
-16  801780.SI    银行    42   4.67        4.50  0.54   5.52
-17  801790.SI  非银金融    87  11.43       12.91  1.16   2.79
-18  801230.SI    综合    24  48.95       40.81  2.07   0.66
-19  801710.SI  建筑材料    74   8.47        9.11  1.35   2.96
-20  801720.SI  建筑装饰   156   7.64        7.29  0.84   2.55
-21  801730.SI  电力设备   261  39.23       32.34  4.26   0.46
-22  801890.SI  机械设备   390  21.37       24.12  2.09   1.67
-23  801740.SI  国防军工    98  54.96       51.40  3.82   0.43
-24  801750.SI   计算机   265  30.96       32.51  3.03   1.03
-25  801760.SI    传媒   138  16.00       17.11  1.62   2.67
-26  801770.SI    通信   105  15.35       13.98  1.27   1.06
-27  801950.SI    煤炭    38  11.37        7.84  1.70   3.54
-28  801960.SI  石油石化    47  10.37        8.33  0.99   4.07
-29  801970.SI    环保   108  16.02       18.38  1.55   1.77
-30  801980.SI  美容护理    28  40.38       41.16  5.36   0.78
-```
-
-## 申万二级行业信息
-
-接口：sw_index_second_info
-
-目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
-
-描述：申万二级行业信息
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称         | 类型      | 描述  |
-|------------|---------|-----|
-| 行业代码       | object  |     |
-| 行业名称       | object  |     |
-| 上级行业       | object  |     |
-| 成份个数       | int64   |     |
-| 静态市盈率      | float64 |     |
-| TTM(滚动)市盈率 | float64 |     |
-| 市净率        | float64 |     |
-| 静态股息率      | float64 |     |
-
-接口示例
-
-```python
-import akshare as ak
-
-sw_index_second_info_df = ak.sw_index_second_info()
-print(sw_index_second_info_df)
-```
-
-数据示例
-
-```
-     行业代码   行业名称  上级行业  成份个数 静态市盈率 TTM(滚动)市盈率 市净率 静态股息率
-0    801016.SI    种植业  农林牧渔    19  35.38       37.23  2.69   2.05
-1    801015.SI     渔业  农林牧渔     6  29.29       30.42  1.04   0.88
-2    801014.SI     饲料  农林牧渔    16  33.07       22.95  3.80   1.22
-3    801012.SI  农产品加工  农林牧渔    22  35.96       46.34  2.03   1.26
-4    801017.SI    养殖业  农林牧渔    21  10.64        6.61  2.08   1.44
-..         ...    ...   ...   ...    ...         ...   ...    ...
-119  801963.SI  炼化及贸易  石油石化    31  11.03       11.54  1.04   5.05
-120  801971.SI   环境治理    环保   105  18.89       17.79  1.47   1.89
-121  801972.SI  环保设备Ⅱ    环保    28  24.18       25.12  1.67   2.27
-122  801981.SI   个护用品  美容护理    13  32.54       31.44  2.46   2.59
-123  801982.SI    化妆品  美容护理    15  26.26       28.75  2.89   1.21
-[124 rows x 8 columns]
-```
-
-## 申万三级行业信息
-
-接口：sw_index_third_info
-
-目标地址：https://legulegu.com/stockdata/sw-industry-overview#level1
-
-描述：申万三级行业信息
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称         | 类型      | 描述  |
-|------------|---------|-----|
-| 行业代码       | object  |     |
-| 行业名称       | object  |     |
-| 成份个数       | int64   |     |
-| 静态市盈率      | float64 |     |
-| TTM(滚动)市盈率 | float64 |     |
-| 市净率        | float64 |     |
-| 静态股息率      | float64 |     |
-
-接口示例
-
-```python
-import akshare as ak
-
-sw_index_third_info_df = ak.sw_index_third_info()
-print(sw_index_third_info_df)
-```
-
-数据示例
-
-```
-     行业代码      行业名称   上级行业  成份个数  静态市盈率  TTM(滚动)市盈率 市净率 静态股息率
-0    850111.SI        种子    种植业     8  49.00       53.27  3.63   0.78
-1    850113.SI     其他种植业    种植业     5  71.56       67.46  2.31   0.27
-2    850122.SI      水产养殖     渔业     4  70.32       82.58  1.03   0.55
-3    850142.SI      畜禽饲料     饲料     9  28.63       64.62  1.84   2.05
-4    850151.SI      果蔬加工  农产品加工     5  19.19       30.98  2.97   1.16
-..         ...       ...    ...   ...    ...         ...   ...    ...
-253  859714.SI    综合环境治理   环境治理    14  11.03       10.15  2.33   1.67
-254  859721.SI     环保设备Ⅲ  环保设备Ⅱ    28  24.18       25.12  1.67   2.27
-255  859811.SI      生活用纸   个护用品     9  29.10       30.32  2.23   2.72
-256  859821.SI  化妆品制造及其他    化妆品     7  23.92       28.49  2.17   1.33
-257  859822.SI     品牌化妆品    化妆品     8  26.90       28.81  3.14   1.18
-[258 rows x 8 columns]
-```
-
-## 申万三级行业成份
-
-接口：sw_index_third_cons
-
-目标地址：https://legulegu.com/stockdata/index-composition?industryCode=851921.SI
-
-描述：申万三级行业成份
-
-说明：乐咕乐股当前表头已调整为 `申万3级`、`细分概念`、`ROE(%)` 以及带交易日后缀的涨幅字段；接口会先清洗表头中的页面元数据噪声，再按真实列名解析
-
-输入参数
-
-| 名称     | 类型  | 描述                                                               |
-|--------|-----|------------------------------------------------------------------|
-| symbol | str | symbol="850111.SI"；行业代码；可以通过 ak.sw_index_third_info() 获取所有行业代码 |
-
-输出参数
-
-| 名称               | 类型      | 描述       |
-|------------------|---------|----------|
-| 序号               | int64   |          |
-| 股票代码             | str     |          |
-| 股票简称             | str     |          |
-| 纳入时间             | str     |          |
-| 申万3级             | str     |          |
-| 细分概念             | object  | 该列可能为空   |
-| 价格               | float64 |          |
-| 市盈率              | float64 |          |
-| 市盈率ttm           | float64 |          |
-| 市净率              | float64 |          |
-| ROE(%)           | float64 | 注意单位：%  |
-| 股息率              | float64 | 注意单位：%  |
-| 市值               | float64 | 注意单位：亿元 |
-| 近1日涨幅(YYYY-MM-DD)  | float64 | 注意单位：%  |
-| 近5日涨幅(YYYY-MM-DD)  | float64 | 注意单位：%  |
-| 今年以来涨幅(YYYY-MM-DD) | float64 | 注意单位：%  |
-| 净利润增速(%)         | float64 | 注意单位：%  |
-| 营收增速(%)          | float64 | 注意单位：%  |
-
-接口示例
-
-```python
-import akshare as ak
-
-sw_index_third_cons_df = ak.sw_index_third_cons(symbol="850111.SI")
-print(sw_index_third_cons_df)
-```
-
-数据示例
-
-```
-   序号       股票代码  股票简称        纳入时间 申万3级  细分概念    价格     市盈率  市盈率ttm   市净率  ROE(%)   股息率      市值  近1日涨幅(2026-08-07)  近5日涨幅(2026-08-07)  今年以来涨幅(2026-08-07)  净利润增速(%)  营收增速(%)
-0   1  600313.SH  农发种业  2011-01-10   种子   NaN  5.76   80.03  131.33  2.77    0.86  0.16   66.90              -3.19               2.13              -13.36    -63.25     5.33
-1   2  000713.SZ  国投丰乐  1997-04-22   种子   NaN  5.76   69.64   76.81  1.47   -0.53  0.52   45.98              -2.04               0.17              -16.89    -58.19   -11.27
-2   3  600371.SH  万向德农  2002-09-16   种子   NaN  7.05  372.13     NaN  3.84    0.20  1.42   20.63              -0.56               3.98              -23.88    -95.39   -37.05
-3   4  300087.SZ  ST荃银  2010-01-12   种子   NaN  5.32     NaN     NaN  2.97    0.67   NaN   50.40              -0.56               3.91              -53.86    418.29   -16.58
-4   5  000998.SZ  隆平高科  2000-06-29   种子   NaN  8.21   72.75  325.28  1.78   -1.95  0.51  120.64              -0.48              -2.26              -14.68  -6145.62   -35.56
-5   6  300189.SZ  神农种业  2011-03-16   种子   NaN  4.00     NaN     NaN  6.15    0.64   NaN   38.87              -0.25               4.17              -15.97  -1372.78   -20.56
-6   7  600354.SH  敦煌种业  2004-01-15   种子   NaN  6.17  665.44   73.73  3.68    0.55   NaN   53.28               0.00               3.18              -18.41     19.54   -18.50
-7   8  002041.SZ  登海种业  2004-06-29   种子   NaN  9.65   78.60   70.55  2.68    0.60  0.62   84.92               0.63               0.10               -9.05    -31.75   -25.14
-```
-
+(index_commodity_price_sina)=
 ## 商品现货价格指数
 
-接口：spot_goods
+接口：index_commodity_price_sina
 
 目标地址：http://finance.sina.com.cn/futuremarket/spotprice.shtml#titlePos_0
 
@@ -3334,8 +4438,8 @@ print(sw_index_third_cons_df)
 ```python
 import akshare as ak
 
-spot_goods_df = ak.spot_goods(symbol="波罗的海干散货指数")
-print(spot_goods_df)
+index_commodity_price_sina_df = ak.index_commodity_price_sina(symbol="波罗的海干散货指数")
+print(index_commodity_price_sina_df)
 ```
 
 数据示例
@@ -3356,256 +4460,7 @@ print(spot_goods_df)
 [3678 rows x 4 columns]
 ```
 
-## 义乌小商品指数
-
-接口：index_yw
-
-目标地址：https://www.ywindex.com/Home/Product/index/
-
-描述：指定 symbol 的义乌小商品指数的近期历史数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                                    |
-|--------|-----|-------------------------------------------------------|
-| symbol | str | symbol="周价格指数"; choice of {"周价格指数", "月价格指数", "月景气指数"} |
-
-输出参数-周价格指数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 期数     | object  | -   |
-| 价格指数   | float64 | -   |
-| 场内价格指数 | float64 | -   |
-| 网上价格指数 | float64 | -   |
-| 订单价格指数 | float64 | -   |
-| 出口价格指数 | float64 | -   |
-
-接口示例-周价格指数
-
-```python
-import akshare as ak
-
-index_yw_df = ak.index_yw(symbol="周价格指数")
-print(index_yw_df)
-```
-
-数据示例-周价格指数
-
-```
-            期数    价格指数  场内价格指数  网上价格指数  订单价格指数  出口价格指数
-0   2023-12-25  102.39  101.53  113.54  100.09  103.37
-1   2024-01-01  102.56  102.08  115.00  101.14  105.93
-2   2024-01-08  101.93  101.67  113.70  104.33  108.47
-3   2024-01-15  102.46  102.53  113.25  102.35  104.82
-4   2024-01-22  101.36  101.33  113.67  102.51  104.90
-5   2024-01-29  101.70  101.72  111.63  100.24  102.08
-6   2024-03-11  101.48  101.62  111.36  100.23  101.47
-7   2024-03-18  101.72  101.92  112.56  100.06  101.79
-8   2024-03-25  102.20  103.63  114.80  100.22  102.33
-9   2024-04-01  101.65  102.00  110.17  101.87  104.52
-10  2024-04-08  101.87  102.04  105.75  103.16  103.07
-11  2024-04-15  102.13  102.26  104.55  101.91  102.12
-```
-
-输出参数-月价格指数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 期数     | object  | -   |
-| 价格指数   | float64 | -   |
-| 场内价格指数 | float64 | -   |
-| 网上价格指数 | float64 | -   |
-| 订单价格指数 | float64 | -   |
-| 出口价格指数 | float64 | -   |
-
-接口示例-月价格指数
-
-```python
-import akshare as ak
-
-index_yw_df = ak.index_yw(symbol="月价格指数")
-print(index_yw_df)
-```
-
-数据示例-月价格指数
-
-```
-     期数    价格指数 场内价格指数 网上价格指数 订单价格指数 出口价格指数
-0   2023-04-01  100.77  100.94  100.34  100.14  100.09
-1   2023-05-01  100.91  101.03  100.42  100.09  100.09
-2   2023-06-01  100.82  101.03  100.05  100.04  100.16
-3   2023-07-01  100.93  101.21  100.04  100.10  100.39
-4   2023-08-01  101.10  101.46   99.15  100.10  100.23
-5   2023-09-01  100.98  101.29  100.02  100.07  100.10
-6   2023-10-01  100.89  101.14   99.19  100.11  100.05
-7   2023-11-01  101.29  101.59  100.02  100.03  100.38
-8   2023-12-01  101.75  102.07  100.02  100.15  100.40
-9   2024-01-01  101.85  102.01  100.02  100.20  100.29
-10  2024-02-01  101.95  102.04  100.03  100.19  100.18
-11  2024-04-01  102.23  102.97  100.39  100.19  100.88
-```
-
-输出参数-月景气指数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 期数     | object  | -   |
-| 景气指数   | float64 | -   |
-| 规模指数   | float64 | -   |
-| 效益指数   | float64 | -   |
-| 市场信心指数 | float64 | -   |
-
-接口示例-月景气指数
-
-```python
-import akshare as ak
-
-index_yw_df = ak.index_yw(symbol="月景气指数")
-print(index_yw_df)
-```
-
-数据示例-月景气指数
-
-```
-       期数     景气指数   规模指数   效益指数  市场信心指数
-0   2023-04-01  1330.19  1096.32  1964.88  1007.34
-1   2023-05-01  1352.34  1089.34  2046.42  1008.92
-2   2023-06-01  1363.78  1109.05  2048.20  1018.99
-3   2023-07-01  1344.06  1064.82  2049.21  1011.24
-4   2023-08-01  1379.90  1113.82  2105.74  1008.84
-5   2023-09-01  1390.83  1118.74  2134.23  1010.20
-6   2023-10-01  1402.84  1109.48  2180.28  1016.54
-7   2023-11-01  1416.85  1139.37  2188.47  1015.19
-8   2023-12-01  1419.98  1137.22  2203.60  1013.36
-9   2024-01-01  1420.00  1131.98  2211.50  1012.54
-10  2024-02-01  1393.94  1099.76  2166.03  1014.11
-11  2024-04-01  1413.93  1101.44  2237.66  1006.87
-```
-
-## 柯桥纺织品指数
-
-接口：index_kq_fz
-
-目标地址：http://www.kqindex.cn/flzs/jiage
-
-描述：指定 symbol 的柯桥纺织品指数的所有历史数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                                |
-|--------|-----|---------------------------------------------------|
-| symbol | str | symbol="价格指数"; choice of {'价格指数', '景气指数', '外贸指数'} |
-
-输出参数-价格指数
-
-| 名称  | 类型      | 描述      |
-|-----|---------|---------|
-| 期次  | object  | -       |
-| 指数  | float64 | -       |
-| 涨跌幅 | float64 | 注意单位：% |
-
-接口示例-价格指数
-
-```python
-import akshare as ak
-
-index_kq_fz_df = ak.index_kq_fz(symbol="价格指数")
-print(index_kq_fz_df)
-```
-
-数据示例-价格指数
-
-```
-    期次      指数    涨跌幅
-0   2007-06-04  112.88    NaN
-1   2007-06-11   97.77 -13.39
-2   2007-06-18   97.98   0.21
-3   2007-06-25   99.86   1.92
-4   2007-07-02  100.44   0.58
-..         ...     ...    ...
-751 2023-05-15  106.05  -0.06
-752 2023-05-22  106.01  -0.04
-753 2023-05-29  105.71  -0.28
-754 2023-06-05  105.97   0.25
-755 2023-06-12  106.30   0.31
-[756 rows x 3 columns]
-```
-
-输出参数-景气指数
-
-| 名称     | 类型      | 描述      |
-|--------|---------|---------|
-| 期次     | object  | -       |
-| 总景气指数  | float64 | -       |
-| 涨跌幅    | float64 | 注意单位：% |
-| 流通景气指数 | float64 | -       |
-| 生产景气指数 | float64 | -       |
-
-接口示例-景气指数
-
-```python
-import akshare as ak
-
-index_kq_fz_df = ak.index_kq_fz(symbol="景气指数")
-print(index_kq_fz_df)
-```
-
-数据示例-景气指数
-
-```
-    期次    总景气指数    涨跌幅   流通景气指数   生产景气指数
-0    2007年06月  1105.95    NaN   862.60  1349.30
-1    2007年07月  1090.81  -1.37   855.77  1325.86
-2    2007年08月  1254.97  15.05   830.11  1679.83
-3    2007年09月  1137.48  -9.36   837.70  1437.26
-4    2007年10月  1136.22  -0.11   825.53  1446.91
-..        ...      ...    ...      ...      ...
-169  2022年12月  1115.95  -3.71  1183.50   908.33
-170  2023年02月  1140.71   2.22  1233.00   916.41
-171  2023年03月  1235.31   8.29  1389.60   881.62
-172  2023年04月  1307.75   5.86  1485.11   902.97
-173  2023年05月  1321.09   1.02  1473.07   932.58
-[174 rows x 5 columns]
-```
-
-输出参数-外贸指数
-
-| 名称       | 类型      | 描述      |
-|----------|---------|---------|
-| 期次       | object  | -       |
-| 价格指数     | float64 | -       |
-| 价格指数-涨跌幅 | float64 | 注意单位：% |
-| 景气指数     | float64 | -       |
-| 景气指数-涨跌幅 | float64 | 注意单位：% |
-
-接口示例-外贸指数
-
-```python
-import akshare as ak
-
-index_kq_fz_df = ak.index_kq_fz(symbol="外贸指数")
-print(index_kq_fz_df)
-```
-
-数据示例-外贸指数
-
-```
-     期次    价格指数  价格指数-涨跌幅     景气指数  景气指数-涨跌幅
-0    2007年06月  108.57       NaN  1465.48       NaN
-1    2007年07月   99.57     -8.29  1376.74     -6.06
-2    2007年08月   96.34     -3.24  1453.39      5.57
-3    2007年09月   96.42      0.08  1371.33     -5.65
-4    2007年10月   93.78     -2.74  1395.79      1.78
-..        ...     ...       ...      ...       ...
-172  2023年01月  181.50      3.31   693.81    -12.49
-173  2023年02月  162.02    -10.73   717.58      3.43
-174  2023年03月  173.36      7.00   660.49     -7.96
-175  2023年04月  158.99     -8.29   716.59      8.49
-176  2023年05月  158.88     -0.07   715.59     -0.14
-[177 rows x 5 columns]
-```
-
+(index_kq_fashion)=
 ## 柯桥时尚指数
 
 接口：index_kq_fashion
@@ -3715,6 +4570,7 @@ print(index_kq_fashion_df)
 25  2023-03-31  127.061311   0.430384  0.003399
 ```
 
+(index_sugar_msweet)=
 ## 中国食糖指数
 
 接口：index_sugar_msweet
@@ -3765,9 +4621,10 @@ print(index_sugar_msweet_df)
 [4239 rows x 4 columns]
 ```
 
+(index_inner_quota_sugar_msweet)=
 ## 配额内进口糖估算指数
 
-接口：index_inner_quote_sugar_msweet
+接口：index_inner_quota_sugar_msweet
 
 目标地址：http://www.msweet.com.cn/mtkj/sjzx13/index.html
 
@@ -3802,31 +4659,32 @@ print(index_sugar_msweet_df)
 ```python
 import akshare as ak
 
-index_inner_quote_sugar_msweet_df = ak.index_inner_quote_sugar_msweet()
-print(index_inner_quote_sugar_msweet_df)
+index_inner_quota_sugar_msweet_df = ak.index_inner_quota_sugar_msweet()
+print(index_inner_quota_sugar_msweet_df)
 ```
 
 数据示例
 
 ```
-      日期      利润空间      泰国糖   泰国MA5  ...  广州现货价  泰国MA10      利润MA30  利润MA10
-0     2010-11-01 -1240.220  8913.09     NaN  ...   7400     NaN         NaN     NaN
-1     2010-11-02 -1247.110  9038.92     NaN  ...   7500     NaN         NaN     NaN
-2     2010-11-03 -1226.750  9043.47     NaN  ...   7500     NaN         NaN     NaN
-3     2010-11-04 -1544.135  9359.97     NaN  ...   7500     NaN         NaN     NaN
-4     2010-11-05 -1560.100  9375.66     NaN  ...   7500     NaN         NaN     NaN
-          ...       ...      ...     ...  ...    ...     ...         ...     ...
-2881  2023-01-17   611.500  5140.00  5139.2  ...   5785  5207.4  332.383333  581.95
-2882  2023-01-18   690.500  5071.00  5142.2  ...   5785  5179.9  351.883333  603.45
-2883  2023-01-19   718.500  5036.00  5114.4  ...   5785  5153.9  374.000000  624.70
-2884  2023-01-30   526.500  5336.00  5079.8  ...   5875  5129.7  395.450000  642.20
-2885  2023-01-31   429.500  5456.00  5123.8  ...   5910  5140.7  410.283333  636.70
-[2886 rows x 13 columns]
+              日期      利润空间      泰国糖  ...  泰国MA10       利润MA30   利润MA10
+0     2010-11-01 -1240.220  8913.09  ...     NaN          NaN      NaN
+1     2010-11-02 -1247.110  9038.92  ...     NaN          NaN      NaN
+2     2010-11-03 -1226.750  9043.47  ...     NaN          NaN      NaN
+3     2010-11-04 -1544.135  9359.97  ...     NaN          NaN      NaN
+4     2010-11-05 -1560.100  9375.66  ...     NaN          NaN      NaN
+...          ...       ...      ...  ...     ...          ...      ...
+3630  2026-04-15  1491.500  3775.00  ...  4017.3  1280.383333  1286.90
+3631  2026-04-16  1512.500  3816.00  ...  3968.3  1281.000000  1322.45
+3632  2026-04-17  1578.000  3742.00  ...  3924.7  1283.416667  1362.20
+3633  2026-04-20  1528.000  3775.00  ...  3880.0  1290.166667  1406.50
+3634  2026-04-21  1574.500  3767.00  ...  3844.6  1294.500000  1438.20
+[3635 rows x 13 columns]
 ```
 
+(index_outer_quota_sugar_msweet)=
 ## 配额外进口糖估算指数
 
-接口：index_outer_quote_sugar_msweet
+接口：index_outer_quota_sugar_msweet
 
 目标地址：http://www.msweet.com.cn/mtkj/sjzx13/index.html
 
@@ -3854,81 +4712,32 @@ print(index_inner_quote_sugar_msweet_df)
 ```python
 import akshare as ak
 
-index_outer_quote_sugar_msweet_df = ak.index_outer_quote_sugar_msweet()
-print(index_outer_quote_sugar_msweet_df)
+index_outer_quota_sugar_msweet_df = ak.index_outer_quota_sugar_msweet()
+print(index_outer_quota_sugar_msweet_df)
 ```
 
 数据示例
 
 ```
-      日期  巴西糖进口成本  泰国糖进口利润空间  巴西糖进口利润空间  泰国糖进口成本  日照现货价
-0     2014-12-05   4637.0     4491.0       4770    133.0  279.0
-1     2014-12-08   4697.0     4549.0       4770     73.0  221.0
-2     2014-12-09   4774.0     4590.0       4770     -4.0  180.0
-3     2014-12-10   4782.0     4607.0       4820     38.0  213.0
-4     2014-12-11   4758.0     4772.0       4870    112.0   98.0
-          ...      ...        ...        ...      ...    ...
-1775  2023-01-13   6380.0     6416.0       6260   -156.0 -120.0
-1776  2023-01-17   6529.0     6552.0       6260   -292.0 -269.0
-1777  2023-01-18   6439.0     6462.0       6260   -202.0 -179.0
-1778  2023-01-30   6782.0     6808.0       6260   -548.0 -522.0
-1779  2023-01-31   6938.0     6964.0       6260   -704.0 -678.0
+              日期  巴西糖进口成本  泰国糖进口利润空间  巴西糖进口利润空间  泰国糖进口成本   日照现货价
+0     2014-12-05   4637.0      279.0      133.0   4491.0  4770.0
+1     2014-12-08   4697.0      221.0       73.0   4549.0  4770.0
+2     2014-12-09   4774.0      180.0       -4.0   4590.0  4770.0
+3     2014-12-10   4782.0      213.0       38.0   4607.0  4820.0
+4     2014-12-11   4758.0       98.0      112.0   4772.0  4870.0
+...          ...      ...        ...        ...      ...     ...
+1775  2023-01-13   6380.0     -120.0     -156.0   6416.0  6260.0
+1776  2023-01-17   6529.0     -269.0     -292.0   6552.0  6260.0
+1777  2023-01-18   6439.0     -179.0     -202.0   6462.0  6260.0
+1778  2023-01-30   6782.0     -522.0     -548.0   6808.0  6260.0
+1779  2023-01-31   6938.0     -678.0     -704.0   6964.0  6260.0
 [1780 rows x 6 columns]
 ```
 
-## 排污权指数
-
-接口：index_eri
-
-目标地址：https://zs.zjpwq.net/
-
-描述：浙江省排污权交易指数的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                  |
-|--------|-----|-------------------------------------|
-| symbol | str | symbol="月度"; choice of {"月度", "季度"} |
-
-输出参数
-
-| 名称   | 类型      | 描述      |
-|------|---------|---------|
-| 日期   | object  |         |
-| 交易指数 | float64 |         |
-| 成交量  | float64 | 注意单位：吨 |
-| 成交额  | float64 | 注意单位：元 |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_eri_df = ak.index_eri(symbol="月度")
-print(index_eri_df)
-```
-
-数据示例
-
-```
-       日期        交易指数     成交量         成交额
-0    2015-01-01  666.723178  1034.4964  1.947994e+07
-1    2015-02-01  331.931459  1432.3328  4.688527e+07
-2    2015-03-01  280.808046   368.7993  1.286788e+07
-3    2015-04-01  306.577138   847.2793  2.034412e+07
-4    2015-05-01  175.653651   914.9349  1.267447e+07
-..          ...         ...        ...           ...
-97   2023-02-01  496.845377   302.1130  1.710103e+07
-98   2023-03-01  422.643848   706.8660  3.102841e+07
-99   2023-04-01  209.456300  4374.7260  5.408741e+07
-100  2023-05-01  330.866173   622.0553  1.696480e+07
-101  2023-06-01  351.518957   836.3700  1.942974e+07
-[102 rows x 4 columns]
-```
-
+(index_wci_drewry)=
 ## 集装箱指数
 
-接口：drewry_wci_index
+接口：index_wci_drewry
 
 目标地址：https://infogram.com/world-container-index-1h17493095xl4zj
 
@@ -3954,8 +4763,8 @@ print(index_eri_df)
 ```python
 import akshare as ak
 
-drewry_wci_index_df = ak.drewry_wci_index(symbol="composite")
-print(drewry_wci_index_df)
+index_wci_drewry_df = ak.index_wci_drewry(symbol="composite")
+print(index_wci_drewry_df)
 ```
 
 数据示例
@@ -3978,6 +4787,7 @@ print(drewry_wci_index_df)
 
 ## 公路物流指数
 
+(index_price_cflp)=
 ### 中国公路物流运价指数
 
 接口：index_price_cflp
@@ -4028,6 +4838,7 @@ print(index_price_cflp_df)
 [437 rows x 4 columns]
 ```
 
+(index_volume_cflp)=
 ### 中国公路物流运量指数
 
 接口：index_volume_cflp
@@ -4119,1672 +4930,4 @@ print(index_volume_cflp_df)
 52  2020-06-30   99.89   85.90  100.00
 53  2020-07-31   96.58   96.69  102.08
 54  2020-08-31   56.95   58.97  108.56
-```
-
-## 中证指数
-
-接口：stock_zh_index_hist_csindex
-
-目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
-
-描述：中证指数日频率的数据
-
-限量：该接口返回指定 symbol 的 start_date 和 end_date 的指数日频率数据
-
-输入参数
-
-| 名称         | 类型  | 描述                    |
-|------------|-----|-----------------------|
-| symbol     | str | symbol="000928"；指数代码 |
-| start_date | str | start_date="20180526" |
-| end_date   | str | end_date="20240604"   |
-
-输出参数
-
-| 名称     | 类型      | 描述       |
-|--------|---------|----------|
-| 日期     | object  | -        |
-| 指数代码   | object  | -        |
-| 指数中文全称 | object  | -        |
-| 指数中文简称 | object  | -        |
-| 指数英文全称 | object  | -        |
-| 指数英文简称 | object  | -        |
-| 开盘     | float64 | -        |
-| 最高     | float64 | -        |
-| 最低     | float64 | -        |
-| 收盘     | float64 | -        |
-| 涨跌     | float64 | -        |
-| 涨跌幅    | float64 | 注意单位：%  |
-| 成交量    | float64 | 注意单位：万手 |
-| 成交金额   | float64 | 注意单位：亿元 |
-| 样本数量   | float64 | -        |
-| 滚动市盈率  | float64 | -        |
-
-接口示例
-
-```python
-import akshare as ak
-
-stock_zh_index_hist_csindex_df = ak.stock_zh_index_hist_csindex(symbol="000928", start_date="20100101", end_date="20240604")
-print(stock_zh_index_hist_csindex_df)
-```
-
-数据示例
-
-```
-          日期    指数代码  指数中文全称 指数中文简称  ... 成交量   成交金额 样本数量 滚动市盈率
-0     2010-01-01  000928  中证能源指数  800能源  ...   189.61   19.89  38.0  11.51
-1     2012-08-31  000928  中证能源指数  800能源  ...   189.61   19.89  38.0  11.51
-2     2012-09-03  000928  中证能源指数  800能源  ...   256.16   27.91  38.0    NaN
-3     2012-09-04  000928  中证能源指数  800能源  ...   259.30   28.01  38.0  11.51
-4     2012-09-05  000928  中证能源指数  800能源  ...   230.82   26.39  38.0  11.43
-...          ...     ...     ...    ...  ...      ...     ...   ...    ...
-2851  2024-05-29  000928  中证能源指数  800能源  ...  1062.61  114.86  24.0  12.70
-2852  2024-05-30  000928  中证能源指数  800能源  ...  1209.83  112.27  24.0  12.45
-2853  2024-05-31  000928  中证能源指数  800能源  ...   954.20   94.05  24.0  12.37
-2854  2024-06-03  000928  中证能源指数  800能源  ...  1294.04  115.08  24.0  12.41
-2855  2024-06-04  000928  中证能源指数  800能源  ...  1169.28  127.39  24.0  12.20
-[2856 rows x 16 columns]
-```
-
-## 财新指数
-
-### 综合 PMI
-
-接口：index_pmi_com_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/pmi
-
-描述：财新数据-指数报告-财新中国 PMI-综合 PMI
-
-限量：该接口返回所有历史数据，该数据更新至 202507 截止；
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称    | 类型      | 描述  |
-|-------|---------|-----|
-| 日期    | object  | -   |
-| 综合PMI | float64 | -   |
-| 变化值   | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_pmi_com_cx_df = ak.index_pmi_com_cx()
-print(index_pmi_com_cx_df)
-```
-
-数据示例
-
-```
-       日期     综合PMI 变化值
-0   2014-04-29   49.5  0.0
-1   2014-05-30   50.2  0.7
-2   2014-06-29   52.4  2.2
-3   2014-07-30   51.6 -0.8
-4   2014-08-30   52.8  1.2
-..         ...    ...  ...
-90  2021-09-29   51.4  4.2
-91  2021-10-30   51.5  0.1
-92  2021-11-29   51.2 -0.3
-93  2021-12-30   53.0  1.8
-94  2022-01-30   50.1 -2.9
-```
-
-### 制造业 PMI
-
-接口：index_pmi_man_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/pmi
-
-描述：财新数据-指数报告-财新中国 PMI-制造业 PMI
-
-限量：该接口返回所有历史数据，该数据更新至 202507 截止；
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 制造业PMI | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_pmi_man_cx_df = ak.index_pmi_man_cx()
-print(index_pmi_man_cx_df)
-```
-
-数据示例
-
-```
-       日期   制造业PMI  变化值
-0   2014-04-29    48.1  0.0
-1   2014-05-30    49.4  1.3
-2   2014-06-29    50.7  1.3
-3   2014-07-30    51.7  1.0
-4   2014-08-30    50.2 -1.5
-..         ...     ...  ...
-90  2021-09-29    50.0  0.8
-91  2021-10-30    50.6  0.6
-92  2021-11-29    49.9 -0.7
-93  2021-12-30    50.9  1.0
-94  2022-01-30    49.1 -1.8
-```
-
-### 服务业 PMI
-
-接口：index_pmi_ser_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/pmi
-
-描述：财新数据-指数报告-财新中国 PMI-服务业 PMI
-
-限量：该接口返回所有历史数据，该数据更新至 202507 截止；
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 服务业PMI | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_pmi_ser_cx_df = ak.index_pmi_ser_cx()
-print(index_pmi_ser_cx_df)
-```
-
-数据示例
-
-```
-       日期  服务业PMI  变化值
-0   2014-04-29    51.4  0.0
-1   2014-05-30    50.7 -0.7
-2   2014-06-29    53.1  2.4
-3   2014-07-30    50.0 -3.1
-4   2014-08-30    54.1  4.1
-..         ...     ...  ...
-90  2021-09-29    53.4  6.7
-91  2021-10-30    53.8  0.4
-92  2021-11-29    52.1 -1.7
-93  2021-12-30    53.1  1.0
-94  2022-01-30    51.4 -1.7
-```
-
-### 数字经济指数
-
-接口：index_dei_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/dei
-
-描述：财新指数-数字经济指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 数字经济指数 | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_dei_cx_df = ak.index_dei_cx()
-print(index_dei_cx_df)
-```
-
-数据示例
-
-```
-     日期      数字经济指数 变化值
-0   2015-12-31  100.00    0.00
-1   2016-01-31   89.63  -10.37
-2   2016-02-29  107.70   18.07
-3   2016-03-31  116.13    8.43
-4   2016-04-30  126.67   10.54
-..         ...     ...     ...
-67  2021-07-31  585.00    6.00
-68  2021-08-31  439.00 -146.00
-69  2021-09-30  413.00  -26.00
-70  2021-10-31  593.00  180.00
-71  2021-11-30  435.00 -158.00
-```
-
-### 产业指数
-
-接口：index_ii_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/dei
-
-描述：财新指数-产业指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称   | 类型      | 描述  |
-|------|---------|-----|
-| 日期   | object  | -   |
-| 产业指数 | float64 | -   |
-| 变化值  | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_ii_cx_df = ak.index_ii_cx()
-print(index_ii_cx_df)
-```
-
-数据示例
-
-```
-        日期    产业指数    变化值
-0   2015-12-31  100.00   0.00
-1   2016-01-31   83.97 -16.03
-2   2016-02-29  139.06  55.09
-3   2016-03-31  126.96 -12.10
-4   2016-04-30  138.11  11.15
-..         ...     ...    ...
-67  2021-07-31  434.87  -9.52
-68  2021-08-31  353.89 -80.98
-69  2021-09-30  260.27 -93.62
-70  2021-10-31  261.97   1.70
-71  2021-11-30  310.74  48.77
-```
-
-### 溢出指数
-
-接口：index_si_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/dei
-
-描述：财新指数-溢出指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称   | 类型      | 描述  |
-|------|---------|-----|
-| 日期   | object  | -   |
-| 溢出指数 | float64 | -   |
-| 变化值  | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_si_cx_df = ak.index_si_cx()
-print(index_si_cx_df)
-```
-
-数据示例
-
-```
-        日期    溢出指数  变化值
-0   2015-12-31  100.00   0.00
-1   2016-01-31  137.07  37.07
-2   2016-02-29  127.53  -9.54
-3   2016-03-31  168.82  41.29
-4   2016-04-30  157.51 -11.31
-..         ...     ...    ...
-67  2021-07-31   70.23   9.28
-68  2021-08-31   25.26 -44.97
-69  2021-09-30   29.86   4.60
-70  2021-10-31   94.92  65.06
-71  2021-11-30   48.24 -46.68
-```
-
-### 融合指数
-
-接口：index_fi_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/dei
-
-描述：财新指数-融合指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称   | 类型      | 描述  |
-|------|---------|-----|
-| 日期   | object  | -   |
-| 融合指数 | float64 | -   |
-| 变化值  | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_fi_cx_df = ak.index_fi_cx()
-print(index_fi_cx_df)
-```
-
-数据示例
-
-```
-      日期      融合指数    变化值
-0   2015-12-31  100.00   0.00
-1   2016-01-31   83.26 -16.74
-2   2016-02-29   86.49   3.23
-3   2016-03-31   80.90  -5.59
-4   2016-04-30   84.22   3.32
-..         ...     ...    ...
-67  2021-07-31  254.47  -6.94
-68  2021-08-31  244.25 -10.22
-69  2021-09-30  246.41   2.16
-70  2021-10-31  222.03 -24.38
-71  2021-11-30  253.82  31.79
-```
-
-### 基础指数
-
-接口：index_bi_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/dei
-
-描述：财新指数-基础指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称   | 类型      | 描述  |
-|------|---------|-----|
-| 日期   | object  | -   |
-| 基础指数 | float64 | -   |
-| 变化值  | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_bi_cx_df = ak.index_bi_cx()
-print(index_bi_cx_df)
-```
-
-数据示例
-
-```
-        日期    基础指数    变化值
-0   2015-12-31  100.00   0.00
-1   2016-01-31   99.15  -0.85
-2   2016-02-29  122.47  23.32
-3   2016-03-31  106.72 -15.75
-4   2016-04-30  117.46  10.74
-..         ...     ...    ...
-67  2021-07-31   82.76  -5.40
-68  2021-08-31   77.20  -5.56
-69  2021-09-30   81.56   4.36
-70  2021-10-31   83.50   1.94
-71  2021-11-30   48.14 -35.36
-```
-
-### 中国新经济指数
-
-接口：index_nei_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-中国新经济指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称      | 类型      | 描述  |
-|---------|---------|-----|
-| 日期      | object  | -   |
-| 中国新经济指数 | float64 | -   |
-| 变化值     | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_nei_cx_df = ak.index_nei_cx()
-print(index_nei_cx_df)
-```
-
-数据示例
-
-```
-     日期    中国新经济指数       变化值
-0   2016-04-30  32.030085  0.000000
-1   2016-05-31  34.687431  2.657346
-2   2016-06-30  32.163383 -2.524048
-3   2016-07-31  31.420723 -0.742660
-4   2016-08-31  32.140547  0.719824
-..         ...        ...       ...
-64  2021-08-31  28.225149 -0.311624
-65  2021-09-30  28.885370  0.660221
-66  2021-10-31  29.643365  0.757995
-67  2021-11-30  28.056617 -1.586748
-68  2021-12-31  29.464567  1.407950
-```
-
-### 劳动力投入指数
-
-接口：index_li_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-劳动力投入指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称      | 类型      | 描述  |
-|---------|---------|-----|
-| 日期      | object  | -   |
-| 劳动力投入指数 | float64 | -   |
-| 变化值     | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_li_cx_df = ak.index_li_cx()
-print(index_li_cx_df)
-```
-
-数据示例
-
-```
-     日期       劳动力投入指数    变化值
-0   2015-07-31  29.741385   0.000000
-1   2015-08-31  28.091280  -1.650105
-2   2015-09-30  42.663765  14.572485
-3   2015-10-31  32.824430  -9.839335
-4   2015-11-30  38.791985   5.967555
-..         ...        ...        ...
-73  2021-08-31  20.802475  -3.385175
-74  2021-09-30  22.275790   1.473315
-75  2021-10-31  25.326500   3.050710
-76  2021-11-30  23.458940  -1.867560
-77  2021-12-31  22.587685  -0.871255
-```
-
-### 资本投入指数
-
-接口：index_ci_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-资本投入指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 资本投入指数 | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_ci_cx_df = ak.index_ci_cx()
-print(index_ci_cx_df)
-```
-
-数据示例
-
-```
-    日期        资本投入指数      变化值
-0   2015-07-31  31.994724   0.000000
-1   2015-08-31  34.098210   2.103486
-2   2015-09-30  22.844344 -11.253866
-3   2015-10-31  35.136466  12.292122
-4   2015-11-30  28.143112  -6.993354
-..         ...        ...        ...
-73  2021-08-31  37.308966   3.053250
-74  2021-09-30  37.306790  -0.002176
-75  2021-10-31  35.004714  -2.302076
-76  2021-11-30  34.531942  -0.472772
-77  2021-12-31  39.438158   4.906216
-```
-
-### 科技投入指数
-
-接口：index_ti_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-科技投入指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 科技投入指数 | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_ti_cx_df = ak.index_ti_cx()
-print(index_ti_cx_df)
-```
-
-数据示例
-
-```
-        日期     科技投入指数   变化值
-0   2015-07-31  27.562400  0.000000
-1   2015-08-31  23.012985 -4.549415
-2   2015-09-30  25.229635  2.216650
-3   2015-10-31  25.949450  0.719815
-4   2015-11-30  24.258245 -1.691205
-..         ...        ...       ...
-73  2021-08-31  27.384085 -0.104765
-74  2021-09-30  27.670710  0.286625
-75  2021-10-31  29.044460  1.373750
-76  2021-11-30  26.347445 -2.697015
-77  2021-12-31  26.504550  0.157105
-```
-
-### 新经济行业入职平均工资水平
-
-接口：index_neaw_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-新经济行业入职平均工资水平
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称            | 类型      | 描述  |
-|---------------|---------|-----|
-| 日期            | object  | -   |
-| 新经济行业入职平均工资水平 | float64 | -   |
-| 变化值           | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_neaw_cx_df = ak.index_neaw_cx()
-print(index_neaw_cx_df)
-```
-
-数据示例
-
-```
-    日期    新经济行业入职平均工资水平  变化值
-0   2015-07-31      7409.0000    0.0000
-1   2015-08-31      7307.0000 -102.0000
-2   2015-09-30      7367.0000   60.0000
-3   2015-10-31      7298.0000  -69.0000
-4   2015-11-30      7494.0000  196.0000
-..         ...            ...       ...
-73  2021-08-31     12905.0505  -27.7426
-74  2021-09-30     13100.2551  195.2046
-75  2021-10-31     13112.4344   12.1793
-76  2021-11-30     13124.6137   12.1793
-77  2021-12-31     13241.5176  116.9039
-```
-
-### 新经济入职工资溢价水平
-
-接口：index_awpr_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-新经济入职工资溢价水平
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称          | 类型      | 描述  |
-|-------------|---------|-----|
-| 日期          | object  | -   |
-| 新经济入职工资溢价水平 | float64 | -   |
-| 变化值         | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_awpr_cx_df = ak.index_awpr_cx()
-print(index_awpr_cx_df)
-```
-
-数据示例
-
-```
-      日期  新经济入职工资溢价水平  变化值
-0   2015-07-31   106.858500  0.000000
-1   2015-08-31   109.196100  2.337600
-2   2015-09-30   108.008300 -1.187800
-3   2015-10-31   106.994600 -1.013700
-4   2015-11-30   104.243100 -2.751500
-..         ...          ...       ...
-73  2021-08-31   102.576555 -0.202858
-74  2021-09-30   102.680842  0.104288
-75  2021-10-31   103.914771  1.233928
-76  2021-11-30   102.056202 -1.858569
-77  2021-12-31   104.185324  2.129122
-```
-
-### 大宗商品指数
-
-接口：index_cci_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/nei
-
-描述：财新指数-大宗商品指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述  |
-|--------|---------|-----|
-| 日期     | object  | -   |
-| 大宗商品指数 | float64 | -   |
-| 变化值    | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_cci_cx_df = ak.index_cci_cx()
-print(index_cci_cx_df)
-```
-
-数据示例
-
-```
-          日期      大宗商品指数    变化值
-0     2009-01-09  100.000000  0.000000
-1     2009-01-12  101.643734  1.643734
-2     2009-01-13   98.992944 -2.607922
-3     2009-01-14  100.396208  1.417539
-4     2009-01-15  100.151055 -0.244186
-...          ...         ...       ...
-3735  2024-05-29  361.046067  0.890980
-3736  2024-05-30  356.980276 -1.126114
-3737  2024-05-31  355.491012 -0.417184
-3738  2024-06-03  350.137547 -1.505935
-3739  2024-06-04  347.889373 -0.642083
-[3740 rows x 3 columns]
-```
-
-### 高质量因子
-
-接口：index_qli_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/qli
-
-描述：财新指数-高质量因子
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称      | 类型      | 描述      |
-|---------|---------|---------|
-| 日期      | object  | -       |
-| 高质量因子指数 | float64 | -       |
-| 变化幅度    | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_qli_cx_df = ak.index_qli_cx()
-print(index_qli_cx_df)
-```
-
-数据示例
-
-```
-        日期     高质量因子指数   变化幅度
-0     2018-05-02  100.015000  0.000000
-1     2018-05-03  100.336541  0.321493
-2     2018-05-04  101.048384  0.709455
-3     2018-05-07  101.663083  0.608322
-4     2018-05-08  103.734574  2.037603
-...          ...         ...       ...
-1475  2024-05-29  142.498375  0.345091
-1476  2024-05-30  141.457371 -0.730537
-1477  2024-05-31  140.915933 -0.382757
-1478  2024-06-03  141.537175  0.440860
-1479  2024-06-04  143.046574  1.066433
-[1480 rows x 3 columns]
-```
-
-### AI策略指数
-
-接口：index_ai_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/ai
-
-描述：财新指数-AI策略指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述      |
-|--------|---------|---------|
-| 日期     | object  | -       |
-| AI策略指数 | float64 | -       |
-| 变化幅度   | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_ai_cx_df = ak.index_ai_cx()
-print(index_ai_cx_df)
-```
-
-数据示例
-
-```
-      日期      AI策略指数      变化幅度
-0    2020-12-31  100.002000  0.000000
-1    2021-01-04  102.925670  2.923611
-2    2021-01-05  105.666833  2.663245
-3    2021-01-06  106.429747  0.722000
-4    2021-01-07  108.591207  2.030880
-..          ...         ...       ...
-823  2024-05-29  135.800485  0.101018
-824  2024-05-30  134.659844 -0.839939
-825  2024-05-31  134.193064 -0.346637
-826  2024-06-03  133.985240 -0.154869
-827  2024-06-04  135.034790  0.783333
-[828 rows x 3 columns]
-```
-
-### 基石经济指数
-
-接口：index_bei_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/bei
-
-描述：财新指数-基石经济指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称     | 类型      | 描述      |
-|--------|---------|---------|
-| 日期     | object  | -       |
-| 基石经济指数 | float64 | -       |
-| 变化幅度   | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_bei_cx_df = ak.index_bei_cx()
-print(index_bei_cx_df)
-```
-
-数据示例
-
-```
-         日期      基石经济指数    变化幅度
-0     2016-12-26   8337.3924  0.000000
-1     2016-12-27   8337.7003  0.003693
-2     2016-12-28   8298.5135 -0.469995
-3     2016-12-29   8287.3093 -0.135015
-4     2016-12-30   8314.6532  0.329949
-...          ...         ...       ...
-1802  2024-05-29  10352.7516 -0.105441
-1803  2024-05-30  10279.0409 -0.711991
-1804  2024-05-31  10275.1080 -0.038261
-1805  2024-06-03  10217.6457 -0.559238
-1806  2024-06-04  10283.8398  0.647841
-[1807 rows x 3 columns]
-```
-
-### 新动能指数
-
-接口：index_neei_cx
-
-目标地址：https://yun.ccxe.com.cn/indices/neei
-
-描述：财新指数-新动能指数
-
-限量：该接口返回所有历史数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称    | 类型      | 描述      |
-|-------|---------|---------|
-| 日期    | object  | -       |
-| 新动能指数 | float64 | -       |
-| 变化幅度  | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_neei_cx_df = ak.index_neei_cx()
-print(index_neei_cx_df)
-```
-
-数据示例
-
-```
-     日期      新动能指数      变化幅度
-0   2024-05-06  1643.4289  0.000000
-1   2024-05-07  1647.7533  0.263133
-2   2024-05-08  1625.7008 -1.338337
-3   2024-05-09  1651.9138  1.612412
-4   2024-05-10  1631.9608 -1.207872
-5   2024-05-13  1617.2608 -0.900757
-6   2024-05-14  1622.1573  0.302765
-7   2024-05-15  1602.1189 -1.235293
-8   2024-05-16  1596.2899 -0.363831
-9   2024-05-17  1610.1245  0.866672
-10  2024-05-20  1612.0331  0.118537
-11  2024-05-21  1597.0166 -0.931526
-12  2024-05-22  1604.2656  0.453909
-13  2024-05-23  1577.2796 -1.682140
-14  2024-05-24  1553.5113 -1.506917
-15  2024-05-27  1566.6758  0.847403
-16  2024-05-28  1553.4361 -0.845082
-17  2024-05-29  1554.3290  0.057479
-18  2024-05-30  1559.3384  0.322287
-19  2024-05-31  1557.3374 -0.128324
-20  2024-06-03  1557.0964 -0.015475
-21  2024-06-04  1572.3699  0.980896
-```
-
-## 指数估值
-
-### 指数估值-中证
-
-接口：stock_zh_index_value_csindex
-
-目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
-
-描述：中证指数-指数估值数据
-
-限量：该接口返回指定的指数的估值数据，该接口只能返回近期的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                    |
-|--------|-----|-----------------------|
-| symbol | str | symbol="H30374"；指数代码 |
-
-输出参数
-
-| 名称     | 类型      | 描述              |
-|--------|---------|-----------------|
-| 日期     | object  | -               |
-| 指数代码   | object  | -               |
-| 指数中文全称 | object  | -               |
-| 指数中文简称 | object  | -               |
-| 指数英文全称 | object  | -               |
-| 指数英文简称 | object  | -               |
-| 市盈率1   | float64 | 注意：（总股本）P/E1   |
-| 市盈率2   | float64 | 注意：（计算用股本）P/E2 |
-| 股息率1   | float64 | 注意：（总股本）D/P1   |
-| 股息率2   | float64 | 注意：（计算用股本）D/P2 |
-
-接口示例
-
-```python
-import akshare as ak
-
-stock_zh_index_value_csindex_df = ak.stock_zh_index_value_csindex(symbol="H30374")
-print(stock_zh_index_value_csindex_df)
-```
-
-数据示例
-
-```
-         日期    指数代码           指数中文全称  指数中文简称  ...   市盈率1  市盈率2 股息率1 股息率2
-0   2025-01-02  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.34  14.86  2.64  2.41
-1   2025-01-01  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.72  15.25  2.51  2.28
-2   2024-12-31  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.72  15.25  2.51  2.28
-3   2024-12-30  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.93  15.48  2.45  2.23
-4   2024-12-27  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.94  15.49  2.45  2.22
-5   2024-12-26  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.93  15.49  2.44  2.22
-6   2024-12-25  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.89  15.43  2.45  2.23
-7   2024-12-24  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.92  15.49  2.44  2.22
-8   2024-12-23  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.75  15.32  2.47  2.24
-9   2024-12-20  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.83  15.43  2.45  2.22
-10  2024-12-19  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.82  15.41  2.47  2.26
-11  2024-12-18  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.83  15.40  2.47  2.26
-12  2024-12-17  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.75  15.33  2.48  2.27
-13  2024-12-16  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  14.86  15.44  2.46  2.25
-14  2024-12-13  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.07  15.67  2.46  2.24
-15  2024-12-12  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.37  16.00  2.41  2.19
-16  2024-12-11  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.21  15.84  2.43  2.22
-17  2024-12-10  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.18  15.80  2.44  2.22
-18  2024-12-09  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.16  15.80  2.44  2.22
-19  2024-12-06  H30374  中证中国内地企业全球综合指数  中国内地全指  ...  15.06  15.66  2.46  2.24
-[20 rows x 10 columns]
-```
-
-## 申万宏源研究
-
-### 基金指数实时行情
-
-接口：index_realtime_fund_sw
-
-目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
-
-描述：申万宏源研究-申万指数-指数发布-基金指数-实时行情
-
-限量：该接口返回指定 symbol 的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                                        |
-|--------|-----|-----------------------------------------------------------|
-| symbol | str | symbol="基础一级"; choice of {"基础一级", "基础二级", "基础三级", "特色指数"} |
-
-输出参数
-
-| 名称   | 类型      | 描述      |
-|------|---------|---------|
-| 指数代码 | object  | -       |
-| 指数名称 | object  | -       |
-| 昨收盘  | float64 | -       |
-| 日涨跌幅 | float64 | 注意单位：% |
-| 年涨跌幅 | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_realtime_fund_sw_df = ak.index_realtime_fund_sw(symbol="基础一级")
-print(index_realtime_fund_sw_df)
-```
-
-数据示例
-
-```
-     指数代码          指数名称      昨收盘  日涨跌幅  年涨跌幅
-0  807100    申万宏源权益基金指数   770.47 -0.39 -1.40
-1  807200    申万宏源债券基金指数  1043.30  0.04  1.24
-2  807300    申万宏源混合基金指数   947.76 -0.04  0.70
-3  807400    申万宏源货币基金指数  1031.48  0.01  0.50
-4  807500    申万宏源另类基金指数  1119.82  0.09  4.45
-5  807600    申万宏源组合基金指数   874.51  0.46 -0.98
-6  807700  申万宏源QDII基金指数  1063.01  0.03  1.78
-```
-
-### 基金指数历史行情
-
-接口：index_hist_fund_sw
-
-目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex/fundDetail?code=807100
-
-描述：申万宏源研究-申万指数-指数发布-基金指数-历史行情
-
-限量：该接口返回指定 symbol 的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                               |
-|--------|-----|--------------------------------------------------|
-| symbol | str | symbol="807200"；基金指数代码                          |
-| period | str | period="day"; choice of {"day", "week", "month"} |
-
-输出参数
-
-| 名称   | 类型      | 描述      |
-|------|---------|---------|
-| 日期   | object  | -       |
-| 收盘指数 | float64 | -       |
-| 开盘指数 | float64 | -       |
-| 最高指数 | float64 | -       |
-| 最低指数 | float64 | -       |
-| 涨跌幅  | float64 | 注意单位：% |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_hist_fund_sw_df = ak.index_hist_fund_sw(symbol="807200", period="day")
-print(index_hist_fund_sw_df)
-```
-
-数据示例
-
-```
-        日期     收盘指数  开盘指数  最高指数  最低指数   涨跌幅
-0     2005-12-30   369.78   0.0   0.0   0.0  0.00
-1     2006-01-04   370.80   0.0   0.0   0.0  0.27
-2     2006-01-05   371.72   0.0   0.0   0.0  0.25
-3     2006-01-06   372.28   0.0   0.0   0.0  0.15
-4     2006-01-09   372.64   0.0   0.0   0.0  0.10
-          ...      ...   ...   ...   ...   ...
-4430  2024-03-27  1041.49   0.0   0.0   0.0  0.01
-4431  2024-03-28  1041.83   0.0   0.0   0.0  0.03
-4432  2024-03-29  1042.52   0.0   0.0   0.0  0.07
-4433  2024-04-01  1042.91   0.0   0.0   0.0  0.04
-4434  2024-04-02  1043.30   0.0   0.0   0.0  0.04
-[4435 rows x 6 columns]
-```
-
-### 申万指数实时行情
-
-接口：index_realtime_sw
-
-目标地址：https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
-
-描述：申万宏源研究-指数系列；注意其中大类风格指数和金创指数的字段与其他分类不同
-
-限量：该接口返回指定 symbol 的数据；源站无数据时返回空的 pandas.DataFrame
-
-输入参数
-
-| 名称     | 类型  | 描述                                                                          |
-|--------|-----|-----------------------------------------------------------------------------|
-| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数", "大类风格指数", "金创指数"} |
-
-说明：
-
-- `symbol` 为 `"市场表征"`, `"一级行业"`, `"二级行业"`, `"风格指数"` 时，返回字段为 `指数代码`, `指数名称`, `昨收盘`, `今开盘`, `最新价`, `成交额`, `成交量`, `最高价`, `最低价`
-- `symbol` 为 `"大类风格指数"` 或 `"金创指数"` 时，返回字段为 `指数代码`, `指数名称`, `昨收盘`, `日涨跌幅`, `年涨跌幅`
-- 当前若源站对某一分类暂无实时数据，接口会返回结构化空表
-
-输出参数
-
-| 名称   | 类型      | 描述      |
-|------|---------|---------|
-| 指数代码 | object  | -       |
-| 指数名称 | object  | -       |
-| 昨收盘  | float64 | -       |
-| 今开盘  | float64 | -       |
-| 最新价  | float64 | -       |
-| 成交额  | float64 | 注意：百万元 |
-| 成交量  | float64 | 注意：百万股 |
-| 最高价  | float64 | -       |
-| 最低价  | float64 | -       |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_realtime_sw_df = ak.index_realtime_sw(symbol="市场表征")
-print(index_realtime_sw_df)
-```
-
-数据示例
-
-```
-   指数代码    指数名称  昨收盘    今开盘  ...     成交额      成交量    最高价    最低价
-0  801001     申万50   2845.16  2844.33  ...   89538.41   4310.15  2853.79  2833.67
-1  801002     申万中小  5717.78  5709.18  ...  149570.04  16788.79  5736.68  5697.45
-2  801003     申万Ａ指  3409.20  3407.15  ...  819763.29  78217.24  3420.04  3402.91
-3  801005     申万创业  2296.71  2295.44  ...  200968.64  13626.32  2319.26  2289.86
-4  801250     申万制造  3830.41  3828.93  ...  306683.14  21249.49  3868.12  3815.46
-5  801260     申万消费  6539.86  6537.97  ...  127630.86   9024.97  6544.94  6480.16
-6  801270     申万投资  3242.39  3240.25  ...  167726.08  21787.65  3262.87  3233.94
-7  801280     申万服务  2246.82  2244.55  ...  216829.66  25970.62  2258.63  2240.85
-8  801300  申万300指数  2644.59  2642.95  ...  247861.13  15722.26  2652.15  2635.43
-[9 rows x 9 columns]
-```
-
-### 申万指数历史行情
-
-接口：index_hist_sw
-
-目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801002&name=申万中小
-
-描述：申万宏源研究-指数发布-指数详情-指数历史数据
-
-限量：该接口返回指定 symbol 和 period 的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                               |
-|--------|-----|--------------------------------------------------|
-| symbol | str | symbol="801030"；指数代码                            |
-| period | str | period="day"; choice of {"day", "week", "month"} |
-
-输出参数
-
-| 名称  | 类型      | 描述  |
-|-----|---------|-----|
-| 代码  | object  | -   |
-| 日期  | object  | -   |
-| 收盘  | float64 | -   |
-| 开盘  | float64 | -   |
-| 最高  | float64 | -   |
-| 最低  | float64 | -   |
-| 成交量 | float64 | -   |
-| 成交额 | float64 | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_hist_sw_df = ak.index_hist_sw(symbol="801193", period="day")
-print(index_hist_sw_df)
-```
-
-数据示例
-
-```
-        代码     日期       收盘  ...     最低        成交量          成交额
-0     801193  1999-12-30  1000.00  ...  1000.00    0.007658     0.084756
-1     801193  2000-01-04  1035.54  ...  1000.64    0.017623     0.199261
-2     801193  2000-01-05  1050.67  ...  1023.45    0.033997     0.391641
-3     801193  2000-01-06  1096.88  ...  1031.74    0.057862     0.681682
-4     801193  2000-01-07  1127.42  ...  1091.98    0.110529     1.353346
-...      ...         ...      ...  ...      ...         ...          ...
-4081  801193  2024-10-16  6271.85  ...  6103.77   81.423515   849.555269
-4082  801193  2024-10-17  6224.13  ...  6166.22   74.126046   793.383788
-4083  801193  2024-10-18  6667.02  ...  6152.42  138.155039  1648.638901
-4084  801193  2024-10-21  6532.56  ...  6441.85  103.932491  1157.084810
-4085  801193  2024-10-22  6591.44  ...  6472.62   78.312127   848.761688
-[4086 rows x 8 columns]
-```
-
-### 申万指数分时行情
-
-接口：index_min_sw
-
-目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=申万中小
-
-描述：申万宏源研究-指数发布-指数详情-指数分时数据
-
-限量：该接口返回指定 symbol 的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                               |
-|--------|-----|--------------------------------------------------|
-| symbol | str | symbol="801030"；指数代码                            |
-
-输出参数
-
-| 名称  | 类型      | 描述  |
-|-----|---------|-----|
-| 代码  | object  | -   |
-| 名称  | object  | -   |
-| 价格  | float64 | -   |
-| 日期  | object  | -   |
-| 时间  | object  | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_min_sw_df = ak.index_min_sw(symbol="801001")
-print(index_min_sw_df)
-```
-
-数据示例
-
-```
-     代码    名称       价格       日期        时间
-0    801001  申万50  3076.03  2024-10-23  09:30:00
-1    801001  申万50  3074.62  2024-10-23  09:30:10
-2    801001  申万50  3072.27  2024-10-23  09:30:20
-3    801001  申万50  3070.98  2024-10-23  09:30:30
-4    801001  申万50  3068.14  2024-10-23  09:30:40
-..      ...   ...      ...         ...       ...
-968  801001  申万50  3105.32  2024-10-23  13:41:20
-969  801001  申万50  3104.96  2024-10-23  13:41:30
-970  801001  申万50  3105.10  2024-10-23  13:41:40
-971  801001  申万50  3104.75  2024-10-23  13:41:50
-972  801001  申万50  3104.46  2024-10-23  13:42:00
-[973 rows x 5 columns]
-```
-
-### 申万指数成分股
-
-接口：index_component_sw
-
-目标地址：https://www.swsresearch.com//institute_sw/allIndex/releasedIndex/releasedetail?code=801001&name=申万中小
-
-描述：申万宏源研究-指数发布-指数详情-成分股
-
-限量：该接口返回指定 symbol 的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                               |
-|--------|-----|--------------------------------------------------|
-| symbol | str | symbol="801001"；指数代码                            |
-
-输出参数
-
-| 名称   | 类型      | 描述  |
-|------|---------|-----|
-| 序号   | int64   | -   |
-| 证券代码 | object  | -   |
-| 证券名称 | object  | -   |
-| 最新权重 | float64 | -   |
-| 计入日期 | object  | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_component_sw_df = ak.index_component_sw(symbol="801001")
-print(index_component_sw_df)
-```
-
-数据示例
-
-```
-      序号 证券代码  证券名称  最新权重  计入日期
-0      1  000001  平安银行  1.2094  2023-07-03
-1      2  000002   万科A  1.1122  2023-07-03
-2      3  000063  中兴通讯  1.1810  2023-07-03
-3      4  000333  美的集团  3.5702  2023-07-03
-4      5  000568  泸州老窖  2.2004  2023-07-03
-..   ...     ...   ...     ...         ...
-145  146  601919  中远海控  0.6996  2024-07-01
-146  147  603259  药明康德  1.2209  2024-07-01
-147  148  603993  洛阳钼业  0.7059  2024-07-01
-148  149  688041  海光信息  1.2586  2024-07-01
-149  150  688111  金山办公  0.6166  2024-07-01
-[150 rows x 5 columns]
-```
-
-### 申万指数分析-日报表
-
-接口：index_analysis_daily_sw
-
-目标地址：https://www.swsresearch.com//institute_sw/allIndex/analysisIndex
-
-描述：申万宏源研究-指数分析-日报表
-
-限量：该接口返回指定参数的数据
-
-输入参数
-
-| 名称         | 类型  | 描述                                                        |
-|------------|-----|-----------------------------------------------------------|
-| symbol     | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"} |
-| start_date | str | start_date="20221103"                                     |
-| end_date   | str | end_date="20221103"                                       |
-
-输出参数
-
-| 名称     | 类型      | 描述       |
-|--------|---------|----------|
-| 指数代码   | object  | -        |
-| 指数名称   | object  | -        |
-| 发布日期   | object  | -        |
-| 收盘指数   | float64 | -        |
-| 成交量    | float64 | 注意单位：亿股 |
-| 涨跌幅    | float64 | 注意单位：%  |
-| 换手率    | float64 | 注意单位：%  |
-| 市盈率    | float64 | 注意单位：倍  |
-| 市净率    | float64 | 注意单位：倍  |
-| 均价     | float64 | 注意单位：元  |
-| 成交额占比  | float64 | 注意单位：%  |
-| 流通市值   | float64 | 注意单位：亿元 |
-| 平均流通市值 | float64 | 注意单位：亿元 |
-| 股息率    | float64 | 注意单位：%  |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_analysis_daily_sw_df = ak.index_analysis_daily_sw(symbol="市场表征", start_date="20241025", end_date="20241025")
-print(index_analysis_daily_sw_df)
-```
-
-数据示例
-
-```
-   指数代码    指数名称   发布日期    收盘指数  ...  成交额占比   流通市值 平均流通市值 股息率
-0  801001     申万50   2024-10-25  3073.15  ...    9.48   80271.53  1605.43  2.85
-1  801002     申万中小  2024-10-25  6137.80  ...   17.40   58574.66    63.39  1.47
-2  801003     申万Ａ指  2024-10-25  3694.53  ...  100.00  349595.86    74.51  1.86
-3  801005     申万创业  2024-10-25  2830.78  ...   32.76   58026.76    61.34  0.78
-4  801250     申万制造  2024-10-25  4513.51  ...   44.94  121638.16    63.35  1.01
-5  801260     申万消费  2024-10-25  6427.74  ...   13.15   72040.49    72.62  2.18
-6  801270     申万投资  2024-10-25  3117.80  ...   11.75   49872.16    60.67  2.32
-7  801280     申万服务  2024-10-25  2524.14  ...   29.99  112674.97    83.71  2.37
-8  801300  申万300指数  2024-10-25  2877.66  ...   31.51  169457.12   564.86  2.46
-[9 rows x 14 columns]
-```
-
-### 申万指数分析-周报表
-
-接口：index_analysis_weekly_sw
-
-目标地址：https://www.swsresearch.com//institute_sw/allIndex/analysisIndex
-
-描述：申万宏源研究-指数分析-周报表
-
-限量：该接口返回指定参数的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                                                            |
-|--------|-----|-------------------------------------------------------------------------------|
-| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"}                     |
-| date   | str | start_date="20221104"；通过调用 ak.index_analysis_week_month_sw(date="week") 接口获取 |
-
-输出参数
-
-| 名称     | 类型      | 描述       |
-|--------|---------|----------|
-| 指数代码   | object  | -        |
-| 指数名称   | object  | -        |
-| 发布日期   | object  | -        |
-| 收盘指数   | float64 | -        |
-| 成交量    | float64 | 注意单位：亿股 |
-| 涨跌幅    | float64 | 注意单位：%  |
-| 换手率    | float64 | 注意单位：%  |
-| 市盈率    | float64 | 注意单位：倍  |
-| 市净率    | float64 | 注意单位：倍  |
-| 均价     | float64 | 注意单位：元  |
-| 成交额占比  | float64 | 注意单位：%  |
-| 流通市值   | float64 | 注意单位：亿元 |
-| 平均流通市值 | float64 | 注意单位：亿元 |
-| 股息率    | float64 | 注意单位：%  |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_analysis_weekly_sw_df = ak.index_analysis_weekly_sw(symbol="市场表征", date="20241025")
-print(index_analysis_weekly_sw_df)
-```
-
-数据示例
-
-```
-   指数代码     指数名称 发布日期     收盘指数  ...   成交额占比 流通市值  平均流通市值 股息率
-0  801001     申万50   2024-10-25  3073.15  ...   12.21   80271.53  1605.43  2.85
-1  801002     申万中小  2024-10-25  6137.80  ...   20.65   58574.66    63.39  1.47
-2  801003     申万Ａ指  2024-10-25  3694.53  ...  100.00  349595.86    74.51  1.86
-3  801005     申万创业  2024-10-25  2830.78  ...   42.01   58026.76    61.34  0.78
-4  801250     申万制造  2024-10-25  4513.51  ...   56.09  121638.16    63.35  1.01
-5  801260     申万消费  2024-10-25  6427.74  ...   15.56   72040.49    72.62  2.18
-6  801270     申万投资  2024-10-25  3117.80  ...   12.77   49872.16    60.67  2.32
-7  801280     申万服务  2024-10-25  2524.14  ...   38.88  112674.97    83.71  2.37
-8  801300  申万300指数  2024-10-25  2877.66  ...   33.49  169457.12   564.86  2.46
-[9 rows x 14 columns]
-```
-
-### 申万指数分析-月报表
-
-接口：index_analysis_monthly_sw
-
-目标地址：https://www.swsresearch.com/institute_sw/allIndex/analysisIndex
-
-描述：申万宏源研究-指数分析-月报表
-
-限量：该接口返回指定参数的数据
-
-输入参数
-
-| 名称     | 类型  | 描述                                                                             |
-|--------|-----|--------------------------------------------------------------------------------|
-| symbol | str | symbol="市场表征"; choice of {"市场表征", "一级行业", "二级行业", "风格指数"}                      |
-| date   | str | start_date="20221031"；通过调用 ak.index_analysis_week_month_sw(date="month") 接口获取 |
-
-输出参数
-
-| 名称     | 类型      | 描述       |
-|--------|---------|----------|
-| 指数代码   | object  | -        |
-| 指数名称   | object  | -        |
-| 发布日期   | object  | -        |
-| 收盘指数   | float64 | -        |
-| 成交量    | float64 | 注意单位：亿股 |
-| 涨跌幅    | float64 | 注意单位：%  |
-| 换手率    | float64 | 注意单位：%  |
-| 市盈率    | float64 | 注意单位：倍  |
-| 市净率    | float64 | 注意单位：倍  |
-| 均价     | float64 | 注意单位：元  |
-| 成交额占比  | float64 | 注意单位：%  |
-| 流通市值   | float64 | 注意单位：亿元 |
-| 平均流通市值 | float64 | 注意单位：亿元 |
-| 股息率    | float64 | 注意单位：%  |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_analysis_monthly_sw_df = ak.index_analysis_monthly_sw(symbol="市场表征", date="20240930")
-print(index_analysis_monthly_sw_df)
-```
-
-数据示例
-
-```
-   指数代码    指数名称   发布日期    收盘指数  ...  成交额占比  流通市值 平均流通市值 股息率
-0  801001     申万50   2024-09-30  3152.14  ...   16.29   82379.30  1647.59  2.72
-1  801002     申万中小  2024-09-30  5988.52  ...   21.36   57060.17    61.75  1.47
-2  801003     申万Ａ指  2024-09-30  3636.02  ...  100.00  343958.32    73.31  1.84
-3  801005     申万创业  2024-09-30  2636.53  ...   30.85   53963.62    57.04  0.84
-4  801250     申万制造  2024-09-30  4218.84  ...   44.72  113449.40    59.06  1.04
-5  801260     申万消费  2024-09-30  6665.38  ...   20.02   74580.85    75.18  2.07
-6  801270     申万投资  2024-09-30  3193.45  ...   16.36   50974.14    62.16  2.22
-7  801280     申万服务  2024-09-30  2489.15  ...   39.48  110978.29    82.63  2.33
-8  801300  申万300指数  2024-09-30  2889.29  ...   35.97  170126.42   567.09  2.39
-[9 rows x 14 columns]
-```
-
-## 市场情绪指数
-
-### A 股新闻情绪指数
-
-接口：index_news_sentiment_scope
-
-目标地址：https://www.chinascope.com/reasearch.html
-
-描述：数库-A股新闻情绪指数
-
-限量：该接口返回近一年的 A 股新闻情绪指数数据
-
-输入参数
-
-| 名称 | 类型 | 描述 |
-|----|----|----|
-| -  | -  | -  |
-
-输出参数
-
-| 名称      | 类型      | 描述 |
-|---------|---------|----|
-| 日期      | object  | -  |
-| 市场情绪指数  | float64 | -  |
-| 沪深300指数 | float64 | -  |
-
-接口示例
-
-```python
-import akshare as ak
-
-index_news_sentiment_scope_df = ak.index_news_sentiment_scope()
-print(index_news_sentiment_scope_df)
-```
-
-数据示例
-
-```
-        日期    市场情绪指数  沪深300指数
-0    2023-10-31  0.986883  3607.2454
-1    2023-11-01  0.995480  3607.2454
-2    2023-11-02  1.005612  3607.2454
-3    2023-11-03  1.017992  3607.2454
-4    2023-11-06  1.017223  3607.2454
-..          ...       ...        ...
-236  2024-10-25  0.996452  3956.4210
-237  2024-10-28  1.001457  3964.1569
-238  2024-10-29  1.008418  3924.6490
-239  2024-10-30  1.004648  3889.4487
-240  2024-10-31  1.007300  3891.0396
-[241 rows x 3 columns]
 ```

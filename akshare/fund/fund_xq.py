@@ -7,19 +7,16 @@ https://danjuanfunds.com/funding/003545
 """
 
 import pandas as pd
-import requests
+
+from akshare.utils import http
 
 
-def fund_individual_basic_info_xq(
-    symbol: str = "000001", timeout: float = None
-) -> pd.DataFrame:
+def fund_individual_basic_info_xq(symbol: str = "000001") -> pd.DataFrame:
     """
     雪球基金-基金详情
     https://danjuanfunds.com/djapi/fund/675091
     :param symbol: 基金代码
     :type symbol: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 基金信息
     :rtype: pandas.DataFrame
     """
@@ -28,10 +25,10 @@ def fund_individual_basic_info_xq(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/80.0.3987.149 Safari/537.36"
     }
-    r = requests.get(url, headers=headers, timeout=timeout)
+    r = http.get(url, headers=headers)
     json_data = r.json()["data"]
     temp_df = pd.json_normalize(json_data)
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "fd_code": "基金代码",
             "fd_name": "基金名称",
@@ -48,7 +45,6 @@ def fund_individual_basic_info_xq(
             "invest_target": "投资目标",
             "performance_bench_mark": "业绩比较基准",
         },
-        inplace=True,
     )
     if "评级机构" not in temp_df.columns:
         temp_df["评级机构"] = pd.NA
@@ -75,16 +71,12 @@ def fund_individual_basic_info_xq(
     return temp_df
 
 
-def fund_individual_achievement_xq(
-    symbol: str = "000001", timeout: float = None
-) -> pd.DataFrame:
+def fund_individual_achievement_xq(symbol: str = "000001") -> pd.DataFrame:
     """
     雪球基金-基金业绩
     https://danjuanfunds.com/djapi/fundx/base/fund/achievement/675091
     :param symbol: 基金代码
     :type symbol: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 基金业绩
     :rtype: pandas.DataFrame
     """
@@ -93,7 +85,7 @@ def fund_individual_achievement_xq(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/80.0.3987.149 Safari/537.36"
     }
-    r = requests.get(url, headers=headers, timeout=timeout)
+    r = http.get(url, headers=headers)
     json_data = r.json()["data"]
     combined_df = None
     type_dict = {
@@ -112,12 +104,17 @@ def fund_individual_achievement_xq(
                 "self_nav_rank",
             ]
         ]
-        temp_df.columns = [
-            "业绩类型",
-            "周期",
-            "本产品区间收益",
-            "本产品最大回撒",
-            "周期收益同类排名",
+        temp_df = temp_df.rename(
+            columns={
+                "type": "业绩类型",
+                "period_time": "周期",
+                "self_nav": "本产品区间收益",
+                "self_max_draw_down": "本产品最大回撒",
+                "self_nav_rank": "周期收益同类排名",
+            }
+        )
+        temp_df = temp_df[
+            ["业绩类型", "周期", "本产品区间收益", "本产品最大回撒", "周期收益同类排名"]
         ]
         combined_df = pd.concat([combined_df, temp_df], ignore_index=True)
     combined_df = combined_df.map(
@@ -129,16 +126,12 @@ def fund_individual_achievement_xq(
     return combined_df
 
 
-def fund_individual_analysis_xq(
-    symbol: str = "000001", timeout: float = None
-) -> pd.DataFrame:
+def fund_individual_analysis_xq(symbol: str = "000001") -> pd.DataFrame:
     """
     雪球基金-基金数据分析
     https://danjuanfunds.com/djapi/fund/base/quote/data/index/analysis/675091
     :param symbol: 基金代码
     :type symbol: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 基金数据分析
     :rtype: pandas.DataFrame
     """
@@ -147,7 +140,7 @@ def fund_individual_analysis_xq(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/80.0.3987.149 Safari/537.36"
     }
-    r = requests.get(url, headers=headers, timeout=timeout)
+    r = http.get(url, headers=headers)
     json_data = r.json()["data"]["index_data_list"]
     temp_df = pd.json_normalize(json_data)
     temp_df = temp_df[
@@ -160,13 +153,25 @@ def fund_individual_analysis_xq(
             "self_index.max_draw_down",
         ]
     ]
-    temp_df.columns = [
-        "周期",
-        "较同类风险收益比",
-        "较同类抗风险波动",
-        "年化波动率",
-        "年化夏普比率",
-        "最大回撤",
+    temp_df = temp_df.rename(
+        columns={
+            "index_time_period": "周期",
+            "investment_cost_performance": "较同类风险收益比",
+            "risk_control": "较同类抗风险波动",
+            "self_index.volatility_rank": "年化波动率",
+            "self_index.sharpe_rank": "年化夏普比率",
+            "self_index.max_draw_down": "最大回撤",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "周期",
+            "较同类风险收益比",
+            "较同类抗风险波动",
+            "年化波动率",
+            "年化夏普比率",
+            "最大回撤",
+        ]
     ]
     temp_df = temp_df.map(lambda x: x if "%" not in str(x) else x.replace("%", ""))
     temp_df[["年化波动率", "最大回撤"]] *= 100
@@ -182,16 +187,12 @@ def fund_individual_analysis_xq(
     return temp_df
 
 
-def fund_individual_profit_probability_xq(
-    symbol: str = "000001", timeout: float = None
-) -> pd.DataFrame:
+def fund_individual_profit_probability_xq(symbol: str = "000001") -> pd.DataFrame:
     """
     雪球基金-盈利概率-历史任意时点买入，持有满 X 年，盈利概率 Y%
     https://danjuanfunds.com/djapi/fundx/base/fund/profit/ratio/675091
     :param symbol: 基金代码
     :type symbol: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 盈利概率
     :rtype: pandas.DataFrame
     """
@@ -200,7 +201,7 @@ def fund_individual_profit_probability_xq(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/80.0.3987.149 Safari/537.36"
     }
-    r = requests.get(url, headers=headers, timeout=timeout)
+    r = http.get(url, headers=headers)
     json_data = r.json()["data"]["data_list"]
     temp_df = pd.DataFrame.from_dict(json_data, orient="columns")
     temp_df = temp_df[
@@ -210,27 +211,26 @@ def fund_individual_profit_probability_xq(
             "average_income",
         ]
     ]
-    temp_df.columns = [
-        "持有时长",
-        "盈利概率",
-        "平均收益",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "holding_time": "持有时长",
+            "profit_ratio": "盈利概率",
+            "average_income": "平均收益",
+        }
+    )
+    temp_df = temp_df[["持有时长", "盈利概率", "平均收益"]]
     temp_df = temp_df.map(lambda x: x if "%" not in str(x) else x.replace("%", ""))
     temp_df["盈利概率"] = pd.to_numeric(temp_df["盈利概率"], errors="coerce")
     temp_df["平均收益"] = pd.to_numeric(temp_df["平均收益"], errors="coerce")
     return temp_df
 
 
-def fund_individual_detail_info_xq(
-    symbol: str = "000001", timeout: float = None
-) -> pd.DataFrame:
+def fund_individual_detail_info_xq(symbol: str = "000001") -> pd.DataFrame:
     """
     雪球基金-交易规则
     https://danjuanfunds.com/djapi/fund/detail/675091
     :param symbol: 基金代码
     :type symbol: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 交易规则
     :rtype: pandas.DataFrame
     """
@@ -239,7 +239,7 @@ def fund_individual_detail_info_xq(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/80.0.3987.149 Safari/537.36"
     }
-    r = requests.get(url, headers=headers, timeout=timeout)
+    r = http.get(url, headers=headers)
     json_data = r.json()["data"]
     combined_df = None
     rate_type_dict = {
@@ -257,18 +257,17 @@ def fund_individual_detail_info_xq(
                 "value",
             ]
         ]
-        temp_df.columns = [
-            "费用类型",
-            "条件或名称",
-            "费用",
-        ]
+        temp_df = temp_df.rename(
+            columns={"rate_type": "费用类型", "name": "条件或名称", "value": "费用"}
+        )
+        temp_df = temp_df[["费用类型", "条件或名称", "费用"]]
         combined_df = pd.concat(objs=[combined_df, temp_df], ignore_index=True)
         combined_df["费用"] = pd.to_numeric(combined_df["费用"], errors="coerce")
     return combined_df
 
 
 def fund_individual_detail_hold_xq(
-    symbol: str = "002804", date: str = "20231231", timeout: float = None
+    symbol: str = "002804", date: str = "20231231"
 ) -> pd.DataFrame:
     """
     雪球基金-持仓
@@ -277,8 +276,6 @@ def fund_individual_detail_hold_xq(
     :type symbol: str
     :param date: 财报日期
     :type date: str
-    :param timeout: choice of None or a positive float number
-    :type timeout: float
     :return: 雪球基金-持仓
     :rtype: pandas.DataFrame
     """
@@ -291,7 +288,7 @@ def fund_individual_detail_hold_xq(
         "fund_code": f"{symbol}",
         "report_date": f"{'-'.join([date[:4], date[4:6], date[6:]])}",
     }
-    r = requests.get(url, headers=headers, params=params, timeout=timeout)
+    r = http.get(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame.from_dict(data_json["data"]["chart_list"], orient="columns")
     temp_df = temp_df[
@@ -300,10 +297,8 @@ def fund_individual_detail_hold_xq(
             "percent",
         ]
     ]
-    temp_df.columns = [
-        "资产类型",
-        "仓位占比",
-    ]
+    temp_df = temp_df.rename(columns={"type_desc": "资产类型", "percent": "仓位占比"})
+    temp_df = temp_df[["资产类型", "仓位占比"]]
     temp_df["仓位占比"] = pd.to_numeric(temp_df["仓位占比"], errors="coerce")
     return temp_df
 

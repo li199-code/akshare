@@ -1,60 +1,57 @@
-# [AKShare](https://github.com/akfamily/akshare) 安装指导
+# 安装指导
 
 ## 重要提示
 
 1. 目前 [AKShare](https://github.com/akfamily/akshare) 仅支持 64 位版本的操作系统安装和使用；
-2. 目前 [AKShare](https://github.com/akfamily/akshare) 仅支持 [Python](https://www.python.org/) 3.11(64 位) 及以上版本，这里推荐 [Python](https://www.python.org/) 3.13.x(64 位) 版本；
-3. [AKShare](https://github.com/akfamily/akshare) 推荐使用 [uv](https://docs.astral.sh/uv/) 来安装 Python 和管理虚拟环境，详见 [AKShare uv 环境配置](https://akshare.akfamily.xyz/uv.html)；如需在 R 语言或 MATLAB 中调用，或者习惯使用 Anaconda，请参考 [AKShare Anaconda 环境配置](https://akshare.akfamily.xyz/anaconda.html)；
-4. 对于熟悉容器技术的小伙伴，可以安装 Docker 使用，指导教程如下：[AKShare Docker 部署](https://akshare.akfamily.xyz/akdocker/akdocker.html).
+2. 目前 AKShare 仅支持 [Python](https://www.python.org/) 3.11.5(64 位) 及以上版本，这里推荐 [Python](https://www.python.org/) 3.13.x(64 位) 版本；
+3. Linux 需要 glibc 2.27 及以上（如 Ubuntu 18.04、Debian 10、CentOS 8 及更新的版本），可用 `ldd --version` 查看；CentOS 7 等更早的系统无法安装 AKShare 1.20.25 及以后的版本；
+4. AKShare 推荐使用 [uv](https://docs.astral.sh/uv/) 来安装 Python 和管理虚拟环境，详见 [AKShare uv 环境配置](uv.md)；如需在 R 语言或 MATLAB 中调用，请参考下文的“R 语言调用支持”和“MATLAB 调用支持”；
+5. 需要通过 HTTP 调用 AKShare 时，请使用 [AKTools](aktools.md) 部署 HTTP API 服务；
+6. 需要在 Claude、Cursor 等 AI 助手中使用 AKShare 数据时，不必安装 AKShare，按 [AI 助手（MCP）](mcp.md) 接入 AKTools 的 MCP 服务即可。
 
-## 安装 [AKShare](https://github.com/akfamily/akshare)
+## 安装 AKShare
 
-### 通用安装
+### 使用 uv 安装（推荐）
 
-```
-pip install akshare --upgrade
-```
-
-注意：程序运行时，文件名、文件夹名不能是：akshare
-
-### 国内安装-Python
+在已激活的 uv 虚拟环境中运行，安装 uv 和创建虚拟环境的完整步骤详见 [AKShare uv 环境配置](uv.md)：
 
 ```
-pip install akshare --upgrade -i https://pypi.tuna.tsinghua.edu.cn/simple
+uv pip install akshare --upgrade
 ```
 
-### 使用 uv 安装
-
-在已激活的 uv 虚拟环境中运行，国内用户可以使用镜像源加速，完整步骤详见 [AKShare uv 环境配置](https://akshare.akfamily.xyz/uv.html)：
+国内用户可以使用镜像源加速：
 
 ```
 uv pip install akshare --upgrade --default-index https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-### 使用 Anaconda 安装
+### 使用 pip 安装
 
-先激活 conda 虚拟环境，再在其中运行，不要安装到 base 环境，也不要使用 `--user` 参数：
+```
+pip install akshare --upgrade
+```
+
+国内用户可以使用镜像源加速：
 
 ```
 pip install akshare --upgrade -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-## 升级 [AKShare](https://github.com/akfamily/akshare)
+```{warning}
+程序运行时，文件名、文件夹名不能是 akshare
+```
 
-P.S. **由于目前版本更新迭代频繁，请在使用 [AKShare](https://github.com/akfamily/akshare) 前先升级，命令如下所示**
+## 升级 AKShare
+
+P.S. **由于目前版本更新迭代频繁，请在使用 AKShare 前先升级，命令如下所示**
 
 ```
 pip install akshare --upgrade -i https://pypi.org/simple
 ```
 
-## M 系列芯片支持
-
-1. AKShare 目前已经默认适合苹果 M 系列芯片，直接通过 `pip install akshare --upgrade` 即可使用
-2. 如果需要编译，请参考该文章：[Building V8 on an M1 MacBook](https://joyeecheung.github.io/blog/2021/08/27/binding-v8-on-an-m1-macbook/)
-
 ## 树莓派支持
 
-目前 AKShare 已支持在树莓派 4B 上安装和使用，具体安装方法如下：
+目前 AKShare 已支持在树莓派 4B 上安装和使用（需要 64 位系统），具体安装方法如下：
 
 1. 安装 [Raspberry Pi OS (64-bit)](https://www.raspberrypi.com/software/operating-systems/) 操作系统，目前支持树莓派于 20231010 发布的 64 位版本
 2. 通过 `sudo apt-get install python3-venv` 安装虚拟环境支持
@@ -62,15 +59,16 @@ pip install akshare --upgrade -i https://pypi.org/simple
 4. 通过 `source myenv/bin/activate` 来激活创建好的虚拟环境
 5. 通过 `pip install akshare --upgrade` 来安装和升级 AKShare 到最新版本
 
+(install-r)=
 ## R 语言调用支持
 
-**推荐使用 [AKTools 项目](https://github.com/akfamily/aktools) 来部署 AKShare 的 HTTP API 使用，运行速度更快，更稳定，兼容各种编程语言，详情参考 [AKTools 文档](https://aktools.readthedocs.io/)**
+```{tip}
+推荐使用 [AKTools 项目](https://github.com/akfamily/aktools) 部署 AKShare 的 HTTP API，运行速度更快、更稳定，兼容各种编程语言，详情参考 [AKTools 文档](https://aktools.akfamily.xyz/)。
+```
 
-### 安装 Anaconda
+### 配置 Python 环境
 
-[下载 Windows 平台带 64 位 Python 的 Anaconda](https://repo.anaconda.com/archive/)，所带 Python 需为 3.11 及以上版本，推荐 3.13
-
-[安装教程参见 AKShare 文档的环境配置专栏](https://akshare.akfamily.xyz/anaconda.html)
+按 [AKShare uv 环境配置](uv.md) 中的“方式一：虚拟环境”，创建名为 `ak_test` 的工作目录和虚拟环境，并在其中安装 AKShare。Python 需为 3.11.5 及以上版本，推荐 3.13。
 
 ### 安装 R 语言
 
@@ -106,48 +104,50 @@ install.packages("reticulate")
 
 ```
 library(reticulate)
-use_python("/usr/local/bin/python")  # 默认使用本地的 Python, 如果需要使用虚拟环境的 Pyhton, 请参考 reticulate 的提示
+use_virtualenv("~/ak_test/.venv", required = TRUE)  # 使用 uv 创建的虚拟环境
 ```
 
-调用本地的 Python 程序，其中 usr 需要替换为本地计算机的用户名。
+即可调用已安装 AKShare 的 Python 环境，其中 `~/ak_test/.venv` 为虚拟环境所在目录，请替换为实际路径。
+也可以用 `use_python()` 直接指定 Python 解释器的完整路径，例如 Windows 上的 `use_python("C:/Users/用户名/ak_test/.venv/Scripts/python.exe")`，
+macOS 上的 `use_python("/Users/用户名/ak_test/.venv/bin/python")`，其中“用户名”需要替换为本地计算机的用户名。
 
-最后展示一段演示代码，此代码在 R 语言中通过 reticulate 包来调用 [AKShare](https://github.com/akfamily/akshare) 获取数据：
+最后展示一段演示代码，此代码在 R 语言中通过 reticulate 包来调用 AKShare 获取数据：
 
 ```
 library(reticulate)  # 导入 reticulate 包
-use_python("/king/local/bin/python")  # 其中的 king 为本地计算机用户名
-# use_condaenv(condaenv="ak_test", required = TRUE)  # 也可以使用 conda 创建的虚拟环境，其中的 ak_test 为虚拟环境名称
+use_virtualenv("~/ak_test/.venv", required = TRUE)  # 使用 uv 创建的虚拟环境
 ak <- import("akshare")  # 类似于 import akshare as ak
-stock_df <- ak$stock_zh_a_hist()  # 类似于 ak.stock_zh_a_hist()
+stock_df <- ak$stock_zh_a_hist_sina(symbol = "sz000001")  # 类似于 ak.stock_zh_a_hist_sina(symbol="sz000001")
 head(stock_df)  # 查看数据
 ```
 
 ```
-        日期  开盘   收盘  最高   最低     成交量 成交额  振幅  涨跌幅 涨跌额 换手率
-1 1991-04-03 49.00 49.00 49.00 49.00      1   5000    0  22.50   9.00  0
-2 1991-04-04 48.76 48.76 48.76 48.76      3  15000    0  -0.49  -0.24  0
-3 1991-04-05 48.52 48.52 48.52 48.52      2  10000    0  -0.49  -0.24  0
-4 1991-04-06 48.28 48.28 48.28 48.28      7  34000    0  -0.49  -0.24  0
-5 1991-04-08 48.04 48.04 48.04 48.04      2  10000    0  -0.50  -0.24  0
-6 1991-04-09 47.80 47.80 47.80 47.80      4  19000    0  -0.50  -0.24  0
+         date   open   high    low  close  volume   amount  outstanding_share  turnover
+1  1991-04-03  49.00  49.00  49.00  49.00   100.0   5000.0         37100000.0  0.000003
+2  1991-04-04  48.76  48.76  48.76  48.76   300.0  15000.0         37100000.0  0.000008
+3  1991-04-05  48.52  48.52  48.52  48.52   200.0  10000.0         37100000.0  0.000005
+4  1991-04-08  48.04  48.04  48.04  48.04   200.0  10000.0         37100000.0  0.000005
+5  1991-04-09  47.80  47.80  47.80  47.80   400.0  19000.0         37100000.0  0.000011
+6  1991-04-10  47.56  47.56  47.56  47.56  1500.0  71000.0         37100000.0  0.000040
 ```
 
+(install-matlab)=
 ## MATLAB 调用支持
 
-**推荐使用 [AKTools 项目](https://github.com/akfamily/aktools) 来部署 AKShare 的 HTTP API 使用，运行速度更快，更稳定，兼容各种编程语言，详情参考 [AKTools 文档](https://aktools.readthedocs.io/)**
+```{tip}
+推荐使用 [AKTools 项目](https://github.com/akfamily/aktools) 部署 AKShare 的 HTTP API，运行速度更快、更稳定，兼容各种编程语言，详情参考 [AKTools 文档](https://aktools.akfamily.xyz/)。
+```
 
-### 安装 Anaconda
+### 配置 Python 环境
 
-[下载 Windows 平台带 64 位 Python 的 Anaconda](https://repo.anaconda.com/archive/)，其需要符合
+按 [AKShare uv 环境配置](uv.md) 中的“方式一：虚拟环境”创建虚拟环境并安装 AKShare，其中 Python 的版本需要符合
 [Matlab 各版本对 Python 的支持](https://www.mathworks.com/support/requirements/python-compatibility.html?s_tid=srchtitle_site_search_1_python%20compatibility)
-，同时满足 AKShare 对 Python 3.11 及以上版本的要求。比如 `Matlab R2023b` 支持 `Python` 的 `3.9, 3.10, 3.11` 版本，只能选用 3.11；`Matlab R2024b` 至 `R2025b` 最高支持 3.12；`Matlab R2026a` 起支持推荐的 3.13。
-
-[Anaconda 安装教程参见 AKShare 文档的环境配置专栏](https://akshare.akfamily.xyz/anaconda.html)
+，同时满足 AKShare 对 Python 3.11.5 及以上版本的要求。比如 `Matlab R2023b` 支持 `Python` 的 `3.9, 3.10, 3.11` 版本，只能选用 3.11；`Matlab R2024b` 至 `R2025b` 最高支持 3.12；`Matlab R2026a` 起支持推荐的 3.13。创建虚拟环境时用 `--python` 指定版本，例如 `uv venv --python 3.12`。
 
 ### 安装 MATLAB
 
-通过 [下载 64 位 MATLAB R2023b](https://ww2.mathworks.cn/downloads/message/error_page/unlicensed?release=R2023b) 页面
-来登录后下载激活。
+通过 [MATLAB 下载页面](https://ww2.mathworks.cn/downloads/) 登录 MathWorks 账号后下载并激活 64 位 MATLAB；
+由于下文的数据格式转换需要用到 R2024a 引入的功能，建议安装 R2024a 及以上版本。
 
 通过官方安装文档 [安装 64 位 MATLAB](https://ww2.mathworks.cn/help/install/ug/install-products-on-client-machines.html) 来
 进行安装配置。
@@ -157,8 +157,8 @@ head(stock_df)  # 查看数据
 1. Matlab 官方文档：[配置您的系统使用 Python](https://ww2.mathworks.cn/help/matlab/matlab_external/install-supported-python-implementation.html)
 2. 帮助社区解答：[Python virtual environments with MATLAB](https://www.mathworks.com/support/search.html/answers/1750425-python-virtual-environments-with-python-interface.html?fq%5B%5D=asset_type_name:answer&page=1)
 
-如果使用虚拟环境，则 `pyenv(Version="C:\Users\albert\.conda\envs\matlab\python.exe");` 即可激活相关环境，
-此处 `C:\Users\albert\.conda\envs\matlab\python.exe` 为本地虚拟环境的路径。
+如果使用虚拟环境，则 `pyenv(Version="C:\Users\用户名\ak_test\.venv\Scripts\python.exe");` 即可激活相关环境，
+此处 `C:\Users\用户名\ak_test\.venv\Scripts\python.exe` 为本地虚拟环境中 Python 解释器的路径，“用户名”需要替换为本地计算机的用户名；macOS 和 Linux 上为虚拟环境目录下的 `.venv/bin/python`。
 
 #### 测试环境配置
 
@@ -168,30 +168,15 @@ head(stock_df)  # 查看数据
 pyenv
 ```
 
-如返回：
-
-```
-ans =
-
-  PythonEnvironment - 属性:
-
-          Version: "3.11"
-       Executable: "C:\Users\albert\.conda\envs\matlab\python.EXE"
-          Library: "C:\Users\albert\.conda\envs\matlab\python311.dll"
-             Home: "C:\Users\albert\.conda\envs\matlab"
-           Status: NotLoaded
-    ExecutionMode: InProcess
-```
-
-则表示可以正常使用 `C:\Users\albert\.conda\envs\matlab\python` 虚拟环境中的 Python，
-同时确保在该环境中已经安装最新版的 AKShare（可以在本地 conda 中名为 `matlab` 的虚拟环境中查看）。
+如果返回结果中的 `Executable` 为上面指定的虚拟环境中的 Python 解释器路径，`Version` 为该环境的 Python 版本，则表示可以正常使用该虚拟环境中的 Python，
+同时确保在该环境中已经安装最新版的 AKShare（可以在激活该虚拟环境后运行 `uv pip show akshare` 查看）。
 
 #### 测试调用 AKShare 接口
 
 在 MATLAB 命令行窗口输入：
 
 ```
-py.akshare.stock_zh_a_hist
+py.akshare.stock_zh_a_hist_sina
 ```
 
 如返回：
@@ -218,20 +203,20 @@ ans =
        size: [1×1 py.int]
      values: [1×1 py.numpy.ndarray]
 
-                  日期     开盘     收盘     最高  ...    振幅    涨跌幅   涨跌额   换手率
-    0     1991-04-03  49.00  49.00  49.00  ...  0.00  22.50  9.00  0.00
-    1     1991-04-04  48.76  48.76  48.76  ...  0.00  -0.49 -0.24  0.00
-    2     1991-04-05  48.52  48.52  48.52  ...  0.00  -0.49 -0.24  0.00
-    3     1991-04-06  48.28  48.28  48.28  ...  0.00  -0.49 -0.24  0.00
-    4     1991-04-08  48.04  48.04  48.04  ...  0.00  -0.50 -0.24  0.00
-    ...          ...    ...    ...    ...  ...   ...    ...   ...   ...
-    7867  2024-03-11  10.38  10.47  10.47  ...  1.25   0.87  0.09  0.62
-    7868  2024-03-12  10.48  10.56  10.59  ...  1.72   0.86  0.09  0.85
-    7869  2024-03-13  10.53  10.33  10.55  ...  2.37  -2.18 -0.23  0.91
-    7870  2024-03-14  10.30  10.23  10.38  ...  1.74  -0.97 -0.10  0.73
-    7871  2024-03-15  10.55  10.60  10.75  ...  2.44   3.62  0.37  1.93
+                date   open   high  ...       amount  outstanding_share  turnover
+    0     2016-09-05   6.04   7.24  ...     206832.0         99700000.0  0.000289
+    1     2016-09-06   7.96   7.96  ...     102565.0         99700000.0  0.000129
+    2     2016-09-07   8.76   8.76  ...     122640.0         99700000.0  0.000140
+    3     2016-09-08   9.64   9.64  ...     122727.0         99700000.0  0.000128
+    4     2016-09-09  10.60  10.60  ...     518340.0         99700000.0  0.000490
+    ...          ...    ...    ...  ...          ...                ...       ...
+    2346  2026-11-09   4.45   4.92  ...  130069565.0        699623237.0  0.040208
+    2347  2026-11-10   4.86   5.32  ...   98656795.0        699623237.0  0.027986
+    2348  2026-11-11   5.11   5.31  ...   92000327.0        699623237.0  0.025527
+    2349  2026-11-12   5.01   5.12  ...   49234315.0        699623237.0  0.013961
+    2350  2026-11-13   5.00   5.02  ...   58031900.0        699623237.0  0.017102
 
-    [7872 rows x 11 columns]
+    [2351 rows x 9 columns]
 ```
 
 则表示可以在 MATLAB 中调用 AKShare 的数据接口。
@@ -243,7 +228,7 @@ ans =
 在 MATLAB 命令行窗口输入：
 
 ```
-py.akshare.macro_cnbs
+py.akshare.macro_china_leverage_nifd
 ```
 
 如返回：
@@ -294,7 +279,7 @@ ans =
 
 ```
 % 注意其中的传参方式，从左到右，依次传递参数，形参（及其‘=’）都不需要，参数必须按顺序传递
-py.akshare.stock_zh_a_hist("000001", "daily", "20170301", '20210907', "")
+py.akshare.stock_zh_a_hist_sina("sz000001", "daily", "20170301", '20210907', "")
 ```
 
 如返回：
@@ -321,20 +306,20 @@ ans =
       style: [1×1 py.pandas.io.formats.style.Styler]
      values: [1×1 py.numpy.ndarray]
 
-                  日期     开盘     收盘     最高  ...    振幅   涨跌幅   涨跌额   换手率
-    0     2017-03-01   9.49   9.49   9.55  ...  0.84  0.11  0.01  0.21
-    1     2017-03-02   9.51   9.43   9.54  ...  1.26 -0.63 -0.06  0.24
-    2     2017-03-03   9.41   9.40   9.43  ...  0.74 -0.32 -0.03  0.20
-    3     2017-03-06   9.40   9.45   9.46  ...  0.74  0.53  0.05  0.24
-    4     2017-03-07   9.44   9.45   9.46  ...  0.63  0.00  0.00  0.17
-    ...          ...    ...    ...    ...  ...   ...   ...   ...   ...
-    1100  2021-09-01  17.48  17.88  17.92  ...  5.11  0.45  0.08  1.19
-    1101  2021-09-02  18.00  18.40  18.78  ...  5.48  2.91  0.52  1.25
-    1102  2021-09-03  18.50  18.04  18.50  ...  4.35 -1.96 -0.36  0.72
-    1103  2021-09-06  17.93  18.45  18.60  ...  4.55  2.27  0.41  0.78
-    1104  2021-09-07  18.60  19.24  19.56  ...  6.56  4.28  0.79  0.84
+                date   open   high  ...        amount  outstanding_share  turnover
+    0     2017-03-01   9.49   9.55  ...  3.301580e+08       1.691799e+10  0.002051
+    1     2017-03-02   9.51   9.54  ...  3.823959e+08       1.691799e+10  0.002386
+    2     2017-03-03   9.41   9.43  ...  3.219525e+08       1.691799e+10  0.002025
+    3     2017-03-06   9.40   9.46  ...  3.812123e+08       1.691799e+10  0.002391
+    4     2017-03-07   9.44   9.46  ...  2.777474e+08       1.691799e+10  0.001742
+    ...          ...    ...    ...  ...           ...                ...       ...
+    1100  2021-09-01  17.48  17.92  ...  4.046284e+09       1.940575e+10  0.011939
+    1101  2021-09-02  18.00  18.78  ...  4.454545e+09       1.940575e+10  0.012484
+    1102  2021-09-03  18.50  18.50  ...  2.523273e+09       1.940575e+10  0.007188
+    1103  2021-09-06  17.93  18.60  ...  2.780281e+09       1.940575e+10  0.007808
+    1104  2021-09-07  18.60  19.56  ...  3.067366e+09       1.940575e+10  0.008360
 
-    [1105 rows x 11 columns]
+    [1105 rows x 9 columns]
 ```
 
 则表示可以在 MATLAB 中调用 AKShare 的带参数的接口。
@@ -346,10 +331,10 @@ ans =
 ```
 % 导入 AKShare 库
 ak = py.importlib.import_module('akshare');
-% 代用 AKShare 数据接口
-temp_df = ak.stock_zh_a_hist();
-% 转化数据格式
-df = py2matlab(temp_df);
+% 调用 AKShare 数据接口
+temp_df = ak.stock_zh_a_hist_sina();
+% 将 pandas.DataFrame 转换为 MATLAB 表格，需要 MATLAB R2024a 及以上版本
+df = table(temp_df);
 % 展示获取到本地的数据
 disp(df)
 ```
@@ -358,7 +343,7 @@ disp(df)
 
 ### 1. 安装超时的错误
 
-1.大致报错如下，出现关键词 **amt** :
+1. 大致报错如下，出现关键词 **amt**：
 
 ```
 Traceback (most recent call last):
@@ -370,7 +355,7 @@ File "/home/xiaoduc/.pyenv/versions/3.7.3/lib/python3.7/site-packages/pip/_vendo
 data = self.__fp.read(amt)
 ```
 
-2.解决方案如下：
+2. 解决方案如下：
 
 方法一
 
@@ -384,26 +369,24 @@ pip --default-timeout=100 install -U akshare
 
 ### 2. 拒绝访问错误
 
-1.大致报错如下，出现关键词 **拒绝访问** :
+1. 大致报错如下，出现关键词 **拒绝访问**：
 
 ```
 Could not install packages due to an EnvironmentError: [Errno 13] Permission denied: '/Users/mac/Anaconda/anaconda3/lib/python3.7/site-packages/cv2/__init__.py'
 Consider using the `--user` option or check the permissions.
 ```
 
-2.解决方案如下：
+2. 解决方案如下：
 
 方法一
 
-```
-pip install akshare --user
-```
+在虚拟环境中安装，虚拟环境位于用户目录下，不需要管理员权限，详见 [AKShare uv 环境配置](uv.md)
 
 方法二
 
-使用管理员权限（右键单击选择管理员权限）打开 Anaconda Prompt 进行安装
+使用管理员权限（右键单击选择管理员权限）打开命令提示符或 PowerShell 进行安装
 
 ### 3. 提示其他的错误
 
-- 方法一：确认并升级您已安装 64 位的 **Python 3.11** 及以上版本
-- 方法二：使用虚拟环境来安装，推荐使用 uv，详见 [AKShare uv 环境配置](https://akshare.akfamily.xyz/uv.html)；也可以使用 conda 虚拟环境，详见 [AKShare Anaconda 环境配置](https://akshare.akfamily.xyz/anaconda.html)
+- 方法一：确认并升级您已安装 64 位的 **Python 3.11.5** 及以上版本
+- 方法二：使用虚拟环境来安装，推荐使用 uv，详见 [AKShare uv 环境配置](uv.md)

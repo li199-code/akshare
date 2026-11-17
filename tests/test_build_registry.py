@@ -1,4 +1,5 @@
 import json
+import pytest
 
 from build_registry import (
     ALL_BEGIN,
@@ -7,6 +8,7 @@ from build_registry import (
     collect_doc_records,
     collect_exports,
     diff_baseline,
+    find_missing_labels,
     merge_records,
     parse_segment,
     parse_table,
@@ -183,21 +185,43 @@ def test_collect_doc_records_supports_fullwidth_colon(tmp_path):
     stock_dir.mkdir()
     (stock_dir / "a.md").write_text(
         "接口: prev_iface\n\n描述: 前一个接口\n\n"
-        "接口：stock_info_cjzc_em\n\n描述: 全角冒号接口\n",
+        "接口：stock_news_cjzc_em\n\n描述: 全角冒号接口\n",
         encoding="utf-8",
     )
     records = collect_doc_records(tmp_path)
-    assert "stock_info_cjzc_em" in records
-    assert records["stock_info_cjzc_em"]["desc"] == "全角冒号接口"
+    assert "stock_news_cjzc_em" in records
+    assert records["stock_news_cjzc_em"]["desc"] == "全角冒号接口"
     assert records["prev_iface"]["desc"] == "前一个接口"
+
+
+def test_find_missing_labels_reports_entry_without_label(tmp_path):
+    stock_dir = tmp_path / "stock"
+    stock_dir.mkdir()
+    (stock_dir / "a.md").write_text(
+        "(labelled_iface)=\n### 有标签\n\n接口：labelled_iface\n\n"
+        "### 无标签\n\n接口：bare_iface\n",
+        encoding="utf-8",
+    )
+    assert find_missing_labels(tmp_path) == ["bare_iface"]
+
+
+def test_find_missing_labels_accepts_label_before_entry_line(tmp_path):
+    """同一标题下有两个接口时，第二个接口的标签写在其 "接口：" 行之前。"""
+    bond_dir = tmp_path / "bond"
+    bond_dir.mkdir()
+    (bond_dir / "a.md").write_text(
+        "(first_iface)=\n### 标题\n\n接口：first_iface\n\n"
+        "(second_iface)=\n接口：second_iface\n",
+        encoding="utf-8",
+    )
+    assert find_missing_labels(tmp_path) == []
 
 
 FAKE_INIT = '''"""模块文档字符串"""
 
 from akshare._version import __version__
 from akshare.index.index_cni import index_all_cni, index_hist_cni
-from akshare.pro.data_pro import pro_api
-from akshare.utils.token_process import set_token, get_token
+from akshare.utils.context import set_proxies, set_timeout, get_timeout
 from akshare.registry import search, interface_info, list_categories
 from .exceptions import APIError, NetworkError
 from pandas import DataFrame
@@ -221,7 +245,7 @@ def test_collect_exports_drops_non_data_interfaces(tmp_path):
     """
     三类名字都不得进入导出表，各自由不同规则拦下：
 
-    - __version__/pro_api/set_token/search 等：可推断 category，靠 EXCLUDE 显式排除；
+    - __version__/set_proxies/set_timeout/search 等：可推断 category，靠 EXCLUDE 显式排除；
     - DataFrame：模块名不以 "akshare." 开头，第三方导入一律忽略；
     - optional_iface：嵌套在 try 内，collect_exports 只遍历 tree.body 顶层节点。
     """
@@ -230,9 +254,9 @@ def test_collect_exports_drops_non_data_interfaces(tmp_path):
     exports = collect_exports(init_file)
     for name in (
         "__version__",
-        "pro_api",
-        "set_token",
-        "get_token",
+        "set_proxies",
+        "set_timeout",
+        "get_timeout",
         "APIError",
         "NetworkError",
         "search",
@@ -249,7 +273,7 @@ def test_merge_uses_exports_as_primary_key():
     """文档孤儿不得进入结果；无文档的导出必须保留并标记。"""
     exports = {
         "index_all_cni": "akshare.index.index_cni",
-        "no_doc_func": "akshare.stock_feature.stock_info",
+        "no_doc_func": "akshare.stock.research.stock_info",
     }
     docs = {
         "index_all_cni": {
@@ -280,9 +304,9 @@ def test_merge_uses_exports_as_primary_key():
 
 
 def test_merge_infers_category_from_module_when_undocumented():
-    exports = {"no_doc_func": "akshare.stock_feature.stock_info"}
+    exports = {"no_doc_func": "akshare.stock.research.stock_info"}
     records = merge_records(exports, {})
-    assert records[0]["category"] == "stock_feature"
+    assert records[0]["category"] == "stock"
     assert records[0]["desc"] is None
 
 
@@ -376,7 +400,7 @@ def test_collect_all_names_includes_non_data_public_api(tmp_path):
     assert "index_all_cni" in names
     assert "index_hist_cni" in names
     # registry 排除、但仍属公开 API 的工具函数与异常类
-    for name in ("pro_api", "set_token", "search", "APIError", "NetworkError"):
+    for name in ("set_proxies", "set_timeout", "search", "APIError", "NetworkError"):
         assert name in names
 
 
@@ -464,3 +488,254 @@ def test_write_if_changed_creates_missing_file_with_lf(tmp_path):
     target = tmp_path / "a.json"
     assert write_if_changed(target, "new\n") is True
     assert target.read_bytes() == b"new\n"
+
+
+# ---- rate_limit：静态识别请求东方财富 push2 行情服务器的接口 ----
+
+from build_registry import (  # noqa: E402
+    PUSH2_HOST_PATTERN,
+    PUSH2_IN_TEXT_RE,
+    RATE_LIMIT_EASTMONEY_PUSH2,
+    ModuleIndex,
+    collect_export_targets,
+    collect_rate_limits,
+    requests_push2,
+)
+
+
+def test_push2_pattern_matches_runtime_detection():
+    # 构建脚本不能 import akshare，只能复制规则；两处不一致时，登记里的
+    # rate_limit 与运行时抛出的 Push2RateLimitError 就会对不上
+    from akshare.utils import http
+
+    assert http._PUSH2_HOST.pattern == f"^{PUSH2_HOST_PATTERN}$"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://push2.eastmoney.com/api/qt/clist/get",
+        "https://push2his.eastmoney.com/api/qt/stock/kline/get",
+        "https://push2ex.eastmoney.com/getTopicZTPool",
+        "https://push2delay.eastmoney.com/api/qt/clist/get",
+        "https://82.push2.eastmoney.com/api/qt/clist/get",
+        ".push2his.eastmoney.com/api/qt/stock/kline/get",  # f-string 拆出的片段
+    ],
+)
+def test_push2_in_text_matches_quote_servers(text):
+    assert PUSH2_IN_TEXT_RE.search(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        "https://data.eastmoney.com/cjsj/cpi.html",
+        "https://fund.eastmoney.com/js/fundcode_search.js",
+        "https://xpush2.eastmoney.com/api",
+        "https://quote.eastmoney.com/center/gridlist.html",
+    ],
+)
+def test_push2_in_text_ignores_other_servers(text):
+    assert not PUSH2_IN_TEXT_RE.search(text)
+
+
+PUSH2_FAKE_INIT = """
+from akshare.quote.hist import quote_direct, quote_via_helper as quote_alias
+from akshare.quote.hist import quote_via_constant, quote_docstring_only
+from akshare.quote.hist import quote_via_relative_import, macro_datacenter
+from akshare.quote.hist import quote_too_deep
+"""
+
+PUSH2_FAKE_HIST = '''
+from .helpers import remote_helper
+
+KLINE_URL = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
+
+
+def _helper():
+    return "https://82.push2.eastmoney.com/api/qt/clist/get"
+
+
+def _level3():
+    return "https://push2.eastmoney.com/api"
+
+
+def _level2():
+    return _level3()
+
+
+def _level1():
+    return _level2()
+
+
+def _level0():
+    return _level1()
+
+
+def quote_direct():
+    """https://datacenter-web.eastmoney.com/ 文档里的地址不算"""
+    url = "https://push2.eastmoney.com/api/qt/clist/get"
+    return url
+
+
+def quote_via_helper():
+    return _helper()
+
+
+def quote_via_constant():
+    return KLINE_URL
+
+
+def quote_docstring_only():
+    """
+    https://push2.eastmoney.com/ 只出现在文档字符串里
+    """
+    return "https://datacenter-web.eastmoney.com/api/data/v1/get"
+
+
+def quote_via_relative_import():
+    return remote_helper()
+
+
+def macro_datacenter():
+    return "https://datacenter-web.eastmoney.com/api/data/v1/get"
+
+
+def quote_too_deep():
+    return _level0()
+'''
+
+PUSH2_FAKE_HELPERS = """
+def remote_helper():
+    return f"https://{82}.push2.eastmoney.com/api/qt/clist/get"
+"""
+
+
+@pytest.fixture
+def push2_repo(tmp_path):
+    package = tmp_path / "akshare"
+    (package / "quote").mkdir(parents=True)
+    (package / "__init__.py").write_text(PUSH2_FAKE_INIT, encoding="utf-8")
+    (package / "quote" / "__init__.py").write_text("", encoding="utf-8")
+    (package / "quote" / "hist.py").write_text(PUSH2_FAKE_HIST, encoding="utf-8")
+    (package / "quote" / "helpers.py").write_text(PUSH2_FAKE_HELPERS, encoding="utf-8")
+    return tmp_path
+
+
+def test_collect_export_targets_keeps_original_name(push2_repo):
+    targets = collect_export_targets(push2_repo / "akshare" / "__init__.py")
+    assert targets["quote_alias"] == ("akshare.quote.hist", "quote_via_helper")
+    assert targets["quote_direct"] == ("akshare.quote.hist", "quote_direct")
+
+
+def test_collect_rate_limits_traces_requested_servers(push2_repo):
+    limits = collect_rate_limits(push2_repo)
+    assert limits == {
+        "quote_direct": RATE_LIMIT_EASTMONEY_PUSH2,
+        "quote_alias": RATE_LIMIT_EASTMONEY_PUSH2,  # 同模块辅助函数，as 改名导出
+        "quote_via_constant": RATE_LIMIT_EASTMONEY_PUSH2,  # 模块级常量
+        "quote_via_relative_import": RATE_LIMIT_EASTMONEY_PUSH2,  # 相对导入 + f-string
+        "quote_docstring_only": None,  # 文档字符串里的地址不是请求地址
+        "macro_datacenter": None,  # 东方财富数据中心不限流
+        "quote_too_deep": None,  # 超过 MAX_CALL_DEPTH 层的调用不再追踪
+    }
+
+
+def test_requests_push2_handles_missing_module_and_function(push2_repo):
+    index = ModuleIndex(push2_repo)
+    assert requests_push2(index, "akshare.not_exist", "f") is False
+    assert requests_push2(index, "akshare.quote.hist", "not_exist") is False
+
+
+def test_merge_records_carries_rate_limit():
+    exports = {"a_func": "akshare.stock.a", "b_func": "akshare.stock.b"}
+    records = merge_records(exports, {}, {"a_func": RATE_LIMIT_EASTMONEY_PUSH2})
+    assert {r["name"]: r["rate_limit"] for r in records} == {
+        "a_func": RATE_LIMIT_EASTMONEY_PUSH2,
+        "b_func": None,
+    }
+    # 不传 rate_limits 时字段仍然存在，值为 None
+    assert merge_records(exports, {})[0]["rate_limit"] is None
+
+
+def test_real_registry_marks_push2_interfaces():
+    import akshare as ak
+
+    assert ak.interface_info("stock_zh_a_hist_em")["rate_limit"] == "eastmoney_push2"
+    assert ak.interface_info("stock_zh_a_spot_em")["rate_limit"] == "eastmoney_push2"
+    # 东方财富数据中心（宏观、龙虎榜）与其他数据源不受 push2 限流影响
+    assert ak.interface_info("macro_china_cpi")["rate_limit"] is None
+    assert ak.interface_info("stock_lhb_detail_em")["rate_limit"] is None
+    assert ak.interface_info("stock_zh_a_hist_sina")["rate_limit"] is None
+
+
+# ---- alternatives：人工维护的同类接口对照表 ----
+
+from build_registry import resolve_alternatives  # noqa: E402
+
+ALT_EXPORTS = {name: "akshare.x" for name in ("a_em", "a_sina", "a_tx", "b_em", "c")}
+
+
+def test_resolve_alternatives_groups_are_symmetric_and_keep_order():
+    mapping, problems = resolve_alternatives(
+        {"groups": [["a_em", "a_sina", "a_tx"]]}, ALT_EXPORTS
+    )
+    assert problems == []
+    assert mapping == {
+        "a_em": ["a_sina", "a_tx"],
+        "a_sina": ["a_em", "a_tx"],
+        "a_tx": ["a_em", "a_sina"],
+    }
+
+
+def test_resolve_alternatives_one_way_is_not_mirrored():
+    mapping, problems = resolve_alternatives(
+        {"groups": [["a_em", "a_sina"]], "one_way": {"b_em": ["a_sina"]}}, ALT_EXPORTS
+    )
+    assert problems == []
+    assert mapping["b_em"] == ["a_sina"]
+    assert mapping["a_sina"] == ["a_em"]
+
+
+def test_resolve_alternatives_reports_unknown_names_and_drops_them():
+    mapping, problems = resolve_alternatives(
+        {"groups": [["a_em", "removed_func"]], "one_way": {"gone": ["c"]}}, ALT_EXPORTS
+    )
+    assert mapping == {}
+    assert any("removed_func" in problem for problem in problems)
+    assert any("gone" in problem for problem in problems)
+
+
+def test_resolve_alternatives_rejects_self_duplicates_and_single_member():
+    _, problems = resolve_alternatives(
+        {"groups": [["a_em"], ["b_em", "b_em", "c"]], "one_way": {"c": ["c"]}},
+        ALT_EXPORTS,
+    )
+    text = "\n".join(problems)
+    assert "至少需要两个接口" in text
+    assert "重复" in text
+    assert "不能把自己列为同类接口" in text
+
+
+def test_merge_records_carries_alternatives():
+    exports = {"a_em": "akshare.stock.a", "c": "akshare.stock.c"}
+    records = merge_records(exports, {}, None, {"a_em": ["c"]})
+    assert {r["name"]: r["alternatives"] for r in records} == {"a_em": ["c"], "c": []}
+
+
+def test_real_alternatives_table_is_valid_and_useful():
+    import pathlib
+
+    import build_registry
+
+    repo_root = pathlib.Path(build_registry.__file__).resolve().parent.parent
+    exports = collect_exports(repo_root / "akshare" / "__init__.py")
+    mapping, problems = build_registry.load_alternatives(repo_root, exports)
+    assert problems == []
+    limits = collect_rate_limits(repo_root)
+    # 对照表的主要用途是东方财富行情接口被限流时换源：每个登记了同类接口的
+    # push2 接口，都至少要有一个不走 push2 的选择
+    for name, others in mapping.items():
+        if limits.get(name):
+            assert any(not limits.get(other) for other in others), name

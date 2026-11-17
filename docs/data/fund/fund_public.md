@@ -1,5 +1,6 @@
-# [AKShare](https://github.com/akfamily/akshare) 公募基金数据
+# 公募基金数据
 
+(fund_name_em)=
 ## 基金基本信息
 
 接口：fund_name_em
@@ -20,11 +21,11 @@
 
 | 名称   | 类型     | 描述  |
 |------|--------|-----|
-| 基金代码 | object | -   |
-| 拼音缩写 | object | -   |
-| 基金简称 | object | -   |
-| 基金类型 | object | -   |
-| 拼音全称 | object | -   |
+| 基金代码 | str    | -   |
+| 拼音缩写 | str    | -   |
+| 基金简称 | str    | -   |
+| 基金类型 | str    | -   |
+| 拼音全称 | str    | -   |
 
 接口示例
 
@@ -52,6 +53,7 @@ print(fund_name_em_df)
 10227  980003   TPYLGYGDCYZ  ...   债券型   TAIPINGYANGLIUGEYUEGUNDONGCHIYOUZHAI
 ```
 
+(fund_info_ths)=
 ## 基金基本信息-同花顺
 
 接口：fund_info_ths
@@ -72,8 +74,8 @@ print(fund_name_em_df)
 
 | 名称     | 类型     | 描述  |
 |--------|--------|-----|
-| 字段     | object | -   |
-| 值      | object | -   |
+| 字段     | str    | -   |
+| 值      | str    | -   |
 
 接口示例
 
@@ -108,6 +110,7 @@ print(fund_info_ths_df)
 15    业绩比较基准  纳斯达克100指数收益率(使用估值汇率折算)*95%+活期存款利率(税后)*5%
 ```
 
+(fund_individual_basic_info_xq)=
 ## 基金基本信息-雪球
 
 接口：fund_individual_basic_info_xq
@@ -123,13 +126,12 @@ print(fund_info_ths_df)
 | 名称      | 类型    | 描述                      |
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称    | 类型     | 描述 |
 |-------|--------|----|
-| item  | object | -  |
+| item  | str    | -  |
 | value | object | -  |
 
 接口示例
@@ -161,6 +163,7 @@ print(fund_individual_basic_info_xq_df)
 13  业绩比较基准                                       本基金暂不设业绩比较基准
 ```
 
+(fund_info_index_em)=
 ## 基金基本信息-指数型
 
 接口：fund_info_index_em
@@ -182,10 +185,10 @@ print(fund_individual_basic_info_xq_df)
 
 | 名称   | 类型      | 描述      |
 |------|---------|---------|
-| 基金代码 | object  | -       |
-| 基金名称 | object  | -       |
+| 基金代码 | str     | -       |
+| 基金名称 | str     | -       |
 | 单位净值 | float64 | -       |
-| 日期   | object  | -       |
+| 日期   | str     | -       |
 | 日增长率 | float64 | 注意单位：% |
 | 近1周  | float64 | 注意单位：% |
 | 近1月  | float64 | 注意单位：% |
@@ -197,9 +200,9 @@ print(fund_individual_basic_info_xq_df)
 | 今年来  | float64 | 注意单位：% |
 | 成立来  | float64 | 注意单位：% |
 | 手续费  | float64 | 注意单位：% |
-| 起购金额 | object  | -       |
-| 跟踪标的 | object  | -       |
-| 跟踪方式 | object  | -       |
+| 起购金额 | str     | -       |
+| 跟踪标的 | str     | -       |
+| 跟踪方式 | str     | -       |
 
 接口示例
 
@@ -227,6 +230,7 @@ print(fund_info_index_em_df)
 279  016134       嘉实沪深300指数研究增强C  0.9614  2022-07-26  ...  0.00   10元  沪深指数  增强指数型
 ```
 
+(fund_purchase_em)=
 ## 基金申购状态
 
 接口：fund_purchase_em
@@ -247,14 +251,14 @@ print(fund_info_index_em_df)
 
 | 名称             | 类型      | 描述      |
 |----------------|---------|---------|
-| 序号             | object  | -       |
-| 基金代码           | object  | -       |
-| 基金简称           | object  | -       |
-| 基金类型           | object  | -       |
+| 序号             | int64   | -       |
+| 基金代码           | str     | -       |
+| 基金简称           | str     | -       |
+| 基金类型           | str     | -       |
 | 最新净值/万份收益      | float64 | -       |
-| 最新净值/万份收益-报告时间 | object  | -       |
-| 申购状态           | object  | -       |
-| 赎回状态           | object  | -       |
+| 最新净值/万份收益-报告时间 | str     | -       |
+| 申购状态           | str     | -       |
+| 赎回状态           | str     | -       |
 | 下一开放日          | object  | -       |
 | 购买起点           | float64 | -       |
 | 日累计限定金额        | float64 | -       |
@@ -288,6 +292,7 @@ print(fund_purchase_em_df)
 
 ## 基金行情
 
+(fund_etf_spot_em)=
 ### ETF基金实时行情-东财
 
 接口：fund_etf_spot_em
@@ -308,7 +313,7 @@ print(fund_purchase_em_df)
 
 | 名称         | 类型      | 描述      |
 |------------|---------|---------|
-| 代码         | object  | -       |
+| 代码         | str     | -       |
 | 名称         | object  | -       |
 | 最新价        | float64 | -       |
 | IOPV实时估值   | float64 | -       |
@@ -372,6 +377,7 @@ print(fund_etf_spot_em_df)
 [1010 rows x 37 columns]
 ```
 
+(fund_etf_spot_sina)=
 ### ETF 基金实时行情-新浪财经
 
 接口：fund_etf_spot_sina
@@ -439,6 +445,7 @@ fund_etf_spot_sina_df = ak.fund_etf_spot_sina()
 print(fund_etf_spot_sina_df)
 ```
 
+(fund_etf_category_ths)=
 ### 基金实时行情-同花顺
 
 接口：fund_etf_category_ths
@@ -461,20 +468,20 @@ print(fund_etf_spot_sina_df)
 | 名称       | 类型      | 描述      |
 |----------|---------|---------|
 | 序号       | int64   | -       |
-| 基金代码     | object  | -       |
-| 基金名称     | object  | -       |
+| 基金代码     | str     | -       |
+| 基金名称     | str     | -       |
 | 当前-单位净值  | float64 | -       |
 | 当前-累计净值  | float64 | -       |
 | 前一日-单位净值 | float64 | -       |
 | 前一日-累计净值 | float64 |         |
 | 增长值      | float64 | -       |
 | 增长率      | float64 | 注意单位：% |
-| 赎回状态     | object  | -       |
-| 申购状态     | object  | -       |
+| 赎回状态     | str     | -       |
+| 申购状态     | str     | -       |
 | 最新-交易日   | object  | -       |
 | 最新-单位净值  | float64 | -       |
 | 最新-累计净值  | float64 | -       |
-| 基金类型     | object  | -       |
+| 基金类型     | str     | -       |
 | 查询日期     | object  | -       |
 
 接口示例
@@ -504,6 +511,7 @@ print(fund_etf_category_ths_df)
 [984 rows x 16 columns]
 ```
 
+(fund_etf_spot_ths)=
 ### ETF基金实时行情-同花顺
 
 接口：fund_etf_spot_ths
@@ -525,20 +533,20 @@ print(fund_etf_category_ths_df)
 | 名称       | 类型      | 描述      |
 |----------|---------|---------|
 | 序号       | int64   | -       |
-| 基金代码     | object  | -       |
-| 基金名称     | object  | -       |
+| 基金代码     | str     | -       |
+| 基金名称     | str     | -       |
 | 当前-单位净值  | float64 | -       |
 | 当前-累计净值  | float64 | -       |
 | 前一日-单位净值 | float64 | -       |
 | 前一日-累计净值 | float64 |         |
 | 增长值      | float64 | -       |
 | 增长率      | float64 | 注意单位：% |
-| 赎回状态     | object  | -       |
-| 申购状态     | object  | -       |
+| 赎回状态     | str     | -       |
+| 申购状态     | str     | -       |
 | 最新-交易日   | object  | -       |
 | 最新-单位净值  | float64 | -       |
 | 最新-累计净值  | float64 | -       |
-| 基金类型     | object  | -       |
+| 基金类型     | str     | -       |
 | 查询日期     | object  | -       |
 
 接口示例
@@ -568,6 +576,7 @@ print(fund_etf_spot_ths_df)
 [984 rows x 16 columns]
 ```
 
+(fund_lof_spot_em)=
 ### LOF基金实时行情-东财
 
 接口：fund_lof_spot_em
@@ -588,7 +597,7 @@ print(fund_etf_spot_ths_df)
 
 | 名称   | 类型      | 描述      |
 |------|---------|---------|
-| 代码   | object  | -       |
+| 代码   | str     | -       |
 | 名称   | object  | -       |
 | 最新价  | float64 | -       |
 | 涨跌额  | float64 | -       |
@@ -630,6 +639,7 @@ print(fund_lof_spot_em_df)
 [151 rows x 14 columns]
 ```
 
+(fund_etf_category_sina)=
 ### 基金实时行情-新浪
 
 接口：fund_etf_category_sina
@@ -650,7 +660,7 @@ print(fund_lof_spot_em_df)
 
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -731,6 +741,7 @@ print(fund_etf_category_sina_df)
 [51 rows x 13 columns]
 ```
 
+(fund_etf_hist_min_em)=
 ### ETF基金分时行情-东财
 
 接口：fund_etf_hist_min_em
@@ -871,6 +882,7 @@ print(fund_etf_hist_min_em_df)
 [48 rows x 11 columns]
 ```
 
+(fund_lof_hist_min_em)=
 ### LOF基金分时行情-东财
 
 接口：fund_lof_hist_min_em
@@ -1011,6 +1023,7 @@ print(fund_lof_hist_min_em_df)
 [48 rows x 11 columns]
 ```
 
+(fund_etf_hist_em)=
 ### ETF基金历史行情-东财
 
 接口：fund_etf_hist_em
@@ -1031,7 +1044,7 @@ print(fund_lof_hist_min_em_df)
 | end_date   | str | end_date='20230104'；结束查询的日期                                    |
 | adjust     | str | 默认返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据                      |
 
-**数据复权**
+数据复权
 
 1.为何要复权：由于股票存在配股、分拆、合并和发放股息等事件，会导致股价出现较大的缺口。
 若使用不复权的价格处理数据、计算各种指标，将会导致它们失去连续性，且使用不复权价格计算收益也会出现错误。
@@ -1146,6 +1159,7 @@ print(fund_etf_hist_em_df)
 2183  2023-01-04  2.494  2.490  2.498  ...  0.40 -0.40 -0.010  1.86
 ```
 
+(fund_lof_hist_em)=
 ### LOF基金历史行情-东财
 
 接口：fund_lof_hist_em
@@ -1166,7 +1180,7 @@ print(fund_etf_hist_em_df)
 | end_date   | str | end_date='20230104'；结束查询的日期                             |
 | adjust     | str | 默认返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据               |
 
-**数据复权**
+数据复权
 
 1.为何要复权：由于股票存在配股、分拆、合并和发放股息等事件，会导致股价出现较大的缺口。
 若使用不复权的价格处理数据、计算各种指标，将会导致它们失去连续性，且使用不复权价格计算收益也会出现错误。
@@ -1284,6 +1298,7 @@ print(fund_lof_hist_em_df)
 [2520 rows x 11 columns]
 ```
 
+(fund_etf_hist_sina)=
 ### 基金历史行情-新浪
 
 接口：fund_etf_hist_sina
@@ -1338,11 +1353,140 @@ print(fund_etf_hist_sina_df)
 [4801 rows x 6 columns]
 ```
 
+## ETF 申购赎回清单
+
+(fund_etf_pcf)=
+### 每日申购赎回清单-沪深交易所
+
+接口：fund_etf_pcf
+
+目标地址：https://www.sse.com.cn/disclosure/fund/etflist/
+
+描述：沪深交易所 ETF 最新每日申购赎回清单，PCF 为 Portfolio Composition File，即投资组合清单
+
+限量：单次返回指定 ETF 最新公布的一份清单，包含证券明细和现金项目；休市日使用最近公布的数据
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| symbol | str | symbol="510300"；沪市 5 开头或深市 15 开头的六位 ETF 代码 |
+
+输出参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| 基金代码 | str | 六位 ETF 代码 |
+| 交易日期 | object | 清单对应的交易日期 |
+| 申赎单位 | float64 | 最小申赎单位；单位：份 |
+| 申赎单位净值 | float64 | 前一交易日每个申赎单位净值；单位：元 |
+| 现金差额 | float64 | 前一交易日现金差额；单位：元 |
+| 预估现金差额 | float64 | 当日预估现金差额；单位：元 |
+| 证券代码 | str | 保留前导零 |
+| 证券简称 | str | 清单中的名称 |
+| 市场代码 | str | 交易所清单原始市场标识 |
+| 证券数量 | float64 | 每个最小申赎单位对应的证券数量 |
+| 现金替代标志 | str | 交易所原始标志；2 表示必须现金替代 |
+| 申购溢价比例 | float64 | 0.1 表示 10% |
+| 赎回折价比例 | float64 | 0.1 表示 10% |
+| 申购替代金额 | float64 | 单位：人民币元 |
+| 赎回替代金额 | float64 | 单位：人民币元 |
+| 申赎现金 | bool | 深市 159900 现金项目为 True |
+
+深市目标地址为 https://www.szse.cn/disclosure/fund/currency/index.html 。基金代码、交易日期和申赎单位等信息在各行重复，便于与证券明细一同导出。空字段返回 NaN；沪市使用清单中的同一现金替代金额填充申购与赎回替代金额。
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_etf_pcf_df = ak.fund_etf_pcf(symbol="510300")
+print(fund_etf_pcf_df)
+```
+
+数据示例
+
+```
+  基金代码       交易日期     申赎单位     申赎单位净值      现金差额    预估现金差额   证券代码  证券简称 市场代码   证券数量 现金替代标志  申购溢价比例  赎回折价比例  申购替代金额  赎回替代金额  申赎现金
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 000001  平安银行  102 1600.0      1    0.10     0.1 18096.0 18096.0 False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 000002   万科A  102 1100.0      1    0.10     0.1  3619.0  3619.0 False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 000063  中兴通讯  102  500.0      1    0.10     0.1 14100.0 14100.0 False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 000100 TCL科技  102 3500.0      1    0.10     0.1 15785.0 15785.0 False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 000157  中联重科  102  800.0      1    0.10     0.1  4808.0  4808.0 False
+   ...        ...    ...        ...       ...       ...    ...   ...  ...    ...    ...     ...     ...     ...     ...   ...
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 688396   华润微  101  200.0      1    0.73     0.0     NaN     NaN False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 688472   阿特斯  101  200.0      1    0.73     0.0     NaN     NaN False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 688506  百利天恒  101    0.0      2     NaN     NaN     0.0     0.0 False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 688521  芯原股份  101  200.0      1    0.73     0.0     NaN     NaN False
+510300 2026-10-29 900000.0 3744291.76 104407.76 100153.76 688981  中芯国际  101  300.0      1    0.73     0.0     NaN     NaN False
+```
+
+(fund_etf_holdings_tx)=
+### ETF 证券篮子市值占比-腾讯
+
+接口：fund_etf_holdings_tx
+
+目标地址：https://gu.qq.com/
+
+描述：使用沪深交易所最新申赎清单的证券数量、腾讯最新行情和人民币汇率，估算申赎篮子证券市值占比
+
+限量：单次返回指定 ETF 的完整证券篮子，按市值占比降序排列；支持腾讯行情覆盖的沪深北港美股票
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| symbol | str | symbol="510300"；沪市 5 开头或深市 15 开头的六位 ETF 代码 |
+
+输出参数
+
+| 名称 | 类型 | 描述 |
+|------|------|------|
+| 证券代码 | str | 清单中的证券代码 |
+| 证券简称 | str | 清单中的名称 |
+| 市场代码 | str | 101 沪市、102 深市、103 港市、104 或 106 北市、9999 境外 |
+| 证券数量 | float64 | 每个最小申赎单位对应的证券数量 |
+| 币种 | str | CNY 人民币、HKD 港币、USD 美元 |
+| 最新价 | float64 | 腾讯最新价；单位：原币 |
+| 人民币汇率 | float64 | 一单位原币折合人民币金额 |
+| 市值 | float64 | 单位：人民币元 |
+| 估值方式 | str | 行情或现金替代 |
+| 市值占比 | float64 | 占证券篮子总市值的百分比；2.23 表示 2.23% |
+
+市值按证券数量乘以最新价及人民币汇率计算，占比以全部证券人民币市值之和为分母。必须现金替代的证券使用清单中的申购替代金额，估值方式标为现金替代。深市 159900 申赎现金项目由 fund_etf_pcf 返回；篮子证券参与市值计算。零数量证券保留，市值为零。按行情估值所需的价格或汇率缺失时抛出 DataParsingError。清单日期与各市场行情时间分别遵循数据源更新，结果用于观察申赎篮子的证券分布。
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_etf_holdings_tx_df = ak.fund_etf_holdings_tx(symbol="510300")
+print(fund_etf_holdings_tx_df)
+```
+
+数据示例
+
+```
+  证券代码 证券简称 市场代码   证券数量  币种     最新价  人民币汇率       市值 估值方式     市值占比
+600519 贵州茅台  101  100.0 CNY 1354.00    1.0 135400.0   行情 3.749548
+300308 中际旭创  102  200.0 CNY  582.05    1.0 116410.0   行情 3.223670
+300750 宁德时代  102  400.0 CNY  229.07    1.0  91628.0   行情 2.537397
+601318 中国平安  101 1700.0 CNY   53.20    1.0  90440.0   行情 2.504499
+600036 招商银行  101 2000.0 CNY   42.94    1.0  85880.0   行情 2.378221
+   ...  ...  ...    ...  ..     ...    ...      ...  ...      ...
+688082 盛美上海  101    0.0 CNY     NaN    1.0      0.0 现金替代 0.000000
+688111 金山办公  101    0.0 CNY     NaN    1.0      0.0 现金替代 0.000000
+688183 生益电子  101    0.0 CNY     NaN    1.0      0.0 现金替代 0.000000
+688256  寒武纪  101    0.0 CNY     NaN    1.0      0.0 现金替代 0.000000
+688506 百利天恒  101    0.0 CNY     NaN    1.0      0.0 现金替代 0.000000
+```
+
 ## 基金净值
 
+(fund_open_nav_em)=
 ### 开放式基金-实时数据
 
-接口：fund_open_fund_daily_em
+接口：fund_open_nav_em
 
 目标地址：http://fund.eastmoney.com/fund.html#os_0;isall_0;ft_;pt_1
 
@@ -1362,12 +1506,12 @@ print(fund_etf_hist_sina_df)
 |-----------|-------|---------|
 | 基金代码      | str   | -       |
 | 基金简称      | str   | -       |
-| 单位净值      | float | 随时间变动   |
-| 累计净值      | float | 随时间变动   |
-| 前交易日-单位净值 | float | 随时间变动   |
-| 前交易日-累计净值 | float | 随时间变动   |
-| 日增长值      | float | -       |
-| 日增长率      | float | -       |
+| 单位净值      | float64 | 随时间变动   |
+| 累计净值      | float64 | 随时间变动   |
+| 前交易日-单位净值 | float64 | 随时间变动   |
+| 前交易日-累计净值 | float64 | 随时间变动   |
+| 日增长值      | float64 | -       |
+| 日增长率      | float64 | -       |
 | 申购状态      | str   | -       |
 | 赎回状态      | str   | -       |
 | 手续费       | str   | 注意单位：% |
@@ -1377,8 +1521,8 @@ print(fund_etf_hist_sina_df)
 ```python
 import akshare as ak
 
-fund_open_fund_daily_em_df = ak.fund_open_fund_daily_em()
-print(fund_open_fund_daily_em_df)
+fund_open_nav_em_df = ak.fund_open_nav_em()
+print(fund_open_nav_em_df)
 ```
 
 数据示例
@@ -1398,6 +1542,7 @@ print(fund_open_fund_daily_em_df)
 10009  010650       易方达创新未来18个月封闭混合B                  ...   封闭期  开放赎回
 ```
 
+(fund_open_fund_info_em)=
 ### 开放式基金-历史数据
 
 接口：fund_open_fund_info_em
@@ -1412,7 +1557,7 @@ print(fund_open_fund_daily_em_df)
 
 | 名称        | 类型  | 描述                                                                                             |
 |-----------|-----|------------------------------------------------------------------------------------------------|
-| symbol    | str | symbol="710001"；需要基金代码，可以通过调用 **ak.fund_open_fund_daily_em()** 获取                            |
+| symbol    | str | symbol="710001"；需要基金代码，可以通过调用 **ak.fund_open_nav_em()** 获取                            |
 | indicator | str | indicator="单位净值走势"；参见 **fund_open_fund_info_em** 参数一览表                                       |
 | period    | str | period="成立来"；该参数只对 `累计收益率走势` 有效，choice of {"1月", "3月", "6月", "1年", "3年", "5年", "今年来", "成立来"} |
 
@@ -1604,11 +1749,11 @@ print(fund_open_fund_info_em_df)
 
 | 名称    | 类型     | 描述  |
 |-------|--------|-----|
-| 年份    | object | -   |
-| 权益登记日 | object | -   |
-| 除息日   | object | -   |
-| 每份分红  | object | -   |
-| 分红发放日 | object | -   |
+| 年份    | str    | -   |
+| 权益登记日 | str    | -   |
+| 除息日   | str    | -   |
+| 每份分红  | str    | -   |
+| 分红发放日 | str    | -   |
 
 接口示例-分红送配详情
 
@@ -1635,10 +1780,10 @@ print(fund_open_fund_info_em_df)
 
 | 名称     | 类型     | 描述  |
 |--------|--------|-----|
-| 年份     | object | -   |
-| 拆分折算日  | object | -   |
-| 拆分类型   | object | -   |
-| 拆分折算比例 | object | -   |
+| 年份     | str    | -   |
+| 拆分折算日  | str    | -   |
+| 拆分类型   | str    | -   |
+| 拆分折算比例 | str    | -   |
 
 接口示例-拆分详情
 
@@ -1664,9 +1809,10 @@ print(fund_open_fund_info_em_df)
 8  2015年  2015-12-15  份额折算  1:1.0180
 ```
 
+(fund_money_yield_em)=
 ### 货币型基金-实时数据
 
-接口：fund_money_fund_daily_em
+接口：fund_money_yield_em
 
 目标地址：http://fund.eastmoney.com/HBJJ_pjsyl.html
 
@@ -1686,12 +1832,12 @@ print(fund_open_fund_info_em_df)
 |-------------|-------|-----|
 | 基金代码        | str   | -   |
 | 基金简称        | str   | -   |
-| 当前交易日-万份收益  | float | -   |
-| 当前交易日-7日年化% | float | -   |
-| 当前交易日-单位净值  | float | -   |
-| 前一交易日-万份收益  | float | -   |
-| 前一交易日-7日年化% | float | -   |
-| 前一交易日-单位净值  | float | -   |
+| 当前交易日-万份收益  | float64 | -   |
+| 当前交易日-7日年化% | float64 | -   |
+| 当前交易日-单位净值  | float64 | -   |
+| 前一交易日-万份收益  | float64 | -   |
+| 前一交易日-7日年化% | float64 | -   |
+| 前一交易日-单位净值  | float64 | -   |
 | 日涨幅         | str   | -   |
 | 成立日期        | str   | -   |
 | 基金经理        | str   | -   |
@@ -1703,8 +1849,8 @@ print(fund_open_fund_info_em_df)
 ```python
 import akshare as ak
 
-fund_money_fund_daily_em_df = ak.fund_money_fund_daily_em()
-print(fund_money_fund_daily_em_df)
+fund_money_yield_em_df = ak.fund_money_yield_em()
+print(fund_money_yield_em_df)
 ```
 
 数据示例
@@ -1724,9 +1870,10 @@ print(fund_money_fund_daily_em_df)
 452  519507       万家货币B        ---         ---  ...  2013-08-15    郅元  0费率   购买
 ```
 
+(fund_money_yield_hist_em)=
 ### 货币型基金-历史数据
 
-接口：fund_money_fund_info_em
+接口：fund_money_yield_hist_em
 
 目标地址：https://fundf10.eastmoney.com/jjjz_000009.html
 
@@ -1740,7 +1887,7 @@ print(fund_money_fund_daily_em_df)
 
 | 名称     | 类型  | 描述                                                                   |
 |--------|-----|----------------------------------------------------------------------|
-| symbol | str | symbol="000009"；需要基金代码，可以通过调用 **ak.fund_money_fund_daily_em()** 获取 |
+| symbol | str | symbol="000009"；需要基金代码，可以通过调用 **ak.fund_money_yield_em()** 获取 |
 
 输出参数
 
@@ -1749,16 +1896,16 @@ print(fund_money_fund_daily_em_df)
 | 净值日期    | object  | -  |
 | 每万份收益   | float64 | -  |
 | 7日年化收益率 | float64 | -  |
-| 申购状态    | object  | -  |
-| 赎回状态    | object  | -  |
+| 申购状态    | str     | -  |
+| 赎回状态    | str     | -  |
 
 接口示例
 
 ```python
 import akshare as ak
 
-fund_money_fund_info_em_df = ak.fund_money_fund_info_em(symbol="000009")
-print(fund_money_fund_info_em_df)
+fund_money_yield_hist_em_df = ak.fund_money_yield_hist_em(symbol="000009")
+print(fund_money_yield_hist_em_df)
 ```
 
 数据示例
@@ -1779,65 +1926,10 @@ print(fund_money_fund_info_em_df)
 [4192 rows x 5 columns]
 ```
 
-### 理财型基金-实时数据
-
-接口：fund_financial_fund_daily_em
-
-目标地址：http://fund.eastmoney.com/lcjj.html#1_1__0__ljjz,desc_1_os1
-
-描述：东方财富网-天天基金网-基金数据-理财型基金-实时数据，此接口数据每个交易日 **16:00～23:00** 更新
-
-限量：该接口由于目标网站未更新数据，暂时不能返回数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称          | 类型    | 描述  |
-|-------------|-------|-----|
-| 序号          | int   | -   |
-| 基金代码        | str   | -   |
-| 基金简称        | str   | -   |
-| 上一期年化收益率    | float | -   |
-| 当前交易日-万份收益  | float | -   |
-| 当前交易日-7日年华  | float | -   |
-| 前一个交易日-万份收益 | float | -   |
-| 前一个交易日-7日年华 | float | -   |
-| 封闭期         | float | -   |
-| 申购状态        | str   | -   |
-
-接口示例
-
-```python
-import akshare as ak
-
-fund_financial_fund_daily_em_df = ak.fund_financial_fund_daily_em()
-print(fund_financial_fund_daily_em_df)
-```
-
-数据示例
-
-```
-   序号 基金代码   基金简称  上一期年化收益率  ... 前一个交易日-万份收益 前一个交易日-7日年华  封闭期 申购状态
-0   1  000134     信诚理财28日盈A   2.1010  ...      0.4548      1.8150  28天  限大额
-1   2  090021      大成月添利债券A   4.7470  ...      0.5243      1.8540  1个月  限大额
-2   3  110051   易方达月月利理财债券B   2.4040  ...      0.6606      2.2450  1个月  限大额
-3   4  070035    嘉实理财宝7天债券A   1.8310  ...      0.4871      1.8310   7天  限大额
-4   5  660016     农银7天理财债券A   1.6780  ...      0.4567      1.6780   7天  限大额
-5   6  000791   银华双月定期理财债券A           ...      0.6134      2.2390  2个月  限大额
-6   7  001057    华夏理财30天债券A   3.0650  ...      0.6477      2.2020  1个月  限大额
-7   8  110050   易方达月月利理财债券A   2.1140  ...      0.5813      1.9560  1个月  限大额
-8   9  090023  大成月月盈短期理财债券A  22.2030  ...      0.4640      1.7510  1个月  限大额
-9  10  000322    农银14天理财债券A           ...      0.4592      1.6080  14天  限大额
-```
-
+(fund_financial_nav_hist_em)=
 ### 理财型基金-历史数据
 
-接口：fund_financial_fund_info_em
+接口：fund_financial_nav_hist_em
 
 目标地址：http://fundf10.eastmoney.com/jjjz_000791.html
 
@@ -1849,7 +1941,7 @@ print(fund_financial_fund_daily_em_df)
 
 | 名称     | 类型  | 描述                                                                     |
 |--------|-----|------------------------------------------------------------------------|
-| symbol | str | symbol="000134"；基金代码，可以通过调用 **ak.fund_financial_fund_daily_em()** 获取 |
+| symbol | str | symbol="000134"；基金代码，可以通过调用 **ak.fund_name_em()** 获取 |
 
 输出参数
 
@@ -1859,17 +1951,17 @@ print(fund_financial_fund_daily_em_df)
 | 单位净值 | float64 | -       |
 | 累计净值 | float64 | -       |
 | 日增长率 | float64 | -       |
-| 申购状态 | object  | -       |
-| 赎回状态 | object  | -       |
-| 分红送配 | object  | 注意单位：% |
+| 申购状态 | str     | -       |
+| 赎回状态 | str     | -       |
+| 分红送配 | str     | 注意单位：% |
 
 接口示例
 
 ```python
 import akshare as ak
 
-fund_financial_fund_info_em_df = ak.fund_financial_fund_info_em(symbol="000134")
-print(fund_financial_fund_info_em_df)
+fund_financial_nav_hist_em_df = ak.fund_financial_nav_hist_em(symbol="000134")
+print(fund_financial_nav_hist_em_df)
 ```
 
 数据示例
@@ -1889,9 +1981,10 @@ print(fund_financial_fund_info_em_df)
 667  2023-03-22  1.0303  1.0963  0.00  限制大额申购  开放赎回
 ```
 
+(fund_graded_nav_em)=
 ### 分级基金-实时数据
 
-接口：fund_graded_fund_daily_em
+接口：fund_graded_nav_em
 
 目标地址：http://fund.eastmoney.com/fjjj.html#1_1__0__zdf,desc_1
 
@@ -1911,12 +2004,12 @@ print(fund_financial_fund_info_em_df)
 |-----------|-------|---------|
 | 基金代码      | str   | -       |
 | 基金简称      | str   | -       |
-| 单位净值      | float | -       |
-| 累计净值      | float | -       |
-| 前交易日-单位净值 | float | -       |
-| 前交易日-累计净值 | float | -       |
-| 日增长值      | float | -       |
-| 日增长率      | float | 注意单位：% |
+| 单位净值      | float64 | -       |
+| 累计净值      | float64 | -       |
+| 前交易日-单位净值 | float64 | -       |
+| 前交易日-累计净值 | float64 | -       |
+| 日增长值      | float64 | -       |
+| 日增长率      | float64 | 注意单位：% |
 | 市价        | str   | -       |
 | 折价率       | str   | -       |
 | 手续费       | str   | -       |
@@ -1926,8 +2019,8 @@ print(fund_financial_fund_info_em_df)
 ```python
 import akshare as ak
 
-fund_graded_fund_daily_em_df = ak.fund_graded_fund_daily_em()
-print(fund_graded_fund_daily_em_df)
+fund_graded_nav_em_df = ak.fund_graded_nav_em()
+print(fund_graded_nav_em_df)
 ```
 
 数据示例
@@ -1947,9 +2040,10 @@ print(fund_graded_fund_daily_em_df)
 345  161825       银华中证800分级                  ...                         1.20%
 ```
 
+(fund_graded_nav_hist_em)=
 ### 分级基金-历史数据
 
-接口：fund_graded_fund_info_em
+接口：fund_graded_nav_hist_em
 
 目标地址：http://fundf10.eastmoney.com/jjjz_004186.html
 
@@ -1961,16 +2055,16 @@ print(fund_graded_fund_daily_em_df)
 
 | 名称     | 类型  | 描述                                                                    |
 |--------|-----|-----------------------------------------------------------------------|
-| symbol | str | symbol="150232"；需要基金代码，可以通过调用 **ak.fund_graded_fund_daily_em()** 获取 |
+| symbol | str | symbol="150232"；需要基金代码，可以通过调用 **ak.fund_graded_nav_em()** 获取 |
 
 输出参数
 
 | 名称   | 类型    | 描述                                                                       |
 |------|-------|--------------------------------------------------------------------------|
 | 净值日期 | str   | -                                                                        |
-| 单位净值 | float | -                                                                        |
-| 累计净值 | float | -                                                                        |
-| 日增长率 | float | 注意单位：%；日增长率为空原因如下：1. 非交易日净值不参与日增长率计算（灰色数据行）. 2. 上一交易日净值未披露，日增长率无法计算。 |
+| 单位净值 | float64 | -                                                                        |
+| 累计净值 | float64 | -                                                                        |
+| 日增长率 | float64 | 注意单位：%；日增长率为空原因如下：1. 非交易日净值不参与日增长率计算（灰色数据行）. 2. 上一交易日净值未披露，日增长率无法计算。 |
 | 申购状态 | str   | -                                                                        |
 | 赎回状态 | str   | -                                                                        |
 
@@ -1979,8 +2073,8 @@ print(fund_graded_fund_daily_em_df)
 ```python
 import akshare as ak
 
-fund_graded_fund_info_em_df = ak.fund_graded_fund_info_em(symbol="150232")
-print(fund_graded_fund_info_em_df)
+fund_graded_nav_hist_em_df = ak.fund_graded_nav_hist_em(symbol="150232")
+print(fund_graded_nav_hist_em_df)
 ```
 
 数据示例
@@ -2001,9 +2095,10 @@ print(fund_graded_fund_info_em_df)
 [1343 rows x 6 columns]
 ```
 
+(fund_exchange_nav_em)=
 ### 场内交易基金-实时数据
 
-接口：fund_etf_fund_daily_em
+接口：fund_exchange_nav_em
 
 目标地址：http://fund.eastmoney.com/cnjy_dwjz.html
 
@@ -2021,25 +2116,25 @@ print(fund_graded_fund_info_em_df)
 
 | 名称          | 类型      | 描述            |
 |-------------|---------|---------------|
-| 基金代码        | object  | -             |
-| 基金简称        | object  | -             |
+| 基金代码        | str     | -             |
+| 基金简称        | str     | -             |
 | 类型          | float64 | -             |
 | 当前交易日-单位净值  | float64 | 会返回具体的日期值作为字段 |
 | 当前交易日-累计净值  | float64 | 会返回具体的日期值作为字段 |
 | 前一个交易日-单位净值 | float64 | 会返回具体的日期值作为字段 |
 | 前一个交易日-累计净值 | float64 | 会返回具体的日期值作为字段 |
 | 增长值         | float64 | -             |
-| 增长率         | object  | -             |
-| 市价          | object  | -             |
-| 折价率         | object  | -             |
+| 增长率         | str     | -             |
+| 市价          | str     | -             |
+| 折价率         | str     | -             |
 
 接口示例
 
 ```python
 import akshare as ak
 
-fund_etf_fund_daily_em_df = ak.fund_etf_fund_daily_em()
-print(fund_etf_fund_daily_em_df)
+fund_exchange_nav_em_df = ak.fund_exchange_nav_em()
+print(fund_exchange_nav_em_df)
 ```
 
 数据示例
@@ -2059,9 +2154,10 @@ print(fund_etf_fund_daily_em_df)
 478  515790  华泰柏瑞中证光伏产业ETF行情  ETF-场内  ...     ---     ---     ---
 ```
 
+(fund_exchange_nav_hist_em)=
 ### 场内交易基金-历史数据
 
-接口：fund_etf_fund_info_em
+接口：fund_exchange_nav_hist_em
 
 目标地址：http://fundf10.eastmoney.com/jjjz_004186.html
 
@@ -2073,7 +2169,7 @@ print(fund_etf_fund_daily_em_df)
 
 | 名称         | 类型  | 描述                                                             |
 |------------|-----|----------------------------------------------------------------|
-| fund       | str | fund="511280"；基金代码，可以通过调用 **ak.fund_etf_fund_daily_em()** 获取 |
+| fund       | str | fund="511280"；基金代码，可以通过调用 **ak.fund_exchange_nav_em()** 获取 |
 | start_date | str | start_date="20000101"；开始时间                                    |
 | end_date   | str | end_date="20500101"；结束时间                                      |
 
@@ -2085,16 +2181,16 @@ print(fund_etf_fund_daily_em_df)
 | 单位净值 | float64 | -       |
 | 累计净值 | float64 | -       |
 | 日增长率 | float64 | 注意单位：% |
-| 申购状态 | object  | -       |
-| 赎回状态 | object  | -       |
+| 申购状态 | str     | -       |
+| 赎回状态 | str     | -       |
 
 接口示例
 
 ```python
 import akshare as ak
 
-fund_etf_fund_info_em_df = ak.fund_etf_fund_info_em(fund="511280", start_date="20000101", end_date="20500101")
-print(fund_etf_fund_info_em_df)
+fund_exchange_nav_hist_em_df = ak.fund_exchange_nav_hist_em(fund="511280", start_date="20000101", end_date="20500101")
+print(fund_exchange_nav_hist_em_df)
 ```
 
 数据示例
@@ -2115,6 +2211,7 @@ print(fund_etf_fund_info_em_df)
 [784 rows x 6 columns]
 ```
 
+(fund_hk_fund_hist_em)=
 ### 香港基金-历史数据
 
 接口：fund_hk_fund_hist_em
@@ -2129,80 +2226,89 @@ print(fund_etf_fund_info_em_df)
 
 | 名称     | 类型  | 描述                                                            |
 |--------|-----|---------------------------------------------------------------|
-| code   | str | code="1002200683"；香港基金代码，可以通过调用 **ak.fund_em_hk_rank()** 获取 |
-| symbol | str | symbol="历史净值明细"; choice of {"历史净值明细", "分红送配详情"}               |
+| symbol   | str | symbol="1002200683"；香港基金代码，可以通过调用 **ak.fund_hk_rank_em()** 获取 |
+| indicator | str | indicator="历史净值明细"; choice of {"历史净值明细", "分红送配详情"}               |
 
 输出参数-历史净值明细
 
 | 名称   | 类型      | 描述      |
 |------|---------|---------|
-| 净值日期 | object  | -       |
+| 净值日期 | str     | -       |
 | 单位净值 | float64 | -       |
 | 日增长值 | float64 | -       |
 | 日增长率 | float64 | 注意单位：% |
-| 单位   | object  | -       |
+| 单位   | str     | -       |
 
 接口示例-历史净值明细
 
 ```python
 import akshare as ak
 
-fund_hk_fund_hist_em_df = ak.fund_hk_fund_hist_em(code='1002200683', symbol="历史净值明细")
+fund_hk_fund_hist_em_df = ak.fund_hk_fund_hist_em(symbol='1002200683', indicator="历史净值明细")
 print(fund_hk_fund_hist_em_df)
 ```
 
 数据示例-历史净值明细
 
 ```
-     净值日期     单位净值    日增长值    日增长率 单位
-0    2021-01-19  10.0056 -0.0583 -0.5793  元
-1    2021-01-18  10.0639  0.0620  0.6199  元
-2    2021-01-15  10.0019 -0.0074 -0.0739  元
-3    2021-01-14  10.0093  0.0444  0.4456  元
-4    2021-01-13   9.9649 -0.0026 -0.0261  元
-..          ...      ...     ...     ... ..
-165  2020-05-14  10.0774  0.0214  0.2128  元
-166  2020-05-13  10.0560  0.0210  0.2093  元
-167  2020-05-12  10.0350  0.0350  0.3500  元
-168  2020-05-11  10.0000  0.0000  0.0000  元
-169  2020-05-08  10.0000                  元
+           净值日期    单位净值    日增长值    日增长率 单位
+0    2026-11-03  4.5211  0.0120  0.2661  元
+1    2026-11-02  4.5091 -0.0026 -0.0576  元
+2    2026-10-30  4.5117 -0.0037 -0.0814  元
+3    2026-10-29  4.5448 -0.0004 -0.0088  元
+4    2026-10-28  4.5452  0.0073  0.1609  元
+..          ...     ...     ...     ... ..
+995  2022-08-04  5.9004 -0.0183 -0.3092  元
+996  2022-08-03  5.9187 -0.0237 -0.3988  元
+997  2022-08-02  5.9424 -0.0275 -0.4606  元
+998  2022-08-01  5.9699  0.1004  1.7105  元
+999  2022-07-29  5.8695  0.0047  0.0793  元
+
+[1000 rows x 5 columns]
 ```
 
 输出参数-分红送配详情
 
 | 名称    | 类型      | 描述  |
 |-------|---------|-----|
-| 年份    | object  | -   |
-| 权益登记日 | object  | -   |
-| 除息日   | object  | -   |
-| 分红发放日 | object  | -   |
+| 年份    | str     | -   |
+| 权益登记日 | str     | -   |
+| 除息日   | str     | -   |
+| 分红发放日 | str     | -   |
 | 分红金额  | float64 | -   |
-| 单位    | object  | -   |
+| 单位    | str     | -   |
 
 接口示例-分红送配详情
 
 ```python
 import akshare as ak
 
-fund_hk_fund_hist_em_df = ak.fund_hk_fund_hist_em(code='1002200683', symbol="分红送配详情")
+fund_hk_fund_hist_em_df = ak.fund_hk_fund_hist_em(symbol='1002200683', indicator="分红送配详情")
 print(fund_hk_fund_hist_em_df)
 ```
 
 数据示例-分红送配详情
 
 ```
-     年份权益登记日         除息日    分红发放日    分红金额 单位
-0  2020              2020-12-31              0.0522  元
-1  2020  2020-11-30  2020-11-30  2020-12-14  0.0552  元
-2  2020  2020-10-30  2020-10-30  2020-11-13  0.0573  元
-3  2020  2020-09-30  2020-09-30  2020-10-16  0.0527  元
-4  2020  2020-08-31  2020-08-31  2020-09-14  0.0545  元
-5  2020  2020-07-31  2020-07-31  2020-08-14  0.0593  元
-6  2020  2020-06-30  2020-06-30  2020-07-15  0.0669  元
+      年份       权益登记日         除息日       分红发放日    分红金额 单位
+0   2026              2026-10-30              0.0294  元
+1   2026  2026-09-30  2026-09-30  2026-10-16  0.0301  元
+2   2026  2026-08-31  2026-08-31  2026-09-14  0.0305  元
+3   2026  2026-07-31  2026-07-31  2026-08-14  0.0307  元
+4   2026  2026-06-30  2026-06-30  2026-07-15  0.0288  元
+..   ...         ...         ...         ...     ... ..
+72  2020  2020-10-30  2020-10-30  2020-11-13  0.0573  元
+73  2020  2020-09-30  2020-09-30  2020-10-16  0.0527  元
+74  2020  2020-08-31  2020-08-31  2020-09-14  0.0545  元
+75  2020  2020-07-31  2020-07-31  2020-08-14  0.0593  元
+76  2020  2020-06-30  2020-06-30  2020-07-15  0.0669  元
+
+[77 rows x 6 columns]
 ```
 
 ## 分红送配
 
+(fund_etf_dividend_sina)=
 ### 基金累计分红
 
 接口：fund_etf_dividend_sina
@@ -2258,6 +2364,7 @@ print(fund_etf_dividend_sina_df)
 16 2024-12-02  0.717
 ```
 
+(fund_fh_em)=
 ### 基金分红
 
 接口：fund_fh_em
@@ -2273,7 +2380,7 @@ print(fund_etf_dividend_sina_df)
 | 名称   | 类型  | 描述                                                                                                                                                                                                                                                                                                                           |
 |------|-----|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | year | str | year="2025"；最早支持 1999 年                                                                                                                                                                                                                                                                                                     |
-| typ  | str | typ=""；空串表示全部；choice of {"指数型-其他", "指数型-海外股票", "指数型-固收", "指数型-股票", "债券型-中短债", "债券型-长债", "债券型-理财", "债券型-混合债", "债券型-混合一级", "债券型-混合二级", "货币型-普通货币", "货币型-浮动净值", "混合型-平衡", "混合型-偏债", "混合型-偏股", "混合型-灵活", "混合型-绝对收益", "股票型", "REITs", "Reits", "QDII-商品", "QDII-普通股票", "QDII-混合债", "QDII-混合偏股", "QDII-纯债", "QDII-REITs", "FOF"} |
+| fund_type  | str | fund_type=""；空串表示全部；choice of {"指数型-其他", "指数型-海外股票", "指数型-固收", "指数型-股票", "债券型-中短债", "债券型-长债", "债券型-理财", "债券型-混合债", "债券型-混合一级", "债券型-混合二级", "货币型-普通货币", "货币型-浮动净值", "混合型-平衡", "混合型-偏债", "混合型-偏股", "混合型-灵活", "混合型-绝对收益", "股票型", "REITs", "Reits", "QDII-商品", "QDII-普通股票", "QDII-混合债", "QDII-混合偏股", "QDII-纯债", "QDII-REITs", "FOF"} |
 | rank | str | rank="BZDM"；排序字段；choice of {"BZDM", "ABBNAME", "DJR", "FSRQ", "FHFCZ", "FFR"}; "BZDM": 基金代码，"ABBNAME": 基金简称，"DJR": 权益登记日，"FSRQ": 除息日期，"FHFCZ": 分红（元/份），"FFR": 分红发放日                                                                                                                                                   |
 | sort | str | sort="asc"；排序方式；choice of {"asc", "desc"}                                                                                                                                                                                                                                                                                  |
 | page | int | page=-1；请求第page页数据；-1 表示全部页面                                                                                                                                                                                                                                                                                               |
@@ -2282,8 +2389,8 @@ print(fund_etf_dividend_sina_df)
 | 名称    | 类型      | 描述        |
 |-------|---------|-----------|
 | 序号    | int64   | -         |
-| 基金代码  | object  | -         |
-| 基金简称  | object  | -         |
+| 基金代码  | str     | -         |
+| 基金简称  | str     | -         |
 | 权益登记日 | object  | -         |
 | 除息日期  | object  | -         |
 | 分红    | float64 | 注意单位：元/份 |
@@ -2316,6 +2423,7 @@ print(fund_fh_em_df)
 [6454 rows x 7 columns]
 ```
 
+(fund_cf_em)=
 ### 基金拆分
 
 接口：fund_cf_em
@@ -2331,7 +2439,7 @@ print(fund_fh_em_df)
 | 名称   | 类型  | 描述                                                                                                                                                                                                                             |
 |------|-----|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | year | str | year="2025"；最早支持 2005 年                                                                                                                                                                                                       |
-| typ  | str | typ=""；空串表示全部；choice of {"", "指数型-其他", "指数型-海外股票", "指数型-固收", "指数型-股票", "债券型-中短债", "债券型-长债", "债券型-可转债", "债券型-混合债", "债券型-混合一级", "债券型-混合二级", "商品（不含QDII）", "货币型", "混合型-平衡", "混合型-偏债", "混合型-偏股", "混合型-灵活", "股票型", "QDII", "FOF"} |
+| fund_type  | str | fund_type=""；空串表示全部；choice of {"", "指数型-其他", "指数型-海外股票", "指数型-固收", "指数型-股票", "债券型-中短债", "债券型-长债", "债券型-可转债", "债券型-混合债", "债券型-混合一级", "债券型-混合二级", "商品（不含QDII）", "货币型", "混合型-平衡", "混合型-偏债", "混合型-偏股", "混合型-灵活", "股票型", "QDII", "FOF"} |
 | rank | str | rank="FSRQ"；排序字段；choice of {"BZDM", "ABBNAME", "FSRQ", "FHFCZ"}; "BZDM": 基金代码，"ABBNAME": 基金简称，"FSRQ": 拆分折算日，"FHFCZ": 拆分折算（每份）                                                                                             |
 | sort | str | sort="desc"; choice of {"asc", "desc"}                                                                                                                                                                                         |
 | page | int | page=-1；请求第page页数据；-1 表示全部页面                                                                                                                                                                                                 |
@@ -2341,10 +2449,10 @@ print(fund_fh_em_df)
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
 | 序号    | int64   | -        |
-| 基金代码  | object  | -        |
-| 基金简称  | object  | -        |
+| 基金代码  | str     | -        |
+| 基金简称  | str     | -        |
 | 拆分折算日 | object  | -        |
-| 拆分类型  | object  | -        |
+| 拆分类型  | str     | -        |
 | 拆分折算  | float64 | 注意单位：每份 |
 
 接口示例
@@ -2374,6 +2482,7 @@ print(fund_cf_em_df)
 [82 rows x 6 columns]
 ```
 
+(fund_fh_rank_em)=
 ### 基金分红排行
 
 接口：fund_fh_rank_em
@@ -2395,8 +2504,8 @@ print(fund_cf_em_df)
 | 名称   | 类型      | 描述        |
 |------|---------|-----------|
 | 序号   | int64   | -         |
-| 基金代码 | object  | -         |
-| 基金简称 | object  | -         |
+| 基金代码 | str     | -         |
+| 基金简称 | str     | -         |
 | 累计分红 | float64 | 注意单位：元/份 |
 | 累计次数 | int64   | -         |
 | 成立日期 | object  | -         |
@@ -2429,6 +2538,7 @@ print(fund_fh_rank_em_df)
 
 ## 基金排行
 
+(fund_open_fund_rank_em)=
 ### 开放式基金排行
 
 接口：fund_open_fund_rank_em
@@ -2450,8 +2560,8 @@ print(fund_fh_rank_em_df)
 | 名称   | 类型      | 描述      |
 |------|---------|---------|
 | 序号   | int64   | -       |
-| 基金代码 | object  | -       |
-| 基金简称 | object  | -       |
+| 基金代码 | str     | -       |
+| 基金简称 | str     | -       |
 | 日期   | object  | -       |
 | 单位净值 | float64 | -       |
 | 累计净值 | float64 | -       |
@@ -2466,7 +2576,7 @@ print(fund_fh_rank_em_df)
 | 今年来  | float64 | 注意单位：% |
 | 成立来  | float64 | 注意单位：% |
 | 自定义  | float64 | 注意单位：% |
-| 手续费  | object  | -       |
+| 手续费  | str     | -       |
 
 接口示例
 
@@ -2495,6 +2605,7 @@ print(fund_open_fund_rank_em_df)
 [15010 rows x 18 columns]
 ```
 
+(fund_exchange_rank_em)=
 ### 场内交易基金排行榜
 
 接口：fund_exchange_rank_em
@@ -2516,9 +2627,9 @@ print(fund_open_fund_rank_em_df)
 | 名称   | 类型      | 描述      |
 |------|---------|---------|
 | 序号   | int64   | -       |
-| 基金代码 | object  | -       |
-| 基金简称 | object  | -       |
-| 类型   | object  | -       |
+| 基金代码 | str     | -       |
+| 基金简称 | str     | -       |
+| 类型   | str     | -       |
 | 日期   | object  | -       |
 | 单位净值 | float64 | -       |
 | 累计净值 | float64 | -       |
@@ -2560,6 +2671,7 @@ print(fund_exchange_rank_em_df)
 [880 rows x 17 columns]
 ```
 
+(fund_money_rank_em)=
 ### 货币型基金排行
 
 接口：fund_money_rank_em
@@ -2581,8 +2693,8 @@ print(fund_exchange_rank_em_df)
 | 名称       | 类型      | 描述      |
 |----------|---------|---------|
 | 序号       | int64   | -       |
-| 基金代码     | object  | -       |
-| 基金简称     | object  | -       |
+| 基金代码     | str     | -       |
+| 基金简称     | str     | -       |
 | 日期       | object  | -       |
 | 万份收益     | float64 | 注意单位：% |
 | 年化收益率7日  | float64 | 注意单位：% |
@@ -2597,7 +2709,7 @@ print(fund_exchange_rank_em_df)
 | 近5年      | float64 | 注意单位：% |
 | 今年来      | float64 | 注意单位：% |
 | 成立来      | float64 | 注意单位：% |
-| 手续费      | object  | -       |
+| 手续费      | str     | -       |
 
 接口示例
 
@@ -2626,60 +2738,7 @@ print(fund_money_rank_em_df)
 [544 rows x 18 columns]
 ```
 
-### 理财基金排行
-
-接口：fund_lcx_rank_em
-
-目标地址：https://fund.eastmoney.com/data/lcxfundranking.html#t;c0;r;sSYL_Z;ddesc;pn50;f;os1;
-
-描述：东方财富网-数据中心-理财基金排行，每个交易日17点后更新，货币基金的单位净值均为 1.0000 元，最新一年期定存利率：1.50%
-
-限量：由于目标网站没有数据，该接口暂时未能返回数据
-
-输入参数
-
-| 名称  | 类型  | 描述  |
-|-----|-----|-----|
-| -   | -   | -   |
-
-输出参数
-
-| 名称       | 类型      | 描述      |
-|----------|---------|---------|
-| 序号       | int64   | -       |
-| 基金代码     | object  | -       |
-| 基金简称     | object  | -       |
-| 日期       | object  | -       |
-| 万份收益     | float64 | -       |
-| 年化收益率7日  | float64 | 注意单位：% |
-| 年化收益率14日 | float64 | 注意单位：% |
-| 年化收益率28日 | float64 | 注意单位：% |
-| 近1周      | float64 | 注意单位：% |
-| 近1月      | float64 | 注意单位：% |
-| 近3月      | float64 | 注意单位：% |
-| 近6月      | float64 | 注意单位：% |
-| 今年来      | float64 | 注意单位：% |
-| 成立来      | float64 | 注意单位：% |
-| 可购买      | float64 | 可购买     |
-| 手续费      | object  | -       |
-
-接口示例
-
-```python
-import akshare as ak
-
-fund_lcx_rank_em_df = ak.fund_lcx_rank_em()
-print(fund_lcx_rank_em_df)
-```
-
-数据示例
-
-```
-   序号    基金代码     基金简称          日期    万份收益  ...   近6月   今年来      成立来 可购买    手续费
-0   1  531014  建信双周理财B  2021-01-17   0.783  ...  1.12  0.14  36.6531   1  0.00%
-1   2  530014  建信双周理财A  2021-01-17  0.7035  ...  0.98  0.12   33.374   1  0.00%
-```
-
+(fund_hk_rank_em)=
 ### 香港基金排行
 
 接口：fund_hk_rank_em
@@ -2701,9 +2760,9 @@ print(fund_lcx_rank_em_df)
 | 名称     | 类型      | 描述                       |
 |--------|---------|--------------------------|
 | 序号     | int64   | -                        |
-| 基金代码   | object  | -                        |
-| 基金简称   | object  | -                        |
-| 币种     | object  | -                        |
+| 基金代码   | str     | -                        |
+| 基金简称   | str     | -                        |
+| 币种     | str     | -                        |
 | 日期     | object  | -                        |
 | 单位净值   | float64 | -                        |
 | 日增长率   | float64 | 注意单位：%                  |
@@ -2716,8 +2775,8 @@ print(fund_lcx_rank_em_df)
 | 近3年    | float64 | 注意单位：%                  |
 | 今年来    | float64 | 注意单位：%                  |
 | 成立来    | float64 | 注意单位：%                  |
-| 可购买    | object  | -                        |
-| 香港基金代码 | object  | 用于查询历史净值数据，通过该字段查询相关的数据 |
+| 可购买    | str     | -                        |
+| 香港基金代码 | str     | 用于查询历史净值数据，通过该字段查询相关的数据 |
 
 接口示例
 
@@ -2731,21 +2790,23 @@ print(fund_hk_rank_em_df)
 数据示例
 
 ```
-      序号    基金代码                       基金简称  ...      成立来   可购买      香港基金代码
-0      1  968077             东方汇理创新动力股票基金分派  ...   2.5000  不可购买  1002185388
-1      2  968062                 摩根太平洋科技人民币  ...  20.7000   可购买  1002075743
-2      3  968063                  摩根太平洋科技美元  ...  16.9000  不可购买  1002075744
-3      4  968075                百达策略收益累积CNY  ...  19.6950   可购买  1002185380
-4      5  968061               摩根太平洋科技人民币对冲  ...  16.9000   可购买  1002075741
-..   ...     ...                        ...  ...      ...   ...         ...
-107  108  968031              中银香港全天候香港股票基金  ... -46.5613  不可购买  1001402919
-108  109  968006                     行健宏扬中国  ... -17.9400   可购买  1000595430
-109  110  968058  博时-安本标准精选新兴市场债券基金PRC类别A美元  ...      NaN  不可购买  1002059492
-110  111  968060  博时-安本标准精选新兴市场债券基金PRC类别I美元  ...      NaN  不可购买  1002059495
-111  112  968153                 南方东英精选美元债券  ...   1.6000  不可购买  1003656354
-[112 rows x 18 columns]
+      序号    基金代码                      基金简称  ...       成立来   可购买      香港基金代码
+0      1  968008              恒生中国企业指数(港币)  ...   11.7419  不可购买  1000621096
+1      2  968063                 摩根太平洋科技美元  ...  111.1000  不可购买  1002075744
+2      3  968061              摩根太平洋科技人民币对冲  ...   96.5000   可购买  1002075741
+3      4  968046                  摩根亚洲股息美元  ...   85.0000  不可购买  1001766167
+4      5  968047                摩根亚洲股息美元派息  ...   84.9532   可购买  1001766168
+..   ...     ...                       ...  ...       ...   ...         ...
+186  187  968193               弘收高收益债券美元派息  ...    0.0000  不可购买  1004420025
+187  188  968191        弘收高收益债券人民币派息(美元风险)  ...    0.0000  不可购买  1004420018
+188  189  968192              弘收高收益债券人民币派息  ...    0.0000  不可购买  1004420022
+189  190  968194             弘收高收益债券美元对冲派息  ...    0.0000  不可购买  1004420027
+190  191  968233  易方达(香港)中国股票股息基金人民币M类(累积)  ...   -2.7900   可购买  1004914048
+
+[191 rows x 18 columns]
 ```
 
+(fund_individual_achievement_xq)=
 ## 基金业绩-雪球
 
 接口：fund_individual_achievement_xq
@@ -2761,17 +2822,16 @@ print(fund_hk_rank_em_df)
 | 名称      | 类型    | 描述                      |
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称       | 类型      | 描述      |
 |----------|---------|---------|
-| 业绩类型     | object  | -       |
-| 周期       | object  | -       |
+| 业绩类型     | str     | -       |
+| 周期       | str     | -       |
 | 本产品区间收益  | float64 | 注意单位：% |
 | 本产品最大回撒  | float64 | 注意单位：% |
-| 周期收益同类排名 | object  | -       |
+| 周期收益同类排名 | str     | -       |
 
 接口示例
 
@@ -2818,6 +2878,7 @@ print(fund_individual_achievement_xq_df)
 29  阶段业绩   近5年   -3.250474    48.55  2300/2414
 ```
 
+(fund_value_estimation_em)=
 ## 净值估算
 
 接口：fund_value_estimation_em
@@ -2843,9 +2904,9 @@ print(fund_individual_achievement_xq_df)
 | 序号             | str   | -   |
 | 基金代码           | str   | -   |
 | 基金名称           | str   | -   |
-| 交易日-估算数据-估算值   | float | -   |
+| 交易日-估算数据-估算值   | float64 | -   |
 | 交易日-估算数据-估算增长率 | str   | -   |
-| 交易日-公布数据-单位净值  | float | -   |
+| 交易日-公布数据-单位净值  | float64 | -   |
 | 交易日-公布数据-日增长率  | str   | -   |
 | 估算偏差           | str   | -   |
 | 交易日-单位净值       | str   | -   |
@@ -2876,6 +2937,7 @@ print(fund_value_estimation_em_df)
 4850  4851  011059  ...     ---             ---
 ```
 
+(fund_individual_analysis_xq)=
 ## 基金数据分析
 
 接口：fund_individual_analysis_xq
@@ -2891,13 +2953,12 @@ print(fund_value_estimation_em_df)
 | 名称      | 类型    | 描述                      |
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称       | 类型      | 描述     |
 |----------|---------|--------|
-| 周期       | object  | -      |
+| 周期       | str     | -      |
 | 较同类风险收益比 | int64   | 注意单位：% |
 | 较同类抗风险波动 | int64   | 注意单位：% |
 | 年化波动率    | float64 | 注意单位：% |
@@ -2922,6 +2983,7 @@ print(fund_individual_analysis_xq_df)
 2  近5年         2        57  19.04   -0.11  48.55
 ```
 
+(fund_individual_profit_probability_xq)=
 ## 基金盈利概率
 
 接口：fund_individual_profit_probability_xq
@@ -2937,15 +2999,14 @@ print(fund_individual_analysis_xq_df)
 | 名称      | 类型    | 描述                      |
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称   | 类型     | 描述     |
 |------|--------|--------|
-| 持有时长 | object | -      |
-| 盈利概率 | object | 注意单位：% |
-| 平均收益 | object | 注意单位：% |
+| 持有时长 | str    | -      |
+| 盈利概率 | int64  | 注意单位：% |
+| 平均收益 | float64| 注意单位：% |
 
 接口示例
 
@@ -2966,6 +3027,7 @@ print(fund_individual_profit_probability_xq_df)
 3   满3年    76  51.16
 ```
 
+(fund_individual_detail_hold_xq)=
 ## 基金持仓资产比例
 
 接口：fund_individual_detail_hold_xq
@@ -2982,13 +3044,12 @@ print(fund_individual_profit_probability_xq_df)
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
 | date    | str   | date="20231231"；季度日期   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称   | 类型      | 描述     |
 |------|---------|--------|
-| 资产类型 | object  | -      |
+| 资产类型 | str     | -      |
 | 仓位占比 | float64 | 注意单位：% |
 
 接口示例
@@ -3009,6 +3070,7 @@ print(fund_individual_detail_hold_xq_df)
 2   其他  29.09
 ```
 
+(fund_overview_em)=
 ## 基金基本概况
 
 接口：fund_overview_em
@@ -3029,24 +3091,24 @@ print(fund_individual_detail_hold_xq_df)
 
 | 名称      | 类型     | 描述 |
 |---------|--------|----|
-| 基金全称    | object | -  |
-| 基金简称    | object | -  |
-| 基金代码    | object | -  |
-| 基金类型    | object | -  |
-| 发行日期    | object | -  |
-| 成立日期/规模 | object | -  |
-| 资产规模    | object | -  |
-| 份额规模    | object | -  |
-| 基金管理人   | object | -  |
-| 基金托管人   | object | -  |
-| 基金经理人   | object | -  |
-| 成立来分红   | object | -  |
-| 管理费率    | object | -  |
-| 托管费率    | object | -  |
-| 销售服务费率  | object | -  |
-| 最高认购费率  | object | -  |
-| 业绩比较基准  | object | -  |
-| 跟踪标的    | object | -  |
+| 基金全称    | str    | -  |
+| 基金简称    | str    | -  |
+| 基金代码    | str    | -  |
+| 基金类型    | str    | -  |
+| 发行日期    | str    | -  |
+| 成立日期/规模 | str    | -  |
+| 资产规模    | str    | -  |
+| 份额规模    | str    | -  |
+| 基金管理人   | str    | -  |
+| 基金托管人   | str    | -  |
+| 基金经理人   | str    | -  |
+| 成立来分红   | str    | -  |
+| 管理费率    | str    | -  |
+| 托管费率    | str    | -  |
+| 销售服务费率  | str    | -  |
+| 最高认购费率  | str    | -  |
+| 业绩比较基准  | str    | -  |
+| 跟踪标的    | str    | -  |
 
 接口示例
 
@@ -3065,6 +3127,7 @@ print(fund_overview_em_df)
 [1 rows x 18 columns]
 ```
 
+(fund_fee_em)=
 ## 基金交易费率
 
 接口：fund_fee_em
@@ -3080,14 +3143,14 @@ print(fund_overview_em_df)
 | 名称        | 类型  | 描述                                                                                                          |
 |-----------|-----|-------------------------------------------------------------------------------------------------------------|
 | symbol    | str | symbol="015641"；基金代码                                                                                       |
-| indicator | str | indicator="申购费率"; choice of {"交易状态", "申购与赎回金额", "交易确认日", "运作费用", "认购费率（前端）", "认购费率（后端）","申购费率（前端）", "赎回费率"} |
+| indicator | str | indicator="认购费率"；各基金公布的栏目不同（如有的是“申购费率”，有的分为“申购费率（前端）”“申购费率（后端）”），名称须与网页一致，不存在时抛出 InvalidParameterError 并列出该基金可选的栏目；常见的有 {"交易状态", "申购与赎回金额", "交易确认日", "运作费用", "认购费率（前端）", "认购费率（后端）","申购费率（前端）", "赎回费率"} |
 
 输出参数
 
 | 名称    | 类型      | 描述 |
 |-------|---------|----|
-| 费用类型  | object  | -  |
-| 条件或名称 | object  | -  |
+| 费用类型  | str     | -  |
+| 条件或名称 | str     | -  |
 | 费用    | float64 | -  |
 
 接口示例
@@ -3109,6 +3172,7 @@ print(fund_fee_em_df)
 3          大于等于500万元  ---  每笔1000元  每笔1000元
 ```
 
+(fund_individual_detail_info_xq)=
 ## 基金交易规则
 
 接口：fund_individual_detail_info_xq
@@ -3124,14 +3188,13 @@ print(fund_fee_em_df)
 | 名称      | 类型    | 描述                      |
 |---------|-------|-------------------------|
 | symbol  | str   | symbol="000001"；基金代码   |
-| timeout | float | timeout=None；默认不设置超时参数 |
 
 输出参数
 
 | 名称    | 类型      | 描述 |
 |-------|---------|----|
-| 费用类型  | object  | -  |
-| 条件或名称 | object  | -  |
+| 费用类型  | str     | -  |
+| 条件或名称 | str     | -  |
 | 费用    | float64 | -  |
 
 接口示例
@@ -3157,6 +3220,7 @@ print(fund_individual_detail_info_xq_df)
 7  其他费用                 基金托管费     0.2
 ```
 
+(fund_portfolio_hold_em)=
 ## 基金持仓
 
 接口：fund_portfolio_hold_em
@@ -3179,12 +3243,12 @@ print(fund_individual_detail_info_xq_df)
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
 | 序号    | int64   | -        |
-| 股票代码  | object  | -        |
-| 股票名称  | object  | -        |
+| 股票代码  | str     | -        |
+| 股票名称  | str     | -        |
 | 占净值比例 | float64 | 注意单位：%  |
 | 持股数   | float64 | 注意单位：万股 |
 | 持仓市值  | float64 | 注意单位：万元 |
-| 季度    | object  | -        |
+| 季度    | str     | -        |
 
 接口示例
 
@@ -3211,6 +3275,7 @@ print(fund_portfolio_hold_em_df)
 9  10  000100  TCL科技   1.82  893.37  4172.03  2024年1季度股票投资明细
 ```
 
+(fund_portfolio_bond_hold_em)=
 ## 债券持仓
 
 接口：fund_portfolio_bond_hold_em
@@ -3233,11 +3298,11 @@ print(fund_portfolio_hold_em_df)
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
 | 序号    | int64   | -        |
-| 债券代码  | object  | -        |
-| 债券名称  | object  | -        |
+| 债券代码  | str     | -        |
+| 债券名称  | str     | -        |
 | 占净值比例 | float64 | 注意单位：%  |
 | 持仓市值  | float64 | 注意单位：万元 |
-| 季度    | object  | -        |
+| 季度    | str     | -        |
 
 接口示例
 
@@ -3305,6 +3370,7 @@ print(fund_portfolio_bond_hold_em_df)
 50  51     123107         温氏转债   0.00      0.03  2023年1季度债券投资明细
 ```
 
+(fund_portfolio_industry_allocation_em)=
 ## 行业配置
 
 接口：fund_portfolio_industry_allocation_em
@@ -3327,10 +3393,10 @@ print(fund_portfolio_bond_hold_em_df)
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
 | 序号    | int64   | -        |
-| 行业类别  | object  | -        |
+| 行业类别  | str     | -        |
 | 占净值比例 | float64 | 注意单位：%  |
 | 市值    | float64 | 注意单位：万元 |
-| 截止时间  | object  | -        |
+| 截止时间  | str     | -        |
 
 接口示例
 
@@ -3384,6 +3450,7 @@ print(fund_portfolio_industry_allocation_em_df)
 36  37     水利、环境和公共设施管理业   0.00      10.346959  2023-03-31
 ```
 
+(fund_portfolio_change_em)=
 ## 重大变动
 
 接口：fund_portfolio_change_em
@@ -3407,11 +3474,11 @@ print(fund_portfolio_industry_allocation_em_df)
 | 名称          | 类型      | 描述       |
 |-------------|---------|----------|
 | 序号          | int64   | -        |
-| 股票代码        | object  | -        |
-| 股票名称        | object  | -        |
+| 股票代码        | str     | -        |
+| 股票名称        | str     | -        |
 | 本期累计买入金额    | float64 | 注意单位：万元 |
 | 占期初基金资产净值比例 | float64 | 注意单位：%  |
-| 季度          | object  | -        |
+| 季度          | str     | -        |
 
 接口示例
 
@@ -3450,6 +3517,7 @@ print(fund_portfolio_change_em_df)
 
 ## 基金评级
 
+(fund_rating_all)=
 ### 基金评级总汇
 
 接口：fund_rating_all
@@ -3470,16 +3538,16 @@ print(fund_portfolio_change_em_df)
 
 | 名称     | 类型      | 描述  |
 |--------|---------|-----|
-| 代码     | object  | -   |
-| 简称     | object  | -   |
-| 基金经理   | object  | -   |
-| 基金公司   | object  | -   |
+| 代码     | str     | -   |
+| 简称     | str     | -   |
+| 基金经理   | str     | -   |
+| 基金公司   | str     | -   |
 | 5星评级家数 | int64   | -   |
 | 上海证券   | float64 | -   |
 | 招商证券   | float64 | -   |
 | 济安金信   | float64 | -   |
 | 手续费    | float64 | -   |
-| 类型     | object  | -   |
+| 类型     | str     | -   |
 
 接口示例
 
@@ -3508,6 +3576,7 @@ print(fund_rating_all_df)
 [14523 rows x 11 columns]
 ```
 
+(fund_rating_sh)=
 ### 上海证券评级
 
 接口：fund_rating_sh
@@ -3528,10 +3597,10 @@ print(fund_rating_all_df)
 
 | 名称         | 类型      | 描述      |
 |------------|---------|---------|
-| 代码         | object  | -       |
-| 简称         | object  | -       |
-| 基金经理       | object  | -       |
-| 基金公司       | object  | -       |
+| 代码         | str     | -       |
+| 简称         | str     | -       |
+| 基金经理       | str     | -       |
+| 基金公司       | str     | -       |
 | 3年期评级-3年评级 | int64   | -       |
 | 3年期评级-较上期  | float64 | -       |
 | 5年期评级-5年评级 | float64 | -       |
@@ -3542,8 +3611,8 @@ print(fund_rating_all_df)
 | 近1年涨幅      | float64 | 注意单位：% |
 | 近3年涨幅      | float64 | 注意单位：% |
 | 近5年涨幅      | float64 | 注意单位：% |
-| 手续费        | object  | -       |
-| 类型         | object  | -       |
+| 手续费        | str     | -       |
+| 类型         | str     | -       |
 
 接口示例
 
@@ -3572,6 +3641,7 @@ print(fund_rating_sh_df)
 [4637 rows x 16 columns]
 ```
 
+(fund_rating_zs)=
 ### 招商证券评级
 
 接口：fund_rating_zs
@@ -3592,10 +3662,10 @@ print(fund_rating_sh_df)
 
 | 名称         | 类型      | 描述      |
 |------------|---------|---------|
-| 代码         | object  | -       |
-| 简称         | object  | -       |
-| 基金经理       | object  | -       |
-| 基金公司       | object  | -       |
+| 代码         | str     | -       |
+| 简称         | str     | -       |
+| 基金经理       | str     | -       |
+| 基金公司       | str     | -       |
 | 3年期评级-3年评级 | int64   | -       |
 | 3年期评级-较上期  | float64 | -       |
 | 单位净值       | float64 | -       |
@@ -3604,7 +3674,7 @@ print(fund_rating_sh_df)
 | 近1年涨幅      | float64 | 注意单位：% |
 | 近3年涨幅      | float64 | 注意单位：% |
 | 近5年涨幅      | float64 | 注意单位：% |
-| 手续费        | object  | -       |
+| 手续费        | str     | -       |
 
 接口示例
 
@@ -3633,6 +3703,7 @@ print(fund_rating_zs_df)
 [3324 rows x 13 columns]
 ```
 
+(fund_rating_ja)=
 ### 济安金信评级
 
 接口：fund_rating_ja
@@ -3653,10 +3724,10 @@ print(fund_rating_zs_df)
 
 | 名称         | 类型      | 描述      |
 |------------|---------|---------|
-| 代码         | object  | -       |
-| 简称         | object  | -       |
-| 基金经理       | object  | -       |
-| 基金公司       | object  | -       |
+| 代码         | str     | -       |
+| 简称         | str     | -       |
+| 基金经理       | str     | -       |
+| 基金公司       | str     | -       |
 | 3年期评级-3年评级 | int64   | -       |
 | 3年期评级-较上期  | float64 | -       |
 | 单位净值       | float64 | -       |
@@ -3665,8 +3736,8 @@ print(fund_rating_zs_df)
 | 近1年涨幅      | float64 | 注意单位：% |
 | 近3年涨幅      | float64 | 注意单位：% |
 | 近5年涨幅      | float64 | 注意单位：% |
-| 手续费        | object  | -       |
-| 类型         | object  | -       |
+| 手续费        | str     | -       |
+| 类型         | str     | -       |
 
 接口示例
 
@@ -3695,6 +3766,7 @@ print(fund_rating_ja_df)
 [7723 rows x 14 columns]
 ```
 
+(fund_manager_em)=
 ## 基金经理
 
 接口：fund_manager_em
@@ -3716,10 +3788,10 @@ print(fund_rating_ja_df)
 | 名称        | 类型      | 描述       |
 |-----------|---------|----------|
 | 序号        | int64   | -        |
-| 姓名        | object  | -        |
-| 所属公司      | object  | -        |
-| 现任基金代码    | object  | -        |
-| 现任基金      | object  | -        |
+| 姓名        | str     | -        |
+| 所属公司      | str     | -        |
+| 现任基金代码    | str     | -        |
+| 现任基金      | str     | -        |
 | 累计从业时间    | int64   | 注意单位：天  |
 | 现任基金资产总规模 | float64 | 注意单位：亿元 |
 | 现任基金最佳回报  | float64 | 注意单位：%  |
@@ -3751,6 +3823,7 @@ print(fund_manager_em_df)
 [32083 rows x 8 columns]
 ```
 
+(fund_new_found_em)=
 ## 新发基金
 
 接口：fund_new_found_em
@@ -3771,16 +3844,16 @@ print(fund_manager_em_df)
 
 | 名称    | 类型      | 描述       |
 |-------|---------|----------|
-| 基金代码  | object  | -        |
-| 基金简称  | object  | -        |
-| 发行公司  | object  | -        |
-| 基金类型  | object  | -        |
-| 集中认购期 | object  | -        |
+| 基金代码  | str     | -        |
+| 基金简称  | str     | -        |
+| 发行公司  | str     | -        |
+| 基金类型  | str     | -        |
+| 集中认购期 | str     | -        |
 | 募集份额  | float64 | 注意单位：亿份 |
 | 成立日期  | object  | -        |
 | 成立来涨幅 | float64 | 注意单位：%  |
-| 基金经理  | object  | -        |
-| 申购状态  | object  | -        |
+| 基金经理  | str     | -        |
+| 申购状态  | str     | -        |
 | 优惠费率  | float64 | 注意单位：%  |
 
 接口示例
@@ -3810,6 +3883,7 @@ print(fund_new_found_em_df)
 [7315 rows x 11 columns]
 ```
 
+(fund_new_found_ths)=
 接口：fund_new_found_ths
 
 目标地址：https://fund.10jqka.com.cn/datacenter/xfjj/
@@ -3834,7 +3908,7 @@ print(fund_new_found_em_df)
 | 募集起始日 | object  | -        |
 | 募集终止日 | object  | -        |
 | 管理人   | object  | -        |
-| 基金经理  | object  | -        |
+| 基金经理  | str     | -        |
 | 认购费率  | float64 | 注意单位：%  |
 | 最低认购  | float64 | -        |
 | 基金类型  | object  | -        |
@@ -3869,6 +3943,7 @@ print(fund_new_found_ths_df)
 
 ## 基金规模
 
+(fund_scale_open_sina)=
 ### 开放式基金
 
 接口：fund_scale_open_sina
@@ -3891,12 +3966,12 @@ print(fund_new_found_ths_df)
 |-------|---------|----------|
 | 序号    | int64   | -        |
 | 基金代码  | object  | -        |
-| 基金简称  | object  | -        |
+| 基金简称  | str     | -        |
 | 单位净值  | float64 | 注意单位：元  |
 | 总募集规模 | float64 | 注意单位：万份 |
 | 最近总份额 | float64 | 注意单位：份  |
 | 成立日期  | object  | -        |
-| 基金经理  | object  | -        |
+| 基金经理  | str     | -        |
 | 更新日期  | object  | -        |
 
 接口示例
@@ -3926,6 +4001,7 @@ print(fund_scale_open_sina_df)
 [3682 rows x 9 columns]
 ```
 
+(fund_scale_close_sina)=
 ### 封闭式基金
 
 接口：fund_scale_close_sina
@@ -3948,12 +4024,12 @@ print(fund_scale_open_sina_df)
 |-------|---------|----------|
 | 序号    | int64   | -        |
 | 基金代码  | object  | -        |
-| 基金简称  | object  | -        |
+| 基金简称  | str     | -        |
 | 单位净值  | float64 | 注意单位：元  |
 | 总募集规模 | float64 | 注意单位：万份 |
 | 最近总份额 | float64 | 注意单位：份  |
 | 成立日期  | object  | -        |
-| 基金经理  | object  | -        |
+| 基金经理  | str     | -        |
 | 更新日期  | object  | -        |
 
 接口示例
@@ -3983,6 +4059,7 @@ print(fund_scale_close_sina_df)
 [140 rows x 9 columns]
 ```
 
+(fund_scale_structured_sina)=
 ### 分级子基金
 
 接口：fund_scale_structured_sina
@@ -4005,12 +4082,12 @@ print(fund_scale_close_sina_df)
 |-------|---------|----------|
 | 序号    | int64   | -        |
 | 基金代码  | object  | -        |
-| 基金简称  | object  | -        |
+| 基金简称  | str     | -        |
 | 单位净值  | float64 | 注意单位：元  |
 | 总募集规模 | float64 | 注意单位：万份 |
 | 最近总份额 | float64 | 注意单位：份  |
 | 成立日期  | object  | -        |
-| 基金经理  | object  | -        |
+| 基金经理  | str     | -        |
 | 更新日期  | object  | -        |
 
 接口示例
@@ -4040,6 +4117,7 @@ print(fund_scale_structured_sina_df)
 [402 rows x 9 columns]
 ```
 
+(fund_etf_scale_sse)=
 ### ETF 基金份额-上交所
 
 接口：fund_etf_scale_sse
@@ -4061,9 +4139,9 @@ print(fund_scale_structured_sina_df)
 | 名称    | 类型      | 描述 |
 |-------|---------|----|
 | 序号    | int64   | -  |
-| 基金代码  | object  | -  |
-| 基金简称  | object  | -  |
-| ETF类型 | object  | -  |
+| 基金代码  | str     | -  |
+| 基金简称  | str     | -  |
+| ETF类型 | str     | -  |
 | 统计日期  | object  | -  |
 | 基金份额  | float64 | -  |
 
@@ -4094,6 +4172,7 @@ print(fund_etf_scale_sse_df)
 [593 rows x 6 columns]
 ```
 
+(fund_etf_scale_szse)=
 ### ETF 基金份额-深交所
 
 接口：fund_etf_scale_szse
@@ -4114,13 +4193,13 @@ print(fund_etf_scale_sse_df)
 
 | 名称    | 类型      | 描述 |
 |-------|---------|----|
-| 基金代码  | object  | -  |
-| 基金简称  | object  | -  |
-| 基金类别  | object  | -  |
-| 投资类别  | object  | -  |
+| 基金代码  | str     | -  |
+| 基金简称  | str     | -  |
+| 基金类别  | str     | -  |
+| 投资类别  | str     | -  |
 | 上市日期  | object  | -  |
 | 基金份额  | float64 | -  |
-| 基金管理人 | object  | -  |
+| 基金管理人 | str     | -  |
 | 基金发起人 | float64 | -  |
 | 基金托管人 | float64 | -  |
 | 净值    | float64 | -  |
@@ -4152,6 +4231,7 @@ print(fund_etf_scale_szse_df)
 [903 rows x 10 columns]
 ```
 
+(fund_scale_daily_szse)=
 ### 基金规模日频-深交所
 
 接口：fund_scale_daily_szse
@@ -4175,8 +4255,8 @@ print(fund_etf_scale_szse_df)
 | 名称   | 类型      | 描述 |
 |------|---------|----|
 | 日期   | object  | -  |
-| 基金代码 | object  | -  |
-| 基金简称 | object  | -  |
+| 基金代码 | str     | -  |
+| 基金简称 | str     | -  |
 | 基金份额 | float64 | -  |
 
 接口示例
@@ -4208,6 +4288,7 @@ print(fund_scale_daily_szse_df)
 
 ## 基金公司规模
 
+(fund_aum_em)=
 ### 基金规模详情
 
 接口：fund_aum_em
@@ -4229,12 +4310,12 @@ print(fund_scale_daily_szse_df)
 | 名称     | 类型      | 描述       |
 |--------|---------|----------|
 | 序号     | int64   | -        |
-| 基金公司   | object  | -        |
+| 基金公司   | str     | -        |
 | 成立时间   | object  | -        |
 | 全部管理规模 | float64 | 注意单位：亿元 |
 | 全部基金数  | int64   | -        |
 | 全部经理数  | int64   | -        |
-| 更新日期   | object  | -        |
+| 更新日期   | str     | -        |
 
 接口示例
 
@@ -4263,6 +4344,7 @@ print(fund_aum_em_df)
 [205 rows x 7 columns]
 ```
 
+(fund_aum_trend_em)=
 ### 基金规模走势
 
 接口：fund_aum_trend_em
@@ -4322,6 +4404,7 @@ print(fund_aum_trend_em_df)
 20  2021-06-28  2.233053e+13
 ```
 
+(fund_aum_hist_em)=
 ### 基金公司历年管理规模
 
 接口：fund_aum_hist_em
@@ -4343,7 +4426,7 @@ print(fund_aum_trend_em_df)
 | 名称   | 类型      | 描述  |
 |------|---------|-----|
 | 序号   | int64   | -   |
-| 基金公司 | object  | -   |
+| 基金公司 | str     | -   |
 | 总规模  | float64 | -   |
 | 股票型  | float64 | -   |
 | 混合型  | float64 | -   |
@@ -4381,9 +4464,10 @@ print(fund_aum_hist_em_df)
 
 ## REITs
 
+(fund_reits_spot_em)=
 ### REITs-实时行情
 
-接口：reits_realtime_em
+接口：fund_reits_spot_em
 
 目标地址：http://quote.eastmoney.com/center/gridlist.html#fund_reits_all
 
@@ -4402,7 +4486,7 @@ print(fund_aum_hist_em_df)
 | 名称  | 类型      | 描述      |
 |-----|---------|---------|
 | 序号  | int64   | -       |
-| 代码  | object  | -       |
+| 代码  | str     | -       |
 | 名称  | object  | -       |
 | 最新价 | float64 | -       |
 | 涨跌额 | float64 | -       |
@@ -4419,8 +4503,8 @@ print(fund_aum_hist_em_df)
 ```python
 import akshare as ak
 
-reits_realtime_em_df = ak.reits_realtime_em()
-print(reits_realtime_em_df)
+fund_reits_spot_em_df = ak.fund_reits_spot_em()
+print(fund_reits_spot_em_df)
 ```
 
 数据示例
@@ -4441,9 +4525,10 @@ print(reits_realtime_em_df)
 [63 rows x 12 columns]
 ```
 
+(fund_reits_hist_em)=
 ### REITs-历史行情
 
-接口：reits_hist_em
+接口：fund_reits_hist_em
 
 目标地址：https://quote.eastmoney.com/sh508097.html
 
@@ -4476,8 +4561,8 @@ print(reits_realtime_em_df)
 ```python
 import akshare as ak
 
-reits_hist_em_df = ak.reits_hist_em(symbol="508097")
-print(reits_hist_em_df)
+fund_reits_hist_em_df = ak.fund_reits_hist_em(symbol="508097")
+print(fund_reits_hist_em_df)
 ```
 
 数据示例
@@ -4498,8 +4583,53 @@ print(reits_hist_em_df)
 [76 rows x 9 columns]
 ```
 
+(fund_reits_hist_min_em)=
+### REITs-分时行情
+
+接口：fund_reits_hist_min_em
+
+目标地址：https://quote.eastmoney.com/sh508097.html
+
+描述：东方财富网-行情中心-REITs-沪深 REITs-分时行情；该接口请求东方财富的行情服务器，短时间内多次调用会被临时限流
+
+限量：单次返回指定 REITs 最近一个交易日的 1 分钟行情
+
+输入参数
+
+| 名称     | 类型  | 描述                       |
+|--------|-----|--------------------------|
+| symbol | str | symbol="508097"；REITs 代码 |
+
+输出参数
+
+| 名称  | 类型      | 描述 |
+|-----|---------|----|
+| 时间  | str     | -  |
+| 最新价 | float64 | -  |
+| 最高  | float64 | -  |
+| 最低  | float64 | -  |
+| 成交量 | float64 | -  |
+| 成交额 | float64 | -  |
+| 昨收  | str     | -  |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_reits_hist_min_em_df = ak.fund_reits_hist_min_em(symbol="508097")
+print(fund_reits_hist_min_em_df)
+```
+
+数据示例
+
+```
+因请求限流或耗时过长，暂无数据示例
+```
+
 ## 基金报告
 
+(fund_report_stock_cninfo)=
 ### 基金重仓股
 
 接口：fund_report_stock_cninfo
@@ -4521,12 +4651,12 @@ print(reits_hist_em_df)
 | 名称     | 类型     | 描述  |
 |--------|--------|-----|
 | 序号     | int64  | -   |
-| 股票代码   | object | -   |
-| 股票简称   | object | -   |
+| 股票代码   | str    | -   |
+| 股票简称   | str    | -   |
 | 报告期    | object | -   |
 | 基金覆盖家数 | int64  | -   |
-| 持股总数   | object | -   |
-| 持股总市值  | object | -   |
+| 持股总数   | int64  | -   |
+| 持股总市值  | float64| -   |
 
 接口示例
 
@@ -4554,6 +4684,7 @@ print(fund_report_stock_cninfo_df)
 3955  3956  839167  同享科技  2021-06-30       1   315074    667.96
 ```
 
+(fund_report_industry_allocation_cninfo)=
 ### 基金行业配置
 
 接口：fund_report_industry_allocation_cninfo
@@ -4574,8 +4705,8 @@ print(fund_report_stock_cninfo_df)
 
 | 名称      | 类型      | 描述       |
 |---------|---------|----------|
-| 行业编码    | object  | -        |
-| 证监会行业名称 | object  | -        |
+| 行业编码    | str     | -        |
+| 证监会行业名称 | str     | -        |
 | 报告期     | object  | -        |
 | 基金覆盖家数  | int64   | 注意单位：只  |
 | 行业规模    | float64 | 注意单位：亿元 |
@@ -4615,6 +4746,7 @@ print(fund_report_industry_allocation_cninfo_df)
 18    S                综合  2021-06-30     278     60.31    0.03
 ```
 
+(fund_report_asset_allocation_cninfo)=
 ### 基金资产配置
 
 接口：fund_report_asset_allocation_cninfo
@@ -4636,11 +4768,11 @@ print(fund_report_industry_allocation_cninfo_df)
 | 名称            | 类型     | 描述       |
 |---------------|--------|----------|
 | 报告期           | object | -        |
-| 基金覆盖家数        | object | 注意单位：只  |
-| 股票权益类占净资产比例   | object | 注意单位：%  |
-| 债券固定收益类占净资产比例 | object | 注意单位：%  |
-| 现金货币类占净资产比例   | object | 注意单位：%  |
-| 基金市场净资产规模     | object | 注意单位：亿元 |
+| 基金覆盖家数        | int64  | 注意单位：只  |
+| 股票权益类占净资产比例   | float64| 注意单位：%  |
+| 债券固定收益类占净资产比例 | float64| 注意单位：%  |
+| 现金货币类占净资产比例   | float64| 注意单位：%  |
+| 基金市场净资产规模     | float64| 注意单位：亿元 |
 
 接口示例
 
@@ -4671,6 +4803,7 @@ print(fund_report_asset_allocation_cninfo_df)
 
 ## 规模份额
 
+(fund_scale_change_em)=
 ### 规模变动
 
 接口：fund_scale_change_em
@@ -4726,6 +4859,7 @@ print(fund_scale_change_em_df)
 [102 rows x 7 columns]
 ```
 
+(fund_hold_structure_em)=
 ### 持有人结构
 
 接口：fund_hold_structure_em
@@ -4810,6 +4944,7 @@ print(fund_hold_structure_em_df)
 
 ## 基金仓位
 
+(fund_stock_position_lg)=
 ### 股票型基金仓位
 
 接口：fund_stock_position_lg
@@ -4860,6 +4995,7 @@ print(fund_stock_position_lg_df)
 260  2022-12-23  3828.22     89.67
 ```
 
+(fund_balance_position_lg)=
 ### 平衡混合型基金仓位
 
 接口：fund_balance_position_lg
@@ -4910,6 +5046,7 @@ print(fund_balance_position_lg_df)
 260  2022-12-23  3828.22     68.28
 ```
 
+(fund_linghuo_position_lg)=
 ### 灵活配置型基金仓位
 
 接口：fund_linghuo_position_lg
@@ -4962,6 +5099,7 @@ print(fund_linghuo_position_lg_df)
 
 ## 基金公告
 
+(fund_announcement_dividend_em)=
 ### 分红配送
 
 接口：fund_announcement_dividend_em
@@ -4982,11 +5120,11 @@ print(fund_linghuo_position_lg_df)
 
 | 名称   | 类型     | 描述                     |
 |------|--------|------------------------|
-| 基金代码 | object | 基金代码                   |
-| 公告标题 | object | -                      |
-| 基金名称 | object | 基金名称                   |
+| 基金代码 | str    | 基金代码                   |
+| 公告标题 | str    | -                      |
+| 基金名称 | str    | 基金名称                   |
 | 公告日期 | object | 公告的发布日期                |
-| 报告ID | object | 获取报告详情的依据；拼接后可以获取公告地址 |
+| 报告ID | str    | 获取报告详情的依据；拼接后可以获取公告地址 |
 
 接口示例
 
@@ -5017,6 +5155,7 @@ print(fund_announcement_dividend_em_df)
 13  000001                华夏成长证券投资基金第二十四次分红公告  华夏成长混合  2023-01-10  AN202301101581832718
 ```
 
+(fund_announcement_report_em)=
 ### 定期报告
 
 接口：fund_announcement_report_em
@@ -5037,11 +5176,11 @@ print(fund_announcement_dividend_em_df)
 
 | 名称   | 类型     | 描述                     |
 |------|--------|------------------------|
-| 基金代码 | object | 基金代码                   |
-| 公告标题 | object | -                      |
-| 基金名称 | object | 基金名称                   |
+| 基金代码 | str    | 基金代码                   |
+| 公告标题 | str    | -                      |
+| 基金名称 | str    | 基金名称                   |
 | 公告日期 | object | 公告的发布日期                |
-| 报告ID | object | 获取报告详情的依据；拼接后可以获取公告地址 |
+| 报告ID | str    | 获取报告详情的依据；拼接后可以获取公告地址 |
 
 接口示例
 
@@ -5070,6 +5209,7 @@ print(fund_announcement_report_em_df)
 [100 rows x 5 columns]
 ```
 
+(fund_announcement_personnel_em)=
 ### 人事公告
 
 接口：fund_announcement_personnel_em
@@ -5090,11 +5230,11 @@ print(fund_announcement_report_em_df)
 
 | 名称   | 类型     | 描述                     |
 |------|--------|------------------------|
-| 基金代码 | object | 基金代码                   |
-| 公告标题 | object | -                      |
-| 基金名称 | object | 基金名称                   |
+| 基金代码 | str    | 基金代码                   |
+| 公告标题 | str    | -                      |
+| 基金名称 | str    | 基金名称                   |
 | 公告日期 | object | 公告的发布日期                |
-| 报告ID | object | 获取报告详情的依据；拼接后可以获取公告地址 |
+| 报告ID | str    | 获取报告详情的依据；拼接后可以获取公告地址 |
 
 接口示例
 
@@ -5121,4 +5261,358 @@ print(fund_announcement_personnel_em_df)
 9   000001    华夏基金管理有限公司关于增聘华夏成长证券投资基金基金经理的公告  华夏成长混合  2021-09-18  AN202109181516930266
 10  000001    华夏基金管理有限公司关于调整华夏成长证券投资基金基金经理的公告  华夏成长混合  2022-04-13  AN202204131558964253
 11  000001    华夏基金管理有限公司关于调整华夏成长证券投资基金基金经理的公告  华夏成长混合  2022-10-29  AN202210291579611414
+```
+
+## QDII
+
+(fund_qdii_e_index_jsl)=
+### 欧美指数
+
+接口：fund_qdii_e_index_jsl
+
+目标地址：https://www.jisilu.cn/data/qdii/#qdiia
+
+描述：集思录-T+0 QDII-欧美市场-欧美指数
+
+限量：单次返回所有数据
+
+输入参数
+
+| 名称     | 类型  | 描述                |
+|--------|-----|-------------------|
+| cookie | str | 需要传入用户登录后的 cookie |
+
+输出参数
+
+| 名称      | 类型      | 描述       |
+|---------|---------|----------|
+| 代码      | str     |          |
+| 名称      | object  |          |
+| 现价      | float64 |          |
+| 涨幅      | str     |          |
+| 成交      | float64 | 注意单位：万元 |
+| 场内份额    | int64   | 注意单位：万份 |
+| 场内新增    | int64   | 注意单位：万份 |
+| T-2净值   | float64 |          |
+| 净值日期    | object  |          |
+| T-1估值   | float64 |          |
+| 估值日期    | object  |          |
+| T-1溢价率  | str     |          |
+| 相关标的    | str     |          |
+| T-1指数涨幅 | str     |          |
+| 申购费     | str     |          |
+| 赎回费     | str     |          |
+| 托管费     | float64 |          |
+| 基金公司    | str     |          |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_qdii_e_index_jsl_df = ak.fund_qdii_e_index_jsl()
+print(fund_qdii_e_index_jsl_df)
+```
+
+数据示例
+
+```
+     代码            名称     现价      涨幅  ...   申购费   赎回费 托管费 基金公司
+0   513220       中概互联ETF  1.235   9.97%  ...      -      -  0.65   招商基金
+1   513360         教育ETF  0.537  10.04%  ...  0.50%  0.50%  0.65   博时基金
+2   159605       中概互联ETF  1.020   7.94%  ...      -      -  0.60   广发基金
+3   159607      中概互联网ETF  1.009   7.80%  ...  0.00%  0.00%  0.60   嘉实基金
+4   513050      中概互联网ETF  1.306   7.22%  ...  0.50%  0.50%  0.85    易方达
+5   164906      中概互联网LOF  1.180   8.76%  ...  1.20%  1.50%  1.45  交银施罗德
+6   159822        新经济ETF  0.682   7.06%  ...      -      -  0.35   银华基金
+7   159509       纳指科技ETF  1.454  -1.69%  ...      -      -  1.05   景顺长城
+8   161128     标普信息科技LOF  4.609  -1.77%  ...  1.20%  1.50%  1.05    易方达
+9   159518       标普油气ETF  0.910   2.59%  ...  0.50%   0.5%  0.60   嘉实基金
+10  513300       纳斯达克ETF  1.770  -1.17%  ...  0.50%  0.50%  0.80   华夏基金
+11  513350       标普油气ETF  0.947   2.71%  ...   0.5%   0.5%  0.60   富国基金
+12  513500      标普500ETF  1.908  -0.57%  ...  0.50%  0.50%  0.85   博时基金
+13  159502     标普生物科技ETF  1.036   0.88%  ...  0.50%   0.5%  0.60   嘉实基金
+14  513290     纳指生物科技ETF  1.217   1.25%  ...      -      -  0.65    汇添富
+15  159655         标普ETF  1.461  -0.14%  ...  0.50%  0.50%  0.75   华夏基金
+16  159612      标普500ETF  1.497  -0.86%  ...  0.50%   0.5%  0.75   国泰基金
+17  513730      东南亚科技ETF  1.238   0.65%  ...      -      -  0.50   华泰柏瑞
+18  159529       标普消费ETF  1.151   1.41%  ...      -      -  0.70   景顺长城
+19  161126     标普医疗保健LOF  1.955   0.26%  ...  1.20%  1.50%  1.05    易方达
+20  513850       美国50ETF  1.266   0.00%  ...      -      -  0.60    易方达
+21  513650    标普500ETF基金  1.447   0.35%  ...      -      -  0.75   南方基金
+22  159632       纳斯达克ETF  1.607   0.25%  ...      -      -  0.80   华安基金
+23  159941         纳指ETF  1.064  -0.47%  ...      -      -  1.05   广发基金
+24  159659    纳斯达克100ETF  1.505  -0.13%  ...      -      -  0.65   招商基金
+25  159696      纳指ETF易方达  1.300  -0.38%  ...      -      -  0.60    易方达
+26  513030         德国ETF  1.449   1.54%  ...      -      -  1.00   华安基金
+27  513100         纳指ETF  1.409  -0.35%  ...  0.50%  0.50%  0.80   国泰基金
+28  513400        道琼斯ETF  1.060   1.05%  ...      -      -  0.65   鹏华基金
+29  159561         德国ETF  1.059   1.05%  ...      -      -  0.60   嘉实基金
+30  513080    法国CAC40ETF  1.594   1.40%  ...      -      -  0.65   华安基金
+31  513390      纳指100ETF  1.568  -0.32%  ...      -      -  0.65   博时基金
+32  159501     纳斯达克指数ETF  1.315  -0.38%  ...  0.50%   0.5%  0.60   嘉实基金
+33  159577       美国50ETF  1.135  -0.26%  ...      -      -  0.65    汇添富
+34  513110    纳斯达克100ETF  1.615  -0.19%  ...  0.50%  0.50%  1.00   华泰柏瑞
+35  159660      纳指100ETF  1.529  -0.39%  ...      -      -  0.65    汇添富
+36  513870       纳指ETF富国  1.329   0.00%  ...      -      -  0.60   富国基金
+37  159513  纳斯达克100指数ETF  1.182  -0.08%  ...      -      -  1.05   大成基金
+38  161127     标普生物科技LOF  1.399   0.21%  ...  1.20%  1.50%  1.05    易方达
+39  501300        美元债LOF  0.936  -0.32%  ...  0.80%  1.50%  0.80    海富通
+40  161125      标普500LOF  2.449   0.00%  ...  1.20%  1.50%  1.05    易方达
+41  162415       美国消费LOF  2.553   0.20%  ...  1.20%  1.50%  1.25   华宝基金
+42  161130    纳斯达克100LOF  3.159  -0.63%  ...  1.20%  1.50%  0.60    易方达
+43  160140   美国REIT精选LOF  1.307   0.08%  ...  1.20%  1.50%  1.05   南方基金
+44  501312       海外科技LOF  1.368   0.74%  ...  1.20%  1.50%  1.20   华宝基金
+45  164824       印度基金LOF  1.596  -1.54%  ...  1.20%  1.50%  1.80   工银瑞信
+46  501225       全球芯片LOF  1.353   3.28%  ...  1.50%  1.50%  1.45   景顺长城
+47  160644      港美互联网LOF  1.265   1.04%  ...  1.50%  1.50%  1.80   鹏华基金
+48  159329         沙特ETF  1.008  -0.88%  ...      -      -  0.60   南方基金
+49  159687       亚太精选ETF  1.285  -0.16%  ...      -      -  0.25   南方基金
+50  520830         沙特ETF  1.002  -0.40%  ...      -      -  0.60   华泰柏瑞
+[51 rows x 18 columns]
+```
+
+(fund_qdii_e_commodity_jsl)=
+### 欧美商品
+
+接口：fund_qdii_e_commodity_jsl
+
+目标地址：https://www.jisilu.cn/data/qdii/#qdiia
+
+描述：集思录-T+0 QDII-欧美市场-欧美商品
+
+限量：单次返回所有数据
+
+输入参数
+
+| 名称     | 类型  | 描述                |
+|--------|-----|-------------------|
+| cookie | str | 需要传入用户登录后的 cookie |
+
+输出参数
+
+| 名称      | 类型      | 描述       |
+|---------|---------|----------|
+| 代码      | str     |          |
+| 名称      | object  |          |
+| 现价      | float64 |          |
+| 涨幅      | str     |          |
+| 成交      | float64 | 注意单位：万元 |
+| 场内份额    | int64   | 注意单位：万份 |
+| 场内新增    | int64   | 注意单位：万份 |
+| T-2净值   | float64 |          |
+| 净值日期    | object  |          |
+| T-1估值   | float64 |          |
+| 估值日期    | object  |          |
+| T-1溢价率  | str     |          |
+| 相关标的    | str     |          |
+| T-1指数涨幅 | str     |          |
+| 申购费     | str     |          |
+| 赎回费     | str     |          |
+| 托管费     | float64 |          |
+| 基金公司    | str     |          |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_qdii_e_commodity_jsl_df = ak.fund_qdii_e_commodity_jsl()
+print(fund_qdii_e_commodity_jsl_df)
+```
+
+数据示例
+
+```
+    代码         名称     现价      涨幅  ...    申购费  赎回费  托管费 基金公司
+0   161129   原油LOF易方达  1.341   2.60%  ...  1.20%  1.50%  1.25   易方达
+1   161116    黄金主题LOF  1.082  -0.46%  ...      0  1.50%  1.40   易方达
+2   501018    南方原油LOF  1.194   2.58%  ...  1.20%  1.50%  1.28  南方基金
+3   160723    嘉实原油LOF  1.387   2.06%  ...  1.20%  1.50%  1.28  嘉实基金
+4   161815     抗通胀LOF  0.753   0.40%  ...  1.60%  1.50%  2.15  银华基金
+5   164701      黄金LOF  1.111  -0.45%  ...  0.80%  1.50%  1.26   汇添富
+6   160216    国泰商品LOF  0.513   0.20%  ...  1.50%  1.50%  1.85  国泰基金
+7   160416    石油基金LOF  1.615   0.56%  ...  0.00%  1.50%  1.28  华安基金
+8   163208  全球油气能源LOF  0.983   2.93%  ...  1.50%  1.50%  1.85  诺安基金
+9   165513  中信保诚商品LOF  0.704  -0.14%  ...  1.60%  1.50%  2.05  信诚基金
+10  162719      石油LOF  2.222   2.44%  ...  1.20%  1.50%  1.30  广发基金
+11  160719    嘉实黄金LOF  1.285  -0.16%  ...  0.80%  1.50%  1.26  嘉实基金
+12  162411    华宝油气LOF  0.719   3.01%  ...  1.50%  1.50%  1.28  华宝基金
+[13 rows x 18 columns]
+```
+
+(fund_qdii_a_index_jsl)=
+### 亚洲指数
+
+接口：fund_qdii_a_index_jsl
+
+目标地址：https://www.jisilu.cn/data/qdii/#qdiia
+
+描述：集思录-T+0 QDII-亚洲市场-亚洲指数
+
+限量：单次返回所有数据
+
+输入参数
+
+| 名称     | 类型  | 描述                |
+|--------|-----|-------------------|
+| cookie | str | 需要传入用户登录后的 cookie |
+
+输出参数
+
+| 名称   | 类型      | 描述       |
+|------|---------|----------|
+| 代码   | str     |          |
+| 名称   | object  |          |
+| 现价   | float64 |          |
+| 涨幅   | str     |          |
+| 成交   | float64 | 注意单位：万元 |
+| 场内份额 | int64   | 注意单位：万份 |
+| 场内新增 | int64   | 注意单位：万份 |
+| 净值   | float64 |          |
+| 净值日期 | object  |          |
+| 估值   | float64 |          |
+| 溢价率  | str     |          |
+| 相关标的 | str     |          |
+| 指数涨幅 | str     |          |
+| 申购费  | str     |          |
+| 赎回费  | str     |          |
+| 托管费  | float64 |          |
+| 基金公司 | str     |          |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_qdii_a_index_jsl_df = ak.fund_qdii_a_index_jsl()
+print(fund_qdii_a_index_jsl_df)
+```
+
+数据示例
+
+```
+      代码          名称    现价   涨幅  ...    申购费    赎回费   托管费  基金公司
+0    164705       恒生LOF  1.089  10.00%  ...  1.20%  1.50%  1.05   汇添富
+1    513230     港股消费ETF  0.970   9.98%  ...   0.5%   0.5%  0.60  华夏基金
+2    513990      港股通ETF  1.001  10.00%  ...      -      -  0.25  招商基金
+3    159850     恒生国企ETF  0.791  10.01%  ...  0.50%  0.50%  0.65  华夏基金
+4    159567    港股创新药ETF  1.111  10.00%  ...      -      -  0.60  银华基金
+..      ...         ...    ...     ...  ...    ...    ...   ...   ...
+104  520890  港股通红利低波ETF  1.128   5.32%  ...  0.50%  0.50%  0.60  华泰柏瑞
+105  501307    银河高股息LOF  1.059   5.37%  ...  1.00%  1.50%  0.68  银河基金
+106  501310     价值基金LOF  1.118   4.39%  ...  1.20%  1.50%  0.90  华宝基金
+107  513090     香港证券ETF  1.279   9.97%  ...  0.50%  0.50%  0.20   易方达
+108  513800   日本东证指数ETF  1.387  -0.07%  ...      -      -  0.25  南方基金
+[109 rows x 17 columns]
+```
+
+## 黄金与白银 ETF 持仓
+
+(fund_gold_etf_holding_js)=
+### 全球最大黄金 ETF—SPDR Gold Trust 持仓报告
+
+接口：fund_gold_etf_holding_js
+
+目标地址：https://datacenter.jin10.com/reportType/dc_etf_gold
+
+描述：全球最大黄金 ETF—SPDR Gold Trust 持仓报告，数据区间从 20041119-至今
+
+限量：单次返回所有历史数据
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称    | 类型      | 描述       |
+|-------|---------|----------|
+| 商品    | str     | -        |
+| 日期    | object  | -        |
+| 总库存   | float64 | 注意单位：吨  |
+| 增持/减持 | float64 | 注意单位：吨  |
+| 总价值   | float64 | 注意单位：美元 |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_gold_etf_holding_js_df = ak.fund_gold_etf_holding_js()
+print(fund_gold_etf_holding_js_df)
+```
+
+数据示例
+
+```
+      商品      日期     总库存  增持/减持  总价值
+0     黄金  2004-11-19   57.85  49.76  8.288069e+08
+1     黄金  2004-11-22   87.09  29.24  1.253785e+09
+2     黄金  2004-11-24   96.42   9.33  1.390569e+09
+3     黄金  2004-11-26  100.46   4.04  1.456603e+09
+4     黄金  2004-11-29  103.57   3.11  1.502482e+09
+   ..         ...     ...    ...           ...
+2401  黄金  2024-03-22  835.33  -3.17  5.830850e+10
+2402  黄金  2024-03-26  830.15  -5.18  5.816290e+10
+2403  黄金  2024-04-01  826.98  -3.17  5.885568e+10
+2404  黄金  2024-04-02  829.00   2.02  6.033517e+10
+2405  黄金  2024-04-03  830.73   1.73  6.087828e+10
+[2406 rows x 5 columns]
+```
+
+(fund_silver_etf_holding_js)=
+### 全球最大白银ETF--iShares Silver Trust持仓报告
+
+接口：fund_silver_etf_holding_js
+
+目标地址：https://datacenter.jin10.com/reportType/dc_etf_sliver
+
+描述：全球最大白银 ETF--iShares Silver Trust 持仓报告，数据区间从 20041202-至今
+
+限量：单次返回所有历史数据
+
+输入参数
+
+| 名称  | 类型  | 描述  |
+|-----|-----|-----|
+| -   | -   | -   |
+
+输出参数
+
+| 名称    | 类型      | 描述       |
+|-------|---------|----------|
+| 商品    | str     | -        |
+| 日期    | object  | -        |
+| 总库存   | float64 | 注意单位：吨  |
+| 增持/减持 | float64 | 注意单位：吨  |
+| 总价值   | float64 | 注意单位：美元 |
+
+接口示例
+
+```python
+import akshare as ak
+
+fund_silver_etf_holding_js_df = ak.fund_silver_etf_holding_js()
+print(fund_silver_etf_holding_js_df)
+```
+
+数据示例
+
+```
+      商品      日期      总库存   增持/减持   总价值
+0     白银  2014-12-02  10891.14   68.54   5505643206
+1     白银  2014-12-03  10806.20  -84.94   5614273871
+2     白银  2014-12-05  10737.66  -68.54   5626921446
+3     白银  2014-12-11  10648.28  -89.38   5839725280
+4     白银  2014-12-13  10606.57  -41.71   5820097631
+   ..         ...       ...     ...          ...
+1183  白银  2024-03-26  13159.26   52.62  10392678118
+1184  白银  2024-03-27  13190.55   31.29  10392678118
+1185  白银  2024-04-01  13399.59  209.04  10567503086
+1186  白银  2024-04-02  13487.76   88.17  11118260677
+1187  白银  2024-04-03  13601.92  114.16  11476815280
+[1188 rows x 5 columns]
 ```

@@ -10,14 +10,14 @@ from datetime import datetime
 from io import StringIO
 
 import pandas as pd
-import requests
 
 from akshare.futures.futures_hq_sina import (
-    futures_foreign_commodity_subscribe_exchange_symbol,
+    _futures_foreign_commodity_symbols,
 )
+from akshare.utils import http
 
 
-def futures_foreign_hist(symbol: str = "ZSD") -> pd.DataFrame:
+def futures_foreign_hist_sina(symbol: str = "ZSD") -> pd.DataFrame:
     """
     外盘期货-历史行情数据-日频率
     https://finance.sina.com.cn/money/future/hf.html
@@ -36,13 +36,13 @@ def futures_foreign_hist(symbol: str = "ZSD") -> pd.DataFrame:
         "_": today,
         "source": "web",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_text = r.text
     data_df = pd.read_json(StringIO(data_text[data_text.find("[") : -2]))
     return data_df
 
 
-def futures_foreign_detail(symbol: str = "ZSD") -> pd.DataFrame:
+def futures_foreign_detail_sina(symbol: str = "ZSD") -> pd.DataFrame:
     """
     foreign futures contract detail data
     :param symbol: futures symbol, you can get it from ak.futures_hq_subscribe_exchange_symbol function
@@ -51,7 +51,7 @@ def futures_foreign_detail(symbol: str = "ZSD") -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = f"https://finance.sina.com.cn/futures/quotes/{symbol}.shtml"
-    r = requests.get(url)
+    r = http.get(url)
     r.encoding = "gbk"
     data_text = r.text
     data_df = pd.read_html(StringIO(data_text))[6]
@@ -59,15 +59,15 @@ def futures_foreign_detail(symbol: str = "ZSD") -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    futures_foreign_hist_df = futures_foreign_hist(symbol="JY")
-    print(futures_foreign_hist_df)
+    futures_foreign_hist_sina_df = futures_foreign_hist_sina(symbol="JY")
+    print(futures_foreign_hist_sina_df)
 
-    subscribes = futures_foreign_commodity_subscribe_exchange_symbol()
-
-    for item in subscribes:
-        futures_foreign_detail_df = futures_foreign_detail(symbol=item)
-        print(futures_foreign_detail_df)
+    subscribes = _futures_foreign_commodity_symbols()
 
     for item in subscribes:
-        futures_foreign_hist_df = futures_foreign_hist(symbol=item)
-        print(futures_foreign_hist_df)
+        futures_foreign_detail_sina_df = futures_foreign_detail_sina(symbol=item)
+        print(futures_foreign_detail_sina_df)
+
+    for item in subscribes:
+        futures_foreign_hist_sina_df = futures_foreign_hist_sina(symbol=item)
+        print(futures_foreign_hist_sina_df)

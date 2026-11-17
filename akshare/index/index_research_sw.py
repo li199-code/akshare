@@ -1,17 +1,33 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2024/10/23 13:00
+Date: 2026/11/1
 Desc: 申万宏源研究-指数系列
 https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
 """
 
 import math
+from functools import lru_cache
 
 import pandas as pd
-import requests
 
+from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
+
+
+@lru_cache(maxsize=1)
+def _sw_session() -> http.Session:
+    """
+    访问申万宏源研究所用的会话，已关闭证书校验
+    www.swsresearch.com 只发送站点证书，不发送中间证书 GeoTrust G2 TLS CN RSA4096 SHA256
+    2022 CA1。浏览器会按证书里的地址自动补全，requests 不会，校验必然失败，因此只对这个会话
+    关闭证书校验；会话只用于本模块对该站点的请求，其他接口不受影响
+    :return: 会话
+    :rtype: akshare.utils.http.Session
+    """
+    session = http.Session()
+    session.verify = False
+    return session
 
 
 def _empty_realtime_index_df(columns: list[str]) -> pd.DataFrame:
@@ -51,10 +67,10 @@ def index_hist_sw(symbol: str = "801030", period: str = "day") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36",
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"])
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "swindexcode": "代码",
             "bargaindate": "日期",
@@ -67,7 +83,6 @@ def index_hist_sw(symbol: str = "801030", period: str = "day") -> pd.DataFrame:
             "bargainamount": "成交量",
             "bargainsum": "成交额",
         },
-        inplace=True,
     )
     temp_df = temp_df[
         [
@@ -109,10 +124,10 @@ def index_min_sw(symbol: str = "801001") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"])
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "l1": "代码",
             "l2": "名称",
@@ -120,7 +135,6 @@ def index_min_sw(symbol: str = "801001") -> pd.DataFrame:
             "trading_date": "日期",
             "trading_time": "时间",
         },
-        inplace=True,
     )
     temp_df = temp_df[
         [
@@ -151,12 +165,12 @@ def index_component_sw(symbol: str = "801001") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"]["results"])
-    temp_df.reset_index(inplace=True)
+    temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "index": "序号",
             "stockcode": "证券代码",
@@ -164,7 +178,6 @@ def index_component_sw(symbol: str = "801001") -> pd.DataFrame:
             "newweight": "最新权重",
             "beginningdate": "计入日期",
         },
-        inplace=True,
     )
     temp_df = temp_df[
         [
@@ -206,14 +219,14 @@ def __index_realtime_sw(symbol: str = "大类风格指数") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.post(url, json=payload, headers=headers, verify=False)
+    r = _sw_session().post(url, json=payload, headers=headers)
     data_json = r.json()
     if not data_json.get("data") or not data_json["data"].get("list"):
         return _empty_realtime_index_df(
             ["指数代码", "指数名称", "昨收盘", "日涨跌幅", "年涨跌幅"]
         )
     temp_df = pd.DataFrame(data_json["data"]["list"])
-    temp_df.rename(
+    temp_df = temp_df.rename(
         columns={
             "swIndexCode": "指数代码",
             "swIndexName": "指数名称",
@@ -221,7 +234,6 @@ def __index_realtime_sw(symbol: str = "大类风格指数") -> pd.DataFrame:
             "lastMarkup": "日涨跌幅",
             "yearMarkup": "年涨跌幅",
         },
-        inplace=True,
     )
     temp_df = temp_df[
         [
@@ -238,7 +250,7 @@ def __index_realtime_sw(symbol: str = "大类风格指数") -> pd.DataFrame:
     return temp_df
 
 
-def index_realtime_sw(symbol: str = "二级行业") -> pd.DataFrame:
+def index_spot_sw(symbol: str = "二级行业") -> pd.DataFrame:
     """
     申万宏源研究-指数系列
     https://www.swsresearch.com/institute_sw/allIndex/releasedIndex
@@ -256,7 +268,7 @@ def index_realtime_sw(symbol: str = "二级行业") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     if not data_json.get("data"):
         return _empty_realtime_index_df(
@@ -278,21 +290,23 @@ def index_realtime_sw(symbol: str = "二级行业") -> pd.DataFrame:
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"page": page})
-        r = requests.get(url, params=params, headers=headers, verify=False)
+        r = _sw_session().get(url, params=params, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["results"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.columns = [
-        "指数代码",
-        "指数名称",
-        "昨收盘",
-        "今开盘",
-        "成交额",
-        "最高价",
-        "最低价",
-        "最新价",
-        "成交量",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "swindexcode": "指数代码",
+            "swindexname": "指数名称",
+            "l3": "昨收盘",
+            "l4": "今开盘",
+            "l5": "成交额",
+            "l6": "最高价",
+            "l7": "最低价",
+            "l8": "最新价",
+            "l11": "成交量",
+        }
+    )
     big_df = big_df[
         [
             "指数代码",
@@ -318,8 +332,8 @@ def index_realtime_sw(symbol: str = "二级行业") -> pd.DataFrame:
 
 def index_analysis_daily_sw(
     symbol: str = "市场表征",
-    start_date: str = "20221103",
-    end_date: str = "20221103",
+    start_date: str = "20261113",
+    end_date: str = "20261113",
 ) -> pd.DataFrame:
     """
     申万宏源研究-指数分析
@@ -347,7 +361,7 @@ def index_analysis_daily_sw(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     total_num = data_json["data"]["count"]
     total_page = math.ceil(total_num / 50)
@@ -355,11 +369,11 @@ def index_analysis_daily_sw(
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"page": page})
-        r = requests.get(url, params=params, headers=headers, verify=False)
+        r = _sw_session().get(url, params=params, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["results"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.rename(
+    big_df = big_df.rename(
         columns={
             "swindexcode": "指数代码",
             "swindexname": "指数名称",
@@ -376,7 +390,6 @@ def index_analysis_daily_sw(
             "negotiablessharesum2": "平均流通市值",
             "dp": "股息率",
         },
-        inplace=True,
     )
     big_df["发布日期"] = pd.to_datetime(big_df["发布日期"], errors="coerce").dt.date
     big_df["收盘指数"] = pd.to_numeric(big_df["收盘指数"], errors="coerce")
@@ -390,7 +403,7 @@ def index_analysis_daily_sw(
     big_df["流通市值"] = pd.to_numeric(big_df["流通市值"], errors="coerce")
     big_df["平均流通市值"] = pd.to_numeric(big_df["平均流通市值"], errors="coerce")
     big_df["股息率"] = pd.to_numeric(big_df["股息率"], errors="coerce")
-    big_df.sort_values(by=["发布日期"], inplace=True, ignore_index=True)
+    big_df = big_df.sort_values(by=["发布日期"], ignore_index=True)
     return big_df
 
 
@@ -409,20 +422,21 @@ def index_analysis_week_month_sw(symbol: str = "month") -> pd.DataFrame:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"])
     temp_df["bargaindate"] = pd.to_datetime(
         temp_df["bargaindate"], errors="coerce"
     ).dt.date
-    temp_df.columns = ["date"]
-    temp_df.sort_values(by=["date"], inplace=True, ignore_index=True)
+    temp_df = temp_df.rename(columns={"bargaindate": "date"})
+    temp_df = temp_df[["date"]]
+    temp_df = temp_df.sort_values(by=["date"], ignore_index=True)
     return temp_df
 
 
 def index_analysis_weekly_sw(
     symbol: str = "市场表征",
-    date: str = "20221104",
+    date: str = "20261113",
 ) -> pd.DataFrame:
     """
     申万宏源研究-指数分析-周报告
@@ -447,7 +461,7 @@ def index_analysis_weekly_sw(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     total_num = data_json["data"]["count"]
     total_page = math.ceil(total_num / 50)
@@ -455,11 +469,11 @@ def index_analysis_weekly_sw(
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"page": page})
-        r = requests.get(url, params=params, headers=headers, verify=False)
+        r = _sw_session().get(url, params=params, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["results"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.rename(
+    big_df = big_df.rename(
         columns={
             "swindexcode": "指数代码",
             "swindexname": "指数名称",
@@ -476,7 +490,6 @@ def index_analysis_weekly_sw(
             "negotiablessharesum2": "平均流通市值",
             "dp": "股息率",
         },
-        inplace=True,
     )
     big_df["发布日期"] = pd.to_datetime(big_df["发布日期"], errors="coerce").dt.date
     big_df["收盘指数"] = pd.to_numeric(big_df["收盘指数"], errors="coerce")
@@ -491,7 +504,7 @@ def index_analysis_weekly_sw(
     big_df["平均流通市值"] = pd.to_numeric(big_df["平均流通市值"], errors="coerce")
     big_df["股息率"] = pd.to_numeric(big_df["股息率"], errors="coerce")
 
-    big_df.sort_values(by=["发布日期"], inplace=True, ignore_index=True)
+    big_df = big_df.sort_values(by=["发布日期"], ignore_index=True)
     return big_df
 
 
@@ -522,7 +535,7 @@ def index_analysis_monthly_sw(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/114.0.0.0 Safari/537.36"
     }
-    r = requests.get(url, params=params, headers=headers, verify=False)
+    r = _sw_session().get(url, params=params, headers=headers)
     data_json = r.json()
     total_num = data_json["data"]["count"]
     total_page = math.ceil(total_num / 50)
@@ -530,11 +543,11 @@ def index_analysis_monthly_sw(
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"page": page})
-        r = requests.get(url, params=params, headers=headers, verify=False)
+        r = _sw_session().get(url, params=params, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["results"])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.rename(
+    big_df = big_df.rename(
         columns={
             "swindexcode": "指数代码",
             "swindexname": "指数名称",
@@ -551,7 +564,6 @@ def index_analysis_monthly_sw(
             "negotiablessharesum2": "平均流通市值",
             "dp": "股息率",
         },
-        inplace=True,
     )
     big_df["发布日期"] = pd.to_datetime(big_df["发布日期"], errors="coerce").dt.date
     big_df["收盘指数"] = pd.to_numeric(big_df["收盘指数"], errors="coerce")
@@ -565,7 +577,7 @@ def index_analysis_monthly_sw(
     big_df["流通市值"] = pd.to_numeric(big_df["流通市值"], errors="coerce")
     big_df["平均流通市值"] = pd.to_numeric(big_df["平均流通市值"], errors="coerce")
     big_df["股息率"] = pd.to_numeric(big_df["股息率"], errors="coerce")
-    big_df.sort_values(by=["发布日期"], inplace=True, ignore_index=True)
+    big_df = big_df.sort_values(by=["发布日期"], ignore_index=True)
     return big_df
 
 
@@ -579,8 +591,8 @@ if __name__ == "__main__":
     index_component_sw_df = index_component_sw(symbol="801001")
     print(index_component_sw_df)
 
-    index_realtime_sw_df = index_realtime_sw(symbol="市场表征")
-    print(index_realtime_sw_df)
+    index_spot_sw_df = index_spot_sw(symbol="市场表征")
+    print(index_spot_sw_df)
 
     index_analysis_daily_sw_df = index_analysis_daily_sw(
         symbol="市场表征", start_date="20241025", end_date="20241025"

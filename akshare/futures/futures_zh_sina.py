@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2024/3/20 16:00
+Date: 2026/11/12 14:00
 Desc: 新浪财经-国内期货-实时数据获取
 https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_3
 P.S. 注意采集速度，容易封禁 IP，如果不能访问请稍后再试
@@ -10,9 +10,9 @@ P.S. 注意采集速度，容易封禁 IP，如果不能访问请稍后再试
 import json
 import time
 from functools import lru_cache
+import warnings
 
 import pandas as pd
-import requests
 import py_mini_racer
 
 from akshare.futures.cons import (
@@ -20,8 +20,10 @@ from akshare.futures.cons import (
     zh_match_main_contract_url,
     zh_match_main_contract_payload,
 )
+from akshare.exceptions import InvalidParameterError
 from akshare.futures.futures_contract_detail import futures_contract_detail
-from akshare.utils import demjson
+from akshare.utils import jsonish
+from akshare.utils import http
 
 
 @lru_cache()
@@ -35,11 +37,11 @@ def futures_symbol_mark() -> pd.DataFrame:
     url = (
         "https://vip.stock.finance.sina.com.cn/quotes_service/view/js/qihuohangqing.js"
     )
-    r = requests.get(url)
+    r = http.get(url)
     r.encoding = "gb2312"
     data_text = r.text
     raw_json = data_text[data_text.find("{") : data_text.find("}") + 1]
-    data_json = demjson.decode(raw_json)
+    data_json = jsonish.loads(raw_json)
     czce_mark_list = [item[1] for item in data_json["czce"][1:]]
     dce_mark_list = [item[1] for item in data_json["dce"][1:]]
     shfe_mark_list = [item[1] for item in data_json["shfe"][1:]]
@@ -88,7 +90,7 @@ def futures_symbol_mark() -> pd.DataFrame:
     return temp_df
 
 
-def futures_zh_realtime(symbol: str = "PTA") -> pd.DataFrame:
+def futures_zh_realtime_sina(symbol: str = "PTA") -> pd.DataFrame:
     """
     期货品种当前时刻所有可交易的合约实时数据
     https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_1
@@ -109,7 +111,7 @@ def futures_zh_realtime(symbol: str = "PTA") -> pd.DataFrame:
         "node": symbol_mark_map[symbol],
         "base": "futures",
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json)
 
@@ -145,65 +147,95 @@ def zh_subscribe_exchange_symbol(symbol: str = "cffex") -> pd.DataFrame:
     :return: 交易所具体的可交易品种
     :rtype: dict
     """
-    r = requests.get(zh_subscribe_exchange_symbol_url)
+    r = http.get(zh_subscribe_exchange_symbol_url)
     r.encoding = "gbk"
     data_text = r.text
-    data_json = demjson.decode(
-        data_text[data_text.find("{") : data_text.find("};") + 1]
-    )
-    if symbol == "czce":
-        data_json["czce"].remove("郑州商品交易所")
-        return pd.DataFrame(data_json["czce"])
-    if symbol == "dce":
-        data_json["dce"].remove("大连商品交易所")
-        return pd.DataFrame(data_json["dce"])
-    if symbol == "shfe":
-        data_json["shfe"].remove("上海期货交易所")
-        return pd.DataFrame(data_json["shfe"])
-    if symbol == "cffex":
-        data_json["cffex"].remove("中国金融期货交易所")
-        return pd.DataFrame(data_json["cffex"])
-    if symbol == "gfex":
-        data_json["gfex"].remove("广州期货交易所")
-        return pd.DataFrame(data_json["gfex"])
+    data_json = jsonish.loads(data_text[data_text.find("{") : data_text.find("};") + 1])
+    # 各交易所的首个元素是交易所名称；部分品种多一个字段，按最长的行补齐
+    row_list = [item for item in data_json[symbol] if isinstance(item, list)]
+    width = max(len(item) for item in row_list)
+    return pd.DataFrame([item + [None] * (width - len(item)) for item in row_list])
 
 
-def match_main_contract(symbol: str = "cffex") -> str:
+def _pick_main_contract(data_df: pd.DataFrame) -> str | None:
     """
-    新浪财经-期货-主力合约
+    从某个品种的合约行情中选出主力合约
+    新浪以“连续”行（如 PS0）镜像主力合约，取与其字段一致最多的真实合约；
+    没有“连续”行的品种（如 10 年期国债期货）取持仓量最大的合约
+    :param data_df: 某个品种的合约行情，已剔除停止交易的合约
+    :type data_df: pandas.DataFrame
+    :return: 主力合约代码，没有真实合约时返回 None
+    :rtype: str | None
+    """
+    is_continuous = data_df["symbol"].str.fullmatch(r"[A-Za-z]+0")
+    real_df = data_df[~is_continuous]
+    if real_df.empty:
+        return None
+    if is_continuous.any():
+        continuous = data_df[is_continuous].iloc[0]
+        field_list = [
+            item
+            for item in data_df.columns
+            if item not in ("symbol", "exchange", "name")
+        ]
+        score = real_df[field_list].eq(continuous[field_list]).sum(axis=1)
+        return real_df.loc[score.idxmax(), "symbol"]
+    position = pd.to_numeric(real_df["position"], errors="coerce").fillna(0)
+    return real_df.loc[position.idxmax(), "symbol"]
+
+
+def _futures_main_contract_text(symbol: str = "cffex") -> str:
+    """
+    新浪财经-期货-主力合约，以英文逗号连接成字符串，供库内的实时行情接口使用
     https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_1
     :param symbol: choice of {'czce', 'dce', 'shfe', 'cffex', 'gfex'}
     :type symbol: str
     :return: 主力合约的字符串
     :rtype: str
     """
-    subscribe_exchange_list = []
     exchange_symbol_list = zh_subscribe_exchange_symbol(symbol).iloc[:, 1].tolist()
+    data_dict = {}
     for item in exchange_symbol_list:
-        # item = 'sngz_qh'
-        zh_match_main_contract_payload.update({"node": item})
-        res = requests.get(
-            zh_match_main_contract_url, params=zh_match_main_contract_payload
-        )
-        data_json = demjson.decode(res.text)
-        data_df = pd.DataFrame(data_json)
-        try:
-            main_contract = data_df[data_df.iloc[:, 3:].duplicated()]
-            print(main_contract["symbol"].values[0])
-            subscribe_exchange_list.append(main_contract["symbol"].values[0])
-        except:  # noqa: E722
-            if len(data_df) == 1:
-                subscribe_exchange_list.append(data_df["symbol"].values[0])
-                print(data_df["symbol"].values[0])
-            else:
-                print(item, "无主力合约")
+        payload = {**zh_match_main_contract_payload, "node": item}
+        res = http.get(zh_match_main_contract_url, params=payload)
+        data_df = pd.DataFrame(jsonish.loads(res.text))
+        if data_df.empty or "symbol" not in data_df.columns:
+            warnings.warn(f"{item} 无主力合约")
             continue
-    print(f"{symbol}主力合约获取成功")
-    return ",".join([item for item in subscribe_exchange_list])
+        data_df["tradedate"] = pd.to_datetime(data_df["tradedate"], errors="coerce")
+        data_dict[item] = data_df
+    if not data_dict:
+        return ""
+    # 已停止交易的品种（如动力煤、强麦）仍会返回数年前的行情，按交易日期剔除
+    latest_date = max(item["tradedate"].max() for item in data_dict.values())
+    subscribe_exchange_list = []
+    for item, data_df in data_dict.items():
+        data_df = data_df[data_df["tradedate"] >= latest_date - pd.Timedelta(days=30)]
+        if data_df.empty:
+            continue
+        main_contract = _pick_main_contract(data_df)
+        if main_contract is None:
+            warnings.warn(f"{item} 无主力合约")
+            continue
+        subscribe_exchange_list.append(main_contract)
+    return ",".join(subscribe_exchange_list)
 
 
-def futures_zh_spot(
-    symbol: str = "V2309",
+def futures_main_contract_sina(symbol: str = "cffex") -> pd.DataFrame:
+    """
+    新浪财经-期货-主力合约
+    https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_1
+    :param symbol: choice of {'czce', 'dce', 'shfe', 'cffex', 'gfex'}
+    :type symbol: str
+    :return: 指定交易所各品种的主力合约代码
+    :rtype: pandas.DataFrame
+    """
+    text = _futures_main_contract_text(symbol=symbol)
+    return pd.DataFrame({"合约": text.split(",") if text else []})
+
+
+def futures_zh_contract_realtime_sina(
+    symbol: str = "V2701",
     market: str = "CF",
     adjust: str = "0",
 ) -> pd.DataFrame:
@@ -236,7 +268,7 @@ def futures_zh_spot(
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/97.0.4692.71 Safari/537.36",
     }
-    r = requests.get(url, headers=headers)
+    r = http.get(url, headers=headers)
     data_df = pd.DataFrame(
         [
             item.strip().split("=")[1].split(",")
@@ -244,6 +276,11 @@ def futures_zh_spot(
             if item.strip() != ""
         ]
     )
+    if data_df.shape[1] <= 1:
+        # 新浪对无效或已到期的合约返回空字符串，此时只解析出一列
+        raise InvalidParameterError(
+            f"新浪没有返回合约 {symbol} 的行情，请检查合约代码是否有效、是否已到期"
+        )
     data_df.iloc[:, 0] = data_df.iloc[:, 0].str.replace('"', "")
     data_df.iloc[:, -1] = data_df.iloc[:, -1].str.replace('"', "")
     if adjust == "1":
@@ -329,7 +366,7 @@ def futures_zh_spot(
             data_df["last_settle_price"] = pd.to_numeric(
                 data_df["last_settle_price"], errors="coerce"
             )
-            data_df.dropna(subset=["current_price"], ignore_index=True, inplace=True)
+            data_df = data_df.dropna(subset=["current_price"], ignore_index=True)
             return data_df
         else:
             data_df.columns = [
@@ -409,7 +446,7 @@ def futures_zh_spot(
             data_df["hold"] = pd.to_numeric(data_df["hold"], errors="coerce")
             data_df["volume"] = pd.to_numeric(data_df["volume"], errors="coerce")
             data_df["amount"] = pd.to_numeric(data_df["amount"], errors="coerce")
-            data_df.dropna(subset=["current_price"], ignore_index=True, inplace=True)
+            data_df = data_df.dropna(subset=["current_price"], ignore_index=True)
             return data_df
     else:
         if market == "CF":
@@ -445,7 +482,7 @@ def futures_zh_spot(
                     "_",
                     "_",
                 ]
-            except:  # noqa: E722
+            except Exception:
                 data_df.columns = [
                     "symbol",
                     "time",
@@ -531,7 +568,7 @@ def futures_zh_spot(
             data_df["last_settle_price"] = pd.to_numeric(
                 data_df["last_settle_price"], errors="coerce"
             )
-            data_df.dropna(subset=["current_price"], ignore_index=True, inplace=True)
+            data_df = data_df.dropna(subset=["current_price"], ignore_index=True)
             return data_df
         else:
             data_df.columns = [
@@ -608,15 +645,15 @@ def futures_zh_spot(
             data_df["hold"] = pd.to_numeric(data_df["hold"], errors="coerce")
             data_df["volume"] = pd.to_numeric(data_df["volume"], errors="coerce")
             data_df["amount"] = pd.to_numeric(data_df["amount"], errors="coerce")
-            data_df.dropna(subset=["current_price"], inplace=True, ignore_index=True)
+            data_df = data_df.dropna(subset=["current_price"], ignore_index=True)
             return data_df
 
 
-def futures_zh_minute_sina(symbol: str = "IF2008", period: str = "1") -> pd.DataFrame:
+def futures_zh_min_sina(symbol: str = "IF2008", period: str = "1") -> pd.DataFrame:
     """
     中国各品种期货分钟频率数据
     https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_3
-    :param symbol: 可以通过 match_main_contract(symbol="cffex") 获取，或者访问网页获取
+    :param symbol: 多个合约用英文逗号分隔；可以用 ",".join(futures_main_contract_sina(symbol="cffex")["合约"]) 获取，或者访问网页获取
     :type symbol: str
     :param period: choice of {"1": "1分钟", "5": "5分钟", "15": "15分钟", "30": "30分钟", "60": "60分钟"}
     :type period: str
@@ -628,17 +665,20 @@ def futures_zh_minute_sina(symbol: str = "IF2008", period: str = "1") -> pd.Data
         "symbol": symbol,
         "type": period,
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     temp_df = pd.DataFrame(json.loads(r.text.split("=(")[1].split(");")[0]))
-    temp_df.columns = [
-        "datetime",
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-        "hold",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "d": "datetime",
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+            "p": "hold",
+        }
+    )
+    temp_df = temp_df[["datetime", "open", "high", "low", "close", "volume", "hold"]]
     temp_df["open"] = pd.to_numeric(temp_df["open"], errors="coerce")
     temp_df["high"] = pd.to_numeric(temp_df["high"], errors="coerce")
     temp_df["low"] = pd.to_numeric(temp_df["low"], errors="coerce")
@@ -652,7 +692,7 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
     """
     中国各品种期货日频率数据
     https://finance.sina.com.cn/futures/quotes/V2105.shtml
-    :param symbol: 可以通过 match_main_contract(symbol="cffex") 获取，或者访问网页获取
+    :param symbol: 多个合约用英文逗号分隔；可以用 ",".join(futures_main_contract_sina(symbol="cffex")["合约"]) 获取，或者访问网页获取
     :type symbol: str
     :return: 指定 symbol 的数据
     :rtype: pandas.DataFrame
@@ -666,17 +706,22 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
         "symbol": symbol,
         "type": "_".join([date[:4], date[4:6], date[6:]]),
     }
-    r = requests.get(url, params=params)
+    r = http.get(url, params=params)
     temp_df = pd.DataFrame(json.loads(r.text.split("=(")[1].split(");")[0]))
-    temp_df.columns = [
-        "date",
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-        "hold",
-        "settle",
+    temp_df = temp_df.rename(
+        columns={
+            "d": "date",
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+            "p": "hold",
+            "s": "settle",
+        }
+    )
+    temp_df = temp_df[
+        ["date", "open", "high", "low", "close", "volume", "hold", "settle"]
     ]
     temp_df["open"] = pd.to_numeric(temp_df["open"], errors="coerce")
     temp_df["high"] = pd.to_numeric(temp_df["high"], errors="coerce")
@@ -689,23 +734,27 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    match_main_contract_df = match_main_contract(symbol="gfex")
-    print(match_main_contract_df)
+    futures_main_contract_sina_df = futures_main_contract_sina(symbol="gfex")
+    print(futures_main_contract_sina_df)
 
-    futures_zh_spot_df = futures_zh_spot(symbol="V2405,V2409", market="CF", adjust="0")
-    print(futures_zh_spot_df)
+    futures_zh_contract_realtime_sina_df = futures_zh_contract_realtime_sina(
+        symbol="V2701,V2705", market="CF", adjust="0"
+    )
+    print(futures_zh_contract_realtime_sina_df)
 
-    futures_zh_spot_df = futures_zh_spot(symbol="V2405", market="CF", adjust="0")
-    print(futures_zh_spot_df)
+    futures_zh_contract_realtime_sina_df = futures_zh_contract_realtime_sina(
+        symbol="V2701", market="CF", adjust="0"
+    )
+    print(futures_zh_contract_realtime_sina_df)
 
     futures_symbol_mark_df = futures_symbol_mark()
     print(futures_symbol_mark_df)
 
-    futures_zh_realtime_df = futures_zh_realtime(symbol="工业硅")
-    print(futures_zh_realtime_df)
+    futures_zh_realtime_sina_df = futures_zh_realtime_sina(symbol="工业硅")
+    print(futures_zh_realtime_sina_df)
 
-    futures_zh_minute_sina_df = futures_zh_minute_sina(symbol="RB0", period="1")
-    print(futures_zh_minute_sina_df)
+    futures_zh_min_sina_df = futures_zh_min_sina(symbol="RB0", period="1")
+    print(futures_zh_min_sina_df)
 
     futures_zh_daily_sina_df = futures_zh_daily_sina(symbol="RB0")
     print(futures_zh_daily_sina_df)
@@ -713,16 +762,16 @@ if __name__ == "__main__":
     futures_zh_daily_sina_df = futures_zh_daily_sina(symbol="RB2410")
     print(futures_zh_daily_sina_df)
 
-    dce_text = match_main_contract(symbol="dce")
-    czce_text = match_main_contract(symbol="czce")
-    shfe_text = match_main_contract(symbol="shfe")
-    gfex_text = match_main_contract(symbol="gfex")
+    dce_text = _futures_main_contract_text(symbol="dce")
+    czce_text = _futures_main_contract_text(symbol="czce")
+    shfe_text = _futures_main_contract_text(symbol="shfe")
+    gfex_text = _futures_main_contract_text(symbol="gfex")
 
     while True:
         time.sleep(3)
-        futures_zh_spot_df = futures_zh_spot(
+        futures_zh_contract_realtime_sina_df = futures_zh_contract_realtime_sina(
             symbol=",".join([dce_text, czce_text, shfe_text, gfex_text]),
             market="CF",
             adjust="0",
         )
-        print(futures_zh_spot_df)
+        print(futures_zh_contract_realtime_sina_df)
