@@ -590,7 +590,7 @@ def _stock_zh_index_spot_realtime_empty() -> pd.DataFrame:
 def _stock_zh_index_spot_xq_symbol(symbol: str) -> str:
     """
     雪球-指数代码
-    :param symbol: 指数代码; e.g., 000905, csi000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
     :type symbol: str
     :return: 雪球指数代码
     :rtype: str
@@ -610,7 +610,7 @@ def _stock_zh_index_spot_xq_symbol(symbol: str) -> str:
 def _stock_zh_index_spot_tx_symbol(symbol: str) -> str:
     """
     腾讯-指数代码
-    :param symbol: 指数代码; e.g., 000905, csi000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
     :type symbol: str
     :return: 腾讯指数代码
     :rtype: str
@@ -630,7 +630,7 @@ def _stock_zh_index_spot_tx_symbol(symbol: str) -> str:
 def _stock_zh_index_spot_em_sina_symbol(symbol: str) -> str:
     """
     新浪-指数代码
-    :param symbol: 指数代码; e.g., 000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 000905, sh000001, sz399001
     :type symbol: str
     :return: 带市场前缀的新浪指数代码
     :rtype: str
@@ -651,7 +651,7 @@ def _stock_zh_index_spot_em_sina_symbol(symbol: str) -> str:
 def _stock_zh_index_spot_csindex_symbol(symbol: str) -> str:
     """
     中证官网-指数代码
-    :param symbol: 指数代码; e.g., 930955, csi930955, sh000905, sz399001
+    :param symbol: 指数代码；e.g., 930955, csi930955, sh000905, sz399001
     :type symbol: str
     :return: 中证官网指数代码
     :rtype: str
@@ -951,7 +951,7 @@ def stock_zh_index_spot_xq(
     """
     雪球-股票指数-单指数实时行情
     https://xueqiu.com/S/SH000905
-    :param symbol: 指数代码; e.g., 000905, csi000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
     :type symbol: str
     :param token: 雪球财经的 token
     :type token: str
@@ -971,7 +971,7 @@ def stock_zh_index_spot_tx(
     """
     腾讯-股票指数-单指数实时行情
     https://gu.qq.com/sh000905/zs
-    :param symbol: 指数代码; e.g., 000905, csi000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
     :type symbol: str
     :return: 指数行情数据
     :rtype: pandas.DataFrame
@@ -993,7 +993,7 @@ def stock_zh_index_spot_csindex(
     """
     中证官网-股票指数-单指数盘中行情
     https://www.csindex.com.cn
-    :param symbol: 指数代码; e.g., 930955, csi930955, sh000905, sz399001
+    :param symbol: 指数代码；e.g., 930955, csi930955, sh000905, sz399001
     :type symbol: str
     :return: 指数行情数据
     :rtype: pandas.DataFrame
@@ -1018,9 +1018,9 @@ def stock_zh_index_spot_realtime(
 ) -> pd.DataFrame:
     """
     股票指数-单指数实时行情
-    先使用腾讯实时行情; 若失败, 回退到中证官网盘中行情、雪球和新浪实时行情; 仍失败时返回空表, 不使用东方财富和日频数据。
+    先使用腾讯实时行情；若失败，回退到中证官网盘中行情、雪球和新浪实时行情；仍失败时返回空表，不使用东方财富和日频数据。
     https://gu.qq.com/sh000905/zs
-    :param symbol: 指数代码; e.g., 930955, 000905, csi000905, sh000001, sz399001
+    :param symbol: 指数代码；e.g., 930955, 000905, csi000905, sh000001, sz399001
     :type symbol: str
     :param token: 雪球财经的 token
     :type token: str

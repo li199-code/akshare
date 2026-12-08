@@ -806,6 +806,66 @@ print(stock_industry_clf_hist_sw_df)
 [12365 rows x 4 columns]
 ```
 
+(stock_industry_clf_detail_sw)=
+#### 申万个股行业分类明细
+
+接口：stock_industry_clf_detail_sw
+
+目标地址：https://www.swsresearch.com/swindex/pdf/SwClass2021/StockClassifyUse_stock.xls
+
+描述：申万宏源研究-行业分类-全部 A 股当前所属申万行业分类明细，含一到四级行业名称
+
+限量：单次返回全部 A 股的最新一条行业分类记录；每只股票只保留计入日期最新的一行
+
+输入参数
+
+| 名称 | 类型 | 描述 |
+|----|----|----|
+| -  | -  | -  |
+
+输出参数
+
+| 名称 | 类型 | 描述 |
+|---------------|--------|------|
+| symbol | str | 股票代码 |
+| name | str | 股票简称，取自沪深京 A 股代码表，代码表未收录时为 NaN |
+| industry_code | str | 申万行业代码，前面补 S，如 S480301 |
+| industry_name_level_1 | str | 一级行业名称 |
+| industry_name_level_2 | str | 二级行业名称 |
+| industry_name_level_3 | str | 三级行业名称 |
+| industry_name_level_4 | str | 四级行业名称，行业层级不足四级时取最末一级 |
+| change_date | object | 当前分类的计入日期 |
+| standard | str | 固定为申银万国行业分类标准 |
+
+行业分类取自 `stock_industry_clf_hist_sw`，按股票代码、计入日期、更新日期排序后取每只股票的最后一行，再用巨潮资讯的行业分类表补全各级行业名称。因此与变动历史接口对齐，可直接用 symbol 关联。
+
+接口示例
+
+```python
+import akshare as ak
+
+stock_industry_clf_detail_sw_df = ak.stock_industry_clf_detail_sw()
+print(stock_industry_clf_detail_sw_df)
+```
+
+数据示例
+
+```
+    symbol   name industry_code industry_name_level_1 industry_name_level_2 industry_name_level_3 industry_name_level_4 change_date        standard
+0   000001   平安银行       S480301                    银行                股份制银行Ⅱ                股份制银行Ⅲ                股份制银行Ⅲ  2021-07-30  申银万国行业分类标准
+1   000002  万  科Ａ       S430101                   房地产                 房地产开发                  住宅开发                  住宅开发  1991-01-29  申银万国行业分类标准
+2   000003    NaN       S510101                    综合                   综合Ⅱ                   综合Ⅲ                   综合Ⅲ  1991-04-14  申银万国行业分类标准
+3   000004    NaN       S710402                   计算机                  软件开发                横向通用软件                横向通用软件  2021-07-30  申银万国行业分类标准
+4   000005    NaN       S760104                    环保                  环境治理                综合环境治理                综合环境治理  2021-07-30  申银万国行业分类标准
+..     ...    ...          ...                   ...                   ...                   ...                   ...        ...           ...
+5939 920978  开特股份       S280203                    汽车                 汽车零部件              底盘与发动机系统              底盘与发动机系统  2023-10-30  申银万国行业分类标准
+5940 920981  晶赛科技       S270203                    电子                    元件                  被动元件                  被动元件  2021-11-15  申银万国行业分类标准
+5941 920982  锦波生物       S770301                  美容护理                  医疗美容                  医美耗材                  医美耗材  2023-07-17  申银万国行业分类标准
+5942 920985  海泰新能       S630502                  电力设备                  光伏设备                光伏电池组件                光伏电池组件  2022-08-29  申银万国行业分类标准
+5943 920992  中科美菱       S370502                  医药生物                  医疗器械                  医疗设备                  医疗设备  2022-10-26  申银万国行业分类标准
+[5944 rows x 9 columns]
+```
+
 (stock_industry_pe_ratio_cninfo)=
 #### 行业市盈率
 
