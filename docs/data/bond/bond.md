@@ -1775,37 +1775,38 @@ print(bond_cb_redeem_jsl_df)
 
 输出参数
 
-| 名称                  | 类型      | 描述        |
-|---------------------|---------|-----------|
-| price_dt            | str     | 日期        |
-| price               | float64 | 指数        |
-| amount              | float64 | 剩余规模（亿元）  |
+| 名称                | 类型    | 描述             |
+|---------------------|---------|------------------|
+| price_dt            | str     | 日期             |
+| price               | float64 | 指数             |
+| amount              | float64 | 剩余规模（亿元） |
 | volume              | float64 | 成交额（亿元）   |
-| count               | int64   | 数量        |
-| increase_val        | float64 | 涨跌        |
-| increase_rt         | float64 | 涨幅        |
+| count               | int64   | 数量             |
+| increase_val        | float64 | 涨跌             |
+| increase_rt         | float64 | 涨幅             |
 | avg_price           | float64 | 平均价格（元）   |
-| mid_price           | float64 | 中位数价格（元）  |
+| mid_price           | float64 | 中位数价格（元） |
 | mid_convert_value   | float64 | 中位数转股价值   |
-| avg_dblow           | float64 | 平均双底      |
-| avg_premium_rt      | float64 | 平均溢价率     |
-| mid_premium_rt      | float64 | 中位数溢价率    |
-| avg_ytm_rt          | float64 | 平均收益率     |
-| turnover_rt         | float64 | 换手率       |
-| price_90            | int64   | >90       |
-| price_90_100        | int64   | 90~100    |
-| price_100_110       | int64   | 100~110   |
-| price_110_120       | int64   | 110~120   |
-| price_120_130       | int64   | 120~130   |
-| price_130           | int64   | >130      |
-| increase_rt_90      | float64 | >90涨幅     |
-| increase_rt_90_100  | float64 | 90~100涨幅  |
-| increase_rt_100_110 | float64 | 100~110涨幅 |
-| increase_rt_110_120 | float64 | 110~120涨幅 |
-| increase_rt_120_130 | float64 | 120~130涨幅 |
-| increase_rt_130     | float64 | >130涨幅    |
-| idx_price           | float64 | 沪深300指数   |
-| idx_increase_rt     | float64 | 沪深300指数涨幅 |
+| avg_dblow           | float64 | 平均双底         |
+| avg_premium_rt      | float64 | 平均溢价率       |
+| mid_premium_rt      | float64 | 中位数溢价率     |
+| avg_ytm_rt          | float64 | 平均收益率       |
+| temperature         | float64 | -                |
+| turnover_rt         | float64 | 换手率           |
+| price_90            | int64   | >90              |
+| price_90_100        | int64   | 90~100           |
+| price_100_110       | int64   | 100~110          |
+| price_110_120       | int64   | 110~120          |
+| price_120_130       | int64   | 120~130          |
+| price_130           | int64   | >130             |
+| increase_rt_90      | float64 | >90涨幅          |
+| increase_rt_90_100  | float64 | 90~100涨幅       |
+| increase_rt_100_110 | float64 | 100~110涨幅      |
+| increase_rt_110_120 | float64 | 110~120涨幅      |
+| increase_rt_120_130 | float64 | 120~130涨幅      |
+| increase_rt_130     | float64 | >130涨幅         |
+| idx_price           | float64 | 沪深300指数      |
+| idx_increase_rt     | float64 | 沪深300指数涨幅  |
 
 接口示例
 
@@ -2751,6 +2752,8 @@ print(bond_available_index_cbond_df)
 
 描述：中国债券信息网-中债指数-中债指数族系
 
+限量：单次返回指定指数、指标和期限的所有历史数据；并非每个指数都有全部的指标和期限分段（如新综合指数没有 1 年以内的 6 个月度分段），上游没有数据时抛出 APIError
+
 输入参数
 
 | 名称             | 类型  | 描述                                                                                                                                                                                                       |
@@ -2785,10 +2788,11 @@ print(bond_index_general_cbond_df)
 3     2002-01-09  100.0203
 4     2002-01-10   99.9317
 ...          ...       ...
-6065  2026-04-03  129.1454
-6066  2026-04-07  129.2360
-6067  2026-04-08  129.3017
-6068  2026-04-09  129.3146
-6069  2026-04-10  129.3696
-[6070 rows x 2 columns]
+6225  2026-11-25  130.8447
+6226  2026-11-26  130.7695
+6227  2026-11-27  130.7112
+6228  2026-11-30  130.7909
+6229  2026-12-01  130.8861
+
+[6230 rows x 2 columns]
 ```

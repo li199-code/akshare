@@ -8,6 +8,7 @@ https://data.eastmoney.com/dzjy/
 
 import pandas as pd
 
+from akshare.exceptions import APIError, InvalidParameterError
 from akshare.utils import http
 
 
@@ -228,6 +229,133 @@ def stock_dzjy_mrmx(
         temp_df["成交量"] = pd.to_numeric(temp_df["成交量"], errors="coerce")
         temp_df["成交额"] = pd.to_numeric(temp_df["成交额"], errors="coerce")
     return temp_df
+
+
+def stock_dzjy_detail_em(symbol: str = "601318") -> pd.DataFrame:
+    """
+    东方财富网-数据中心-大宗交易-个股大宗交易明细
+    https://data.eastmoney.com/dzjy/detail/601318.html
+    :param symbol: 6 位证券代码，如 601318；A 股、B 股、基金的代码均可，北交所暂未提供数据
+    :type symbol: str
+    :return: 指定证券的全部大宗交易记录，同一交易日的多笔成交各占一行
+    :rtype: pandas.DataFrame
+    """
+    url = "https://datacenter-web.eastmoney.com/api/data/v1/get"
+    params = {
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "1",
+        "pageSize": "5000",
+        "pageNumber": "1",
+        "reportName": "RPT_DATA_BLOCKTRADE",
+        "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME_ABBR,CHANGE_RATE,CLOSE_PRICE,"
+        "DEAL_PRICE,PREMIUM_RATIO,DEAL_VOLUME,DEAL_AMT,TURNOVER_RATE,BUYER_NAME,SELLER_NAME",
+        "source": "WEB",
+        "client": "WEB",
+        "filter": f'(SECURITY_CODE="{symbol}")',
+    }
+
+    def fetch_page(page: int) -> tuple[list, int, int]:
+        params["pageNumber"] = str(page)
+        response = http.get(url, params=params)
+        info = f"东方财富 {symbol} 大宗交易第 {page} 页"
+        status = response.status_code
+        if not 200 <= status < 300:
+            raise APIError(f"{info}请求失败", status_code=status)
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise APIError(f"{info}返回的不是有效 JSON", status_code=status) from exc
+        if not isinstance(payload, dict):
+            raise APIError(f"{info}返回格式无效", status_code=status)
+        code = payload.get("code")
+        if page == 1 and code == 9201:
+            # 数据中心的 9201 表示查询条件下确实没有数据。
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
+        if payload.get("success") is not True:
+            raise APIError(
+                f"{info}查询失败（代码：{code}，上游提示：{payload.get('message')}）",
+                status_code=status,
+            )
+        result = payload.get("result")
+        if not isinstance(result, dict):
+            raise APIError(f"{info}缺少分页数据", status_code=status)
+        try:
+            pages, count = int(result["pages"]), int(result["count"])
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise APIError(f"{info}缺少有效分页信息", status_code=status) from exc
+        rows = result.get("data")
+        if page == 1 and count == 0 and (rows is None or rows == []):
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
+        if pages <= 0 or count <= 0 or not isinstance(rows, list) or not rows:
+            raise APIError(f"{info}没有有效记录，无法完成分页", status_code=status)
+        return rows, pages, count
+
+    rows, total_pages, expected_count = fetch_page(1)
+    deals = list(rows)
+    for page in range(2, total_pages + 1):
+        rows, pages, count = fetch_page(page)
+        if pages != total_pages or count != expected_count:
+            raise APIError(
+                f"东方财富 {symbol} 大宗交易第 {page} 页的总数或总页数发生变化"
+            )
+        deals.extend(rows)
+    if len(deals) != expected_count:
+        raise APIError(
+            f"东方财富 {symbol} 大宗交易预计 {expected_count} 条，实际收到 {len(deals)} 条，"
+            "无法返回完整记录"
+        )
+    big_df = pd.DataFrame(deals)
+    big_df = big_df.rename(
+        columns={
+            "TRADE_DATE": "交易日期",
+            "SECURITY_CODE": "证券代码",
+            "SECURITY_NAME_ABBR": "证券简称",
+            "CHANGE_RATE": "涨跌幅",
+            "CLOSE_PRICE": "收盘价",
+            "DEAL_PRICE": "成交价",
+            "PREMIUM_RATIO": "折溢率",
+            "DEAL_VOLUME": "成交量",
+            "DEAL_AMT": "成交额",
+            "TURNOVER_RATE": "成交额/流通市值",
+            "BUYER_NAME": "买方营业部",
+            "SELLER_NAME": "卖方营业部",
+        }
+    )
+    big_df = big_df[
+        [
+            "交易日期",
+            "证券代码",
+            "证券简称",
+            "涨跌幅",
+            "收盘价",
+            "成交价",
+            "折溢率",
+            "成交量",
+            "成交额",
+            "成交额/流通市值",
+            "买方营业部",
+            "卖方营业部",
+        ]
+    ]
+    big_df["交易日期"] = pd.to_datetime(big_df["交易日期"], errors="coerce").dt.date
+    big_df = big_df.sort_values("交易日期", kind="stable").reset_index(drop=True)
+    big_df.insert(0, "序号", big_df.index + 1)
+    for column in [
+        "涨跌幅",
+        "收盘价",
+        "成交价",
+        "折溢率",
+        "成交量",
+        "成交额",
+        "成交额/流通市值",
+    ]:
+        # 统一为 float64：各证券的成交额可能被上游给成整数
+        big_df[column] = pd.to_numeric(big_df[column], errors="coerce").astype("float")
+    return big_df
 
 
 def stock_dzjy_mrtj(
@@ -643,6 +771,9 @@ if __name__ == "__main__":
 
     stock_dzjy_mrtj_df = stock_dzjy_mrtj(start_date="20220105", end_date="20220105")
     print(stock_dzjy_mrtj_df)
+
+    stock_dzjy_detail_em_df = stock_dzjy_detail_em(symbol="601318")
+    print(stock_dzjy_detail_em_df)
 
     stock_dzjy_hygtj_df = stock_dzjy_hygtj(symbol="近三月")
     print(stock_dzjy_hygtj_df)

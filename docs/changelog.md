@@ -8,6 +8,103 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-75)=
+### 1.20.75 fix: futures_spot_price returns nothing since lithium hydroxide was listed, reject incomplete pagination
+
+1. 修复 futures_spot_price 与 futures_spot_price_daily 对 2026 年 11 月 26 日及以后的日期返回空表的问题：广州期货交易所当日上市氢氧化锂（代码 LI），生意社的现货基差页面多出一行“氢氧化锂”，品种对照表里没有它，整张表因此取不到，并被报成“连接失败”重试 5 次（#7523）。现在对照表已登记氢氧化锂，返回结果中多出 LI 一行
+2. 今后生意社再新增品种而对照表尚未登记时，futures_spot_price 只跳过那一行并给出警告，其余品种照常返回；页面内容解析出错时直接抛出原始错误，不再当作连接失败重试后返回空表
+3. 广州期货交易所的品种列表补上铂（PT）、钯（PD）、氢氧化锂（LI），此前只有工业硅、碳酸锂、多晶硅。受影响的接口：futures_receipt 现在返回铂、钯的注册仓单；futures_rank_sum、futures_roll_yield 等按品种取数的接口可以传入这三个品种
+4. futures_receipt 请求的广期所品种当天没有仓单（如刚上市的氢氧化锂）时不再报 KeyError，只返回有仓单的品种
+5. stock_dzjy_detail_em：只有上游明确返回没有数据时才抛出 InvalidParameterError；HTTP 失败、上游报错、分页信息前后不一致或收到的条数与总数对不上时抛出 APIError，不再把上游故障说成“没有记录”，也不会返回残缺的记录（#7522，感谢 @chengzuopeng）
+6. stock_zh_ah_spot_em：原先按实时涨跌幅排序翻页，翻页途中排名变化会造成重复或漏行。改为按 H 股代码取数、取完再按涨跌幅排序，并校验代码不重复、总数不变；数据不完整时抛出 DataParsingError 而不是返回残缺的表，上游明确没有数据时返回带列名的空表（#7521，感谢 @chengzuopeng）
+7. stock_zh_ah_spot_em 的“序号”列原先从 2 开始，现在从 1 开始
+
+(v1-20-74)=
+### 1.20.74 feat: add stock_dzjy_detail_em for the block trade history of one security
+
+1. 新增 stock_dzjy_detail_em：东方财富网-数据中心-大宗交易-个股大宗交易明细，参数 symbol 为 6 位证券代码，返回该证券的全部大宗交易记录，列与 stock_dzjy_mrmx（每日明细）的 A 股部分一致。此前只有按日期、行业、营业部等维度统计的大宗交易接口，按个股查询只能自己从每日明细里筛（#7517）
+2. A 股、B 股、基金的代码都可以查询，ETF 与 B 股的“成交额/流通市值”为空；北交所的证券在东财的这个页面上没有数据，任何没有记录的代码都抛出 InvalidParameterError，而不是返回空表
+3. 同一交易日、同一买卖营业部、同价同量的多行是真实的多笔成交，不做合并；结果按交易日期升序排列
+
+(v1-20-73)=
+### 1.20.73 fix: reject huge date ranges in stock_jgdy_detail_em
+
+1. stock_jgdy_detail_em 在 date 很早时（如 20180928，上游照常返回 2018 年以来的约 245 万条、4.9 万页）原先会悄悄发出几万个请求，现在取到第一页后发现总页数超过 2000 页（约 10 万条）就抛出 InvalidParameterError，提示改用更近的日期，建议只查询最近一个月内的数据
+
+(v1-20-72)=
+### 1.20.72 fix: fix market prefixes of stock_zh_a_hist_tx and 4 Tonghuashun finance interfaces and allow control characters in jsonish
+
+1. 修复 stock_zh_a_hist_tx 在不带市场前缀时无法识别 689 开头（科创板 CDR）和 302 开头（创业板）代码的问题，这两类代码现在分别补上 sh、sz 前缀（#7514，感谢 adityajai119）
+2. 修复 jsonish.loads 在字符串里含有制表符等控制字符时抛出 DataParsingError 的问题：JavaScript 字符串允许这些字符，原先使用的 demjson 也能解析，现在 json.loads 以非严格模式解析（#7513，感谢 adityajai119）
+3. 修复同花顺财务接口 stock_financial_key_indicator_ths、stock_balance_sheet_ths、stock_profit_sheet_ths、stock_cash_flow_sheet_ths 无法识别 301、302、689 开头代码所属市场的问题：这些代码原先得到的市场代码是 0，现在 301、302 归深市，689 归沪市；股票代码不足 6 位时原先因 raise 了一个字符串而报 TypeError，现在抛出 InvalidParameterError
+
+(v1-20-71)=
+### 1.20.71 fix: fix bond_index_general_cbond interface
+
+1. 修复 bond_index_general_cbond 在 period 不是“总值”时报 `KeyError: "['value'] not in index"` 的问题（#7512）：上游只返回所请求期限的一列，原先只认名为“总值”的那一列，现在按所请求的指标和期限直接取数。period="总值" 的返回结果与之前完全一致
+2. bond_index_general_cbond 在上游没有数据时（并非每个指数都有全部的指标和期限分段，如新综合指数没有“0-3个月”等 6 个月度分段）原先报 `KeyError: 'dqcName'`，现在抛出说明原因的 APIError
+
+(v1-20-70)=
+### 1.20.70 fix!: remove 3 QVIX minute interfaces of index options that no longer have data
+
+**不兼容的改动：移除 index_option_300index_min_qvix、index_option_1000index_min_qvix、index_option_50index_min_qvix。**
+
+1. 移除 3 个股指期权波动率指数的分时接口 index_option_300index_min_qvix、index_option_1000index_min_qvix、index_option_50index_min_qvix：上游不再计算这三个指数，实测分时文件的 239 行里没有一个有效值（整列是 `#NAME?`）。调用旧名时会提示移除的版本
+2. 对应的 3 个日线接口 index_option_300index_qvix、index_option_1000index_qvix、index_option_50index_qvix 保留，仍可取到历史数据，文档中写明数据分别止于 2026-05-29、2026-03-13、2026-05-29，之后的行为 0 或空值；6 个 ETF 期权的 QVIX 日线与分时接口不受影响
+3. QVIX 日线接口的耗时说明按实测更正：数据文件约 1 MB，单独下载需要几秒到二十几秒，同时下载多份时明显变慢（4 份并发时最慢的一份用了 36 秒）；9 个日线接口共用这一个文件，同一进程内只下载一次
+4. stock_jgdy_tj_em、stock_jgdy_detail_em 在 date 之后没有数据时的报错原先提示“请改用更近的日期”，方向写反了，改为“请改用更早的日期”；文档中“过早的日期会报错”的说法也已更正。实测 stock_jgdy_tj_em 的上游只保留最近一年的数据（约 2.1 万条、43 页），完整翻页两遍没有一页被拒，因此不需要像 stock_jgdy_detail_em 那样分段查询
+
+(v1-20-69)=
+### 1.20.69 fix!: remove fund_graded_nav_em, query stock_jgdy_detail_em day by day for long ranges and fix the columns of 2 interfaces
+
+**不兼容的改动：移除 fund_graded_nav_em；futures_index_ccidx 不再带出上游的英文字段。**
+
+1. 移除 fund_graded_nav_em（分级基金-实时数据）。分级基金已在 2020 年底全部清退，上游这个地址现在返回的是普通开放式基金：实测返回的 1 万只基金里没有一只分级基金，“市价”“折价率”两列里实际是申购状态和赎回状态。查询分级基金历史净值的 fund_graded_nav_hist_em 保留。调用旧名时会提示移除的版本
+2. stock_jgdy_detail_em 在数据超过 40 页时改为按调研日期逐天查询。上游对一次查询里靠后的页码时常返回“服务器繁忙”，1.20.67 只能把它报成明确的错误；按天查询后每次查询的页数都很少，实测 date="20261112"（原先 68 页里每次有 9～13 页被拒）现在能取回全部 3384 条。40 页以内仍是一次查询，返回的列与排序不变
+3. futures_index_ccidx 只返回文档列出的 6 列（日期、指数代码、收盘点位、结算点位、涨跌、涨跌幅）。上游后来增加了十多个字段，原先会连同 preSettlePrice、openingPrice 等 18 个英文字段名一起带出
+4. stock_register_db 由 2 列（序号、企业名称）恢复为 14 列，增加证券代码、证券简称、经营范围、最近年度、最近一年营业收入、最近一年净利润、最近两年累计净利润、最近三年累计营业收入、最近三年累计研发投入、最近三年研发投入占比、最近三年累计经营现金流、总市值。文档原先写的“近三年营业收入-2019”一类带年份的列早已不存在，已按现在的返回结果重写；各字段的含义用上游数据核对过（三年营业收入之和、两年净利润之和、研发投入占比在所有行上都对得上）
+
+(v1-20-68)=
+### 1.20.68 docs: sync the output tables of 63 interfaces with the columns actually returned
+
+本版只改文档与接口登记（`akshare/data/interfaces.json`），接口的参数与返回结果均不变。
+
+按文档示例逐个调用接口，把返回的列名与文档的输出参数表对比后，同步了 63 个接口的输出参数表，同步后这些表与实际返回的列名、顺序完全一致：
+
+1. 13 个接口的列名里有半角括号或冒号，曾被标点检查改成全角，文档因此与真实列名不符，现改回并写成行内代码，如 macro_china_central_bank_balance 的 `其中:中央政府`、stock_ipo_review_em 的 `发行数量(股)`；涉及 fund_manager_info_amac、fund_manager_classify_info_amac、macro_china_central_bank_balance、macro_china_money_supply_em、macro_china_society_traffic_volume、option_current_day_szse、option_fee_9qihuo、option_margin、stock_allotment_cninfo、stock_financial_analysis_indicator、stock_hk_financial_indicator_em、stock_ipo_review_em、stock_zh_a_gbjg_em
+2. 20 个接口的个别列名与实际不符，改为实际的列名：stock_register_kcb、stock_register_cyb、stock_register_sh、stock_register_sz、stock_register_bj（“发行人全称、审核状态、证监会行业”实为“企业名称、最新状态、行业”），stock_hold_num_cninfo、stock_hold_control_cninfo、stock_hold_management_detail_cninfo、stock_cg_guarantee_cninfo（“证劵代码”实为“证券代码”），以及 energy_oil_hist、fund_overview_em、interest_rate_interbank_em、macro_china_money_supply_sina、macro_china_passenger_load_factor、option_hist_czce、option_sse_daily_sina、stock_comment_detail_zhpj_lspf_em、stock_dzjy_mrtj、stock_lhb_yybph_em、stock_management_change_ths
+3. 20 个接口补上实际返回而文档没有列出的列：bond_cb_index_jsl、fund_etf_hist_sina、fund_person_fund_org_list_amac、fund_rating_all、futures_foreign_hist_sina、fx_boc_rate_sina、fx_central_parity_safe、index_hk_daily_sina、index_third_info_sw、option_contract_info_ctp、option_daily_stats_sse、stock_financial_us_analysis_indicator_em、stock_gpzy_industry_data_em、stock_hk_company_profile_em、stock_info_sh_name_code、stock_ipo_tutor_em、stock_lhb_hyyyb_em、stock_lhb_stock_detail_em、stock_sy_jz_em、stock_zh_a_cdr_hist_sina
+4. 10 个接口的输出参数表按实际返回的列整张重写，去掉实际不返回的列并补上新增的列：futures_fee_ctp、index_detail_cni、index_detail_hist_cni、interest_rate_hibor_js、interest_rate_shibor_js、stock_calendar_report_baidu、stock_calendar_suspend_baidu、stock_dxsyl_em、stock_hk_security_profile_em、stock_yjkb_em
+5. 没有同步的条目：列名随日期、年份或入参变化而用占位符书写的，按入参分多张表或只写“不逐一列出”的，以及东方财富 push2 行情接口（易触发限流，未实测）
+
+(v1-20-67)=
+### 1.20.67 fix!: fix 6 QVIX minute interfaces under pandas 3, report upstream refusals clearly and clean up malformed column names
+
+**不兼容的改动：4 个接口返回的列有变化，按旧列名取列的代码需要调整。**
+
+| 接口 | 变化 |
+| --- | --- |
+| futures_foreign_detail_sina | 原先返回页面上的原始表格（4 行 6 列，列名为 0～5），现在整理为 item、value 两列，每个项目一行 |
+| option_hist_yearly_czce | 列名和文本单元格不再带上游补齐用的尾随空格，如 `"交易日期  "` 改为 `"交易日期"` |
+| fund_graded_nav_em | 前一交易日的两列列名去掉多余的连字符，如 `2026-11-23--单位净值` 改为 `2026-11-23-单位净值` |
+| futures_daily_shfe | 去掉多出的 index 列（过滤后残留的行号），与其他交易所的 futures_daily_* 一样是 symbol 开头的 12 列；futures_daily(market="SHFE") 同步变化 |
+
+1. 修复 index_option_50etf_min_qvix、index_option_300etf_min_qvix、index_option_500etf_min_qvix、index_option_cyb_min_qvix、index_option_kcb_min_qvix、index_option_100etf_min_qvix 在 pandas 3 下的 TypeError：上游 CSV 里出现 `#NUM!` 一类的 Excel 错误值时整列被读成文本，原先往文本列里写数值会报错，现在错误值转为 NaN
+2. alternative_sunrise_daily_tad、alternative_sunrise_monthly_tad 的数据源 timeanddate.com 启用了 Cloudflare 人机验证：程序访问被拒绝时原先报 `No tables found`，现在抛出说明原因的 APIError；city 不在城市列表中时原先因 `raise` 了一个字符串而报 TypeError，现在抛出 InvalidParameterError。本机实测该网站目前拒绝程序访问，这两个接口暂时取不到数据
+3. stock_hsgt_institution_statistics_em、stock_hsgt_individual_detail_em：查询范围内上游没有数据时原先报 `'NoneType' object is not subscriptable`，现在抛出 APIError 并说明上游保留的日期范围（北向持股自 2024-08-19 起不再每日披露，数据止于 2024-09-30）；默认日期与文档示例改到仍有数据的范围
+4. stock_jgdy_tj_em、stock_jgdy_detail_em：翻页中途上游返回“服务器繁忙”时原先报 `'NoneType' object is not subscriptable`，首页返回“服务器繁忙”时被误报成“没有该日期以来的数据”，现在都抛出说明原因的 APIError。实测机构调研详细翻到约第 50 页以后上游时常拒绝，放慢请求或重试都不能避免，因此 stock_jgdy_detail_em 的默认日期与文档示例改为更近的 20261118，并在文档中写明这一限制
+5. 接口登记（`akshare/data/interfaces.json`，AKTools 的 MCP 服务据此向 AI 助手介绍接口）补上两处遗漏：research_rv_input_stock_em 在函数体内导入 stock_zh_a_hist_min_em，此前没有被标记为受东方财富 push2 限流；index_zh_daily_tx 的文档标题写作“输入参数-历史行情数据”，此前它的 3 个入参没有进入登记
+6. 32 个接口补进所在模块的 `__main__` 示例调用（macro_china.py 15 个，stock_margin_bse.py 原先没有 `__main__` 块）；实盘交易页的卡片页脚改用 sphinx-design 的新写法，消除文档构建的最后一条警告
+
+(v1-20-66)=
+### 1.20.66 docs: add common index codes to index_zh_daily_sina and sync the MCP guide with AKTools
+
+本版只有说明性的改动，接口的参数与返回结果均不变。
+
+1. index_zh_daily_sina 的参数说明补充 5 个常见指数代码：sh000300（沪深 300）、sh000016（上证 50）、sz399001（深证成指）、sz399006（创业板指）、sh000905（中证 500），并写明返回的列为 date、open、high、low、close、volume；`ak.interface_info("index_zh_daily_sina")` 与 AKTools 的接口说明中同步可见（#7509）
+2. MCP 使用指南、README 与 llms.txt 同步 AKTools 0.1.12 的 save_data 工具：以 stdio 方式接入时多一个把完整数据保存为本机 CSV 文件的工具，不受 get_data 一次最多 1000 行的限制；两种接入方式都提供 3 个只读工具，HTTP 方式不提供 save_data，完整数据通过 get_data 返回的 CSV 下载地址获取（#7503、#7506）
+3. “与 AKQuant 联用”的说明更新到 AKQuant 0.3.91: AKQuant 的 MCP 服务不再自己取行情，真实行情由 AKTools 的 save_data 保存后交给 AKQuant 回测；两边默认使用同一个数据目录，不需要配置（#7505）
+
 (v1-20-65)=
 ### 1.20.65 fix!: every data interface now returns a pandas.DataFrame
 
