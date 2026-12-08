@@ -276,71 +276,109 @@ def test_invalid_fx_raises(monkeypatch, value):
         ak.fund_etf_holdings_tx("159502")
 
 
-# --- 本地新增：fund_etf_hold_pcf 权重估算 ---
-from akshare.fund import fund_etf_pcf  # noqa: E402
+# --- 本地新增：fund_etf_hold_pcf 权重估算（腾讯行情） ---
 
 
-class FakeResponse:
-    def __init__(self, data=None, text=""):
-        self.data = data
-        self.text = text
-
-    def raise_for_status(self):
-        pass
-
-    def json(self):
-        return self.data
+def quote_text(symbols, prices):
+    return "\n".join(
+        f'v_{symbol}="1~name~code~{prices[symbol]}";'
+        for symbol in symbols
+        if symbol in prices
+    ).encode()
 
 
-def test_fetch_price_map_falls_back_to_sina(monkeypatch):
-    requested_urls = []
+def test_quote_prices_retry_missing_symbols(monkeypatch):
+    calls, prices = [], {"sh600015": 6.23, "sz000333": 82.65}
 
-    def mock_get(url, params=None, headers=None, **kwargs):
-        requested_urls.append(url)
-        if "eastmoney.com" in url:
-            raise requests.ConnectionError("quote server unavailable")
-        assert url.endswith("list=sz000333,sh600015")
-        assert headers["Referer"] == "https://finance.sina.com.cn/"
-        return FakeResponse(
-            text=(
-                'var hq_str_sz000333="美的集团,82.18,82.47,82.65";\n'
-                'var hq_str_sh600015="华夏银行,6.23,6.23,6.23";'
-            )
-        )
+    def get(url, **kwargs):
+        symbols = url.split("q=")[1].split(",")
+        calls.append(symbols)
+        if len(symbols) > 1:
+            # 批量返回只带部分代码，缺失的由单只重试补齐
+            return response(quote_text(["sh600015"], prices))
+        return response(quote_text(symbols, prices))
 
-    monkeypatch.setattr(fund_etf_pcf.http, "get", mock_get)
+    monkeypatch.setattr(module.http, "get", get)
+    result = module._quote_prices_with_retry(["sh600015", "sz000333"])
 
-    result = fund_etf_pcf._fetch_price_map(["600015", "000333"])
-
-    assert result == {"000333": 82.65, "600015": 6.23}
-    assert requested_urls[-1].startswith("https://hq.sinajs.cn/list=")
+    assert calls == [["sh600015", "sz000333"], ["sz000333"]]
+    assert result["sh600015"] == 6.23
+    assert result["sz000333"] == 82.65
 
 
-def test_fund_etf_hold_pcf_estimates_values_with_fallback_quotes(monkeypatch):
-    pcf_content = b"""<?xml version="1.0" encoding="UTF-8"?>
-    <PCFFile xmlns="http://ts.szse.cn/Fund">
-      <TradingDay>20260924</TradingDay>
-      <NAVperCU>564805.39</NAVperCU>
-      <Components>
-        <Component>
-          <UnderlyingSecurityID>000333</UnderlyingSecurityID>
-          <UnderlyingSymbol>Midea</UnderlyingSymbol>
-          <ComponentShare>200.00</ComponentShare>
-          <SubstituteFlag>1</SubstituteFlag>
-          <CreationCashSubstitute>0.0000</CreationCashSubstitute>
-        </Component>
-      </Components>
-    </PCFFile>"""
-    monkeypatch.setattr(fund_etf_pcf, "_fetch_szse_pcf", lambda symbol: pcf_content)
-    monkeypatch.setattr(
-        fund_etf_pcf, "_fetch_price_map", lambda symbols: {"000333": 82.65}
+def test_quote_prices_retry_after_batch_error(monkeypatch):
+    def get(url, **kwargs):
+        symbols = url.split("q=")[1].split(",")
+        if len(symbols) > 1:
+            raise requests.ConnectionError("batch unavailable")
+        return response(quote_text(symbols, {symbols[0]: 9.9}))
+
+    monkeypatch.setattr(module.http, "get", get)
+    result = module._quote_prices_with_retry(["sh600015", "sz000333"])
+
+    assert result.to_dict() == {"sh600015": 9.9, "sz000333": 9.9}
+
+
+def valuation_basket(monkeypatch):
+    df = module._parse_pcf(
+        xml_content(
+            True,
+            components=[
+                ("600015", "华夏银行", "101", "1000", "1", "0"),
+                ("000983", "山西焦煤", "102", "2000", "1", "0"),
+                ("601919", "中远海控", "101", "10000", "2", "200000"),
+                ("159900", "申赎现金", "102", "0", "2", "500000"),
+            ],
+        ),
+        "159502",
+        True,
     )
+    monkeypatch.setattr(module, "fund_etf_pcf", lambda symbol: df)
+    return df
 
-    result = fund_etf_pcf.fund_etf_hold_pcf(symbol="159207")
 
-    row = result.iloc[0]
-    assert row["估算价格"] == 82.65
-    assert row["估算市值"] == 16530
-    assert row["权重估算"] == pytest.approx(16530 / 564805.39 * 100)
-    assert row["估算来源"] == "行情"
-    assert pd.notna(row["权重估算"])
+def test_fund_etf_hold_pcf_weights_use_nav_per_cu(monkeypatch):
+    valuation_basket(monkeypatch)
+    prices = {"sh600015": 10, "sz000983": 8}
+
+    monkeypatch.setattr(
+        module.http, "get", lambda url, **kwargs: response(
+            quote_text(url.split("q=")[1].split(","), prices)
+        )
+    )
+    result = module.fund_etf_hold_pcf(symbol="159502")
+
+    assert result["股票代码"].tolist() == ["601919", "000983", "600015"]
+    assert result["ETF代码"].unique().tolist() == ["159502"]
+    assert result["交易所"].unique().tolist() == ["深交所"]
+    assert result["持仓数量"].tolist() == [10000, 2000, 1000]
+    assert result["估算市值"].tolist() == [200000, 16000, 10000]
+    assert result["权重估算"].tolist() == pytest.approx(
+        [200000 / 3600000 * 100, 16000 / 3600000 * 100, 10000 / 3600000 * 100]
+    )
+    assert result["估算来源"].tolist() == ["现金替代金额", "行情", "行情"]
+    # 现金替代行的估算价格按替代金额反推
+    assert result.loc[0, "估算价格"] == 20
+    assert result.loc[1, "估算价格"] == 8
+
+
+def test_fund_etf_hold_pcf_tolerates_missing_quote(monkeypatch):
+    valuation_basket(monkeypatch)
+    prices = {"sh600015": 10}
+
+    monkeypatch.setattr(
+        module.http, "get", lambda url, **kwargs: response(
+            quote_text(url.split("q=")[1].split(","), prices)
+        )
+    )
+    result = module.fund_etf_hold_pcf(symbol="159502")
+
+    weights = result.set_index("股票代码")["权重估算"]
+    assert weights["600015"] == pytest.approx(10000 / 3600000 * 100)
+    assert pd.isna(weights["000983"])
+    assert weights["601919"] == pytest.approx(200000 / 3600000 * 100)
+
+
+def test_fund_etf_hold_pcf_invalid_symbol():
+    with pytest.raises(InvalidParameterError):
+        module.fund_etf_hold_pcf(symbol="160000")

@@ -161,6 +161,94 @@ def _quote_prices(symbols: list) -> pd.Series:
     )
 
 
+def _quote_prices_with_retry(symbols: list) -> pd.Series:
+    """批量行情失败或个别代码缺价时按单只重试，避免一只证券拖垮整只基金。"""
+    symbols = list(dict.fromkeys(symbols))
+    try:
+        prices = _quote_prices(symbols)
+    except Exception:
+        prices = pd.Series(dtype="float64")
+    missing = [item for item in symbols if item not in prices.index]
+    for item in missing[:20]:
+        try:
+            extra = _quote_prices([item])
+        except Exception:
+            continue
+        if not extra.empty:
+            prices = pd.concat([prices[~prices.index.isin(extra.index)], extra])
+    return prices
+
+
+# 交易所市场代码 -> 腾讯行情前缀、币种
+MARKETS = {"101": "sh", "102": "sz", "103": "hk", "104": "bj", "106": "bj", "9999": "us"}
+CURRENCIES = {"sh": "CNY", "sz": "CNY", "bj": "CNY", "hk": "HKD", "us": "USD"}
+
+
+def _valued_basket(symbol: str, strict: bool = True) -> tuple[pd.DataFrame, float, Any]:
+    """
+    用腾讯行情估算申赎篮子市值，必须现金替代证券直接取申购替代金额
+    :param symbol: 六位 ETF 代码
+    :param strict: 缺行情、缺汇率、缺市场代码时是否抛错；False 时保留空值继续
+    :return: 篮子明细、申赎单位净值、清单交易日
+    """
+    pcf = fund_etf_pcf(symbol)
+    nav_per_cu = float(pd.to_numeric(pcf["申赎单位净值"], errors="coerce").iloc[0])
+    if pd.isna(nav_per_cu) or nav_per_cu <= 0:
+        raise DataParsingError("申购赎回清单的申赎单位净值缺失")
+    if pcf.empty:
+        raise DataParsingError("申购赎回清单证券明细缺失")
+    temp_df = pcf.loc[
+        ~pcf["申赎现金"],
+        ["证券代码", "证券简称", "市场代码", "证券数量", "现金替代标志", "申购替代金额"],
+    ].copy()
+    fixed = temp_df["现金替代标志"].eq("2")
+    cash = temp_df["申购替代金额"].where(fixed)
+    if strict and (fixed & (cash.isna() | cash.lt(0) | cash.eq(float("inf")))).any():
+        raise DataParsingError("必须现金替代证券的申购替代金额缺失或为负数")
+    prefixes = temp_df["市场代码"].map(MARKETS)
+    if strict and prefixes.isna().any():
+        raise DataParsingError("证券市场代码缺少对应的腾讯行情来源")
+    if (
+        strict
+        and (prefixes.eq("us") & ~temp_df["证券代码"].str.fullmatch(r"[A-Z][A-Z0-9.]*")).any()
+    ):
+        raise DataParsingError("境外证券代码需要对应的行情来源")
+    codes = [
+        code.replace(".", "_")
+        if prefix == "us"
+        else code.zfill(5 if prefix == "hk" else 6)
+        for code, prefix in zip(temp_df["证券代码"], prefixes.fillna(""))
+    ]
+    quote_symbols = prefixes.fillna("") + pd.Series(codes, index=temp_df.index)
+    temp_df["币种"] = prefixes.map(CURRENCIES)
+    # 固定现金替代金额已为人民币，仅对按行情估值的证券请求汇率。
+    quoted = ~fixed & temp_df["证券数量"].gt(0) & prefixes.notna()
+    prices = _quote_prices_with_retry(quote_symbols.loc[quoted].tolist())
+    temp_df["最新价"] = quote_symbols.map(prices).astype(float)
+    missing_price = quoted & (temp_df["最新价"].isna() | temp_df["最新价"].le(0))
+    if strict and missing_price.any():
+        raise DataParsingError(
+            f"证券最新行情缺失：{', '.join(quote_symbols.loc[missing_price])}"
+        )
+    currencies = sorted(set(temp_df.loc[quoted, "币种"].dropna()) - {"CNY"})
+    fx = _quote_prices_with_retry([f"wh{currency}CNY" for currency in currencies])
+    rates = {"CNY": 1.0}
+    for currency in currencies:
+        rate = fx.get(f"wh{currency}CNY", float("nan"))
+        if pd.isna(rate) or rate <= 0:
+            if strict:
+                raise DataParsingError(f"{currency}/CNY 汇率缺失")
+            continue
+        rates[currency] = rate
+    temp_df["人民币汇率"] = temp_df["币种"].map(rates).astype(float)
+    value = temp_df["证券数量"] * temp_df["最新价"] * temp_df["人民币汇率"]
+    value = value.where(temp_df["证券数量"].gt(0), 0.0)
+    temp_df["市值"] = value.where(~fixed, cash)
+    temp_df["估值方式"] = fixed.map({True: "现金替代", False: "行情"})
+    trading_day = pcf["交易日期"].iloc[0]
+    return temp_df, nav_per_cu, trading_day
+
+
 def fund_etf_holdings_tx(symbol: str = "510300") -> pd.DataFrame:
     """
     交易所 ETF 申赎篮子证券市值占比，使用腾讯最新价和人民币汇率估算
@@ -171,63 +259,7 @@ def fund_etf_holdings_tx(symbol: str = "510300") -> pd.DataFrame:
     :return: 按市值占比降序排列的完整证券篮子，市值单位为人民币元，占比单位为 %
     :rtype: pandas.DataFrame
     """
-    pcf = fund_etf_pcf(symbol)
-    temp_df = pcf.loc[
-        ~pcf["申赎现金"], ["证券代码", "证券简称", "市场代码", "证券数量"]
-    ].copy()
-    fixed = pcf.loc[temp_df.index, "现金替代标志"].eq("2")
-    cash = pcf.loc[temp_df.index, "申购替代金额"].where(fixed)
-    if (fixed & (cash.isna() | cash.lt(0) | cash.eq(float("inf")))).any():
-        raise DataParsingError("必须现金替代证券的申购替代金额缺失或为负数")
-    markets = {
-        "101": "sh",
-        "102": "sz",
-        "103": "hk",
-        "104": "bj",
-        "106": "bj",
-        "9999": "us",
-    }
-    prefixes = temp_df["市场代码"].map(markets)
-    if prefixes.isna().any():
-        raise DataParsingError("证券市场代码缺少对应的腾讯行情来源")
-    if (
-        prefixes.eq("us") & ~temp_df["证券代码"].str.fullmatch(r"[A-Z][A-Z0-9.]*")
-    ).any():
-        raise DataParsingError("境外证券代码需要对应的行情来源")
-    codes = [
-        code.replace(".", "_")
-        if prefix == "us"
-        else code.zfill(5 if prefix == "hk" else 6)
-        for code, prefix in zip(temp_df["证券代码"], prefixes)
-    ]
-    quote_symbols = prefixes + codes
-    temp_df["币种"] = prefixes.map(
-        {"sh": "CNY", "sz": "CNY", "bj": "CNY", "hk": "HKD", "us": "USD"}
-    )
-    # 固定现金替代金额已为人民币，仅对按行情估值的证券请求汇率。
-    quoted = ~fixed & temp_df["证券数量"].gt(0)
-    prices = _quote_prices(quote_symbols.loc[quoted].tolist())
-    temp_df["最新价"] = quote_symbols.map(prices).astype(float)
-    if (quoted & (temp_df["最新价"].isna() | temp_df["最新价"].le(0))).any():
-        missing = quote_symbols.loc[
-            quoted & (temp_df["最新价"].isna() | temp_df["最新价"].le(0))
-        ]
-        raise DataParsingError(f"证券最新行情缺失：{', '.join(missing)}")
-    currencies = sorted(set(temp_df.loc[quoted, "币种"]) - {"CNY"})
-    fx = _quote_prices([f"wh{currency}CNY" for currency in currencies])
-    rates = {"CNY": 1.0}
-    for currency in currencies:
-        rate = fx.get(f"wh{currency}CNY", float("nan"))
-        if pd.isna(rate) or rate <= 0:
-            raise DataParsingError(f"{currency}/CNY 汇率缺失")
-        rates[currency] = rate
-    temp_df["人民币汇率"] = temp_df["币种"].map(rates).astype(float)
-    temp_df["市值"] = (
-        temp_df["证券数量"]
-        * temp_df["最新价"].fillna(0)
-        * temp_df["人民币汇率"].fillna(1)
-    ).where(~fixed, cash)
-    temp_df["估值方式"] = fixed.map({True: "现金替代", False: "行情"})
+    temp_df, _, _ = _valued_basket(symbol)
     total = temp_df["市值"].sum()
     if total <= 0:
         raise DataParsingError("证券篮子总市值应大于零")
@@ -237,315 +269,61 @@ def fund_etf_holdings_tx(symbol: str = "510300") -> pd.DataFrame:
     )
 
 
-def _to_float(value: Any) -> float:
-    """
-    转换为浮点数
-    """
-    try:
-        if value is None or value == "":
-            return float("nan")
-        return float(str(value).replace(",", ""))
-    except ValueError:
-        return float("nan")
-
-
-def _tag_name(tag: str) -> str:
-    """
-    移除 XML 命名空间
-    """
-    return tag.rsplit("}", 1)[-1]
-
-
-def _get_child_text(node: ElementTree.Element, tag: str) -> str:
-    """
-    获取子节点文本
-    """
-    for child in node:
-        if _tag_name(child.tag) == tag:
-            return (child.text or "").strip()
-    return ""
-
-
-def _find_text(root: ElementTree.Element, tag: str) -> str:
-    """
-    获取首个指定标签文本
-    """
-    for item in root.iter():
-        if _tag_name(item.tag) == tag:
-            return (item.text or "").strip()
-    return ""
-
-
-def _findall(root: ElementTree.Element, tag: str) -> list[ElementTree.Element]:
-    """
-    获取所有指定标签节点
-    """
-    return [item for item in root.iter() if _tag_name(item.tag) == tag]
-
-
-def _stock_market(symbol: str) -> int:
-    """
-    东方财富市场标识: 1-上海; 0-深圳/北京
-    """
-    if symbol.startswith(("5", "6", "7", "9")):
-        return 1
-    return 0
-
-
-def _fetch_sina_price_map(symbols: list[str]) -> dict[str, float]:
-    """
-    新浪财经批量行情
-    """
-    if not symbols:
-        return {}
-    url = "https://hq.sinajs.cn/list={symbols}"
-    headers = {
-        "Referer": "https://finance.sina.com.cn/",
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36"
-        ),
-    }
-    price_map: dict[str, float] = {}
-    unique_symbols = sorted(set(symbols))
-    for i in range(0, len(unique_symbols), 80):
-        temp_symbols = unique_symbols[i : i + 80]
-        quote_symbols = ",".join(
-            [
-                f"{'sh' if _stock_market(item) == 1 else 'sz'}{item}"
-                for item in temp_symbols
-            ]
-        )
-        try:
-            r = http.get(
-                url.format(symbols=quote_symbols), headers=headers
-            )
-            r.raise_for_status()
-        except Exception:
-            continue
-        for line in r.text.splitlines():
-            if "=" not in line:
-                continue
-            quote_symbol = line.split("=", 1)[0].rsplit("_", 1)[-1]
-            fields = line.split('"', 2)[1].split(",") if '"' in line else []
-            price = _to_float(fields[3]) if len(fields) > 3 else float("nan")
-            if pd.notna(price) and price > 0:
-                price_map[quote_symbol[2:]] = price
-    return price_map
-
-
-def _fetch_price_map(symbols: list[str]) -> dict[str, float]:
-    """
-    批量行情，东方财富不可用或数据缺失时通过新浪财经补齐
-    """
-    if not symbols:
-        return {}
-    urls = [
-        "https://push2.eastmoney.com/api/qt/ulist.np/get",
-        "https://88.push2.eastmoney.com/api/qt/ulist.np/get",
-        "https://push2delay.eastmoney.com/api/qt/ulist.np/get",
-    ]
-    headers = {
-        "Referer": "https://quote.eastmoney.com/",
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36"
-        ),
-    }
-    price_map: dict[str, float] = {}
-    unique_symbols = sorted(set(symbols))
-    for i in range(0, len(unique_symbols), 80):
-        temp_symbols = unique_symbols[i : i + 80]
-        secids = ",".join([f"{_stock_market(item)}.{item}" for item in temp_symbols])
-        params = {
-            "fltt": "2",
-            "invt": "2",
-            "ut": "bd1d9ddb04089700cf9c27f6f7426281",
-            "fields": "f12,f2",
-            "secids": secids,
-        }
-        for url in urls:
-            try:
-                r = http.get(url, params=params, headers=headers)
-                r.raise_for_status()
-                data_json = r.json()
-            except Exception:
-                continue
-            data = data_json.get("data") or {}
-            diff_list = data.get("diff", [])
-            if not diff_list:
-                continue
-            for item in diff_list:
-                price = _to_float(item.get("f2"))
-                if pd.notna(price) and price > 0:
-                    price_map[item.get("f12")] = price
-            break
-    missing_symbols = [item for item in unique_symbols if item not in price_map]
-    price_map.update(_fetch_sina_price_map(symbols=missing_symbols))
-    return price_map
-
-
-def _fetch_sse_pcf(symbol: str) -> bytes:
-    """
-    获取上交所最新 ETF PCF XML
-    """
-    url = "https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do"
-    params = {"fundCode": symbol}
-    headers = {
-        "Referer": "https://www.sse.com.cn/",
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36"
-        ),
-    }
-    r = http.get(url, params=params, headers=headers)
-    r.raise_for_status()
-    return r.content
-
-
-def _fetch_szse_pcf(symbol: str) -> bytes:
-    """
-    获取深交所最新 ETF PCF XML
-    """
-    url = "https://reportdocs.static.szse.cn/files/text/ETFDown/pcf_{symbol}_{date}.xml"
-    headers = {
-        "Referer": "https://www.szse.cn/",
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36"
-        ),
-    }
-    today = datetime.now().date()
-    for i in range(60):
-        date_str = (today - timedelta(days=i)).strftime("%Y%m%d")
-        r = http.get(url.format(symbol=symbol, date=date_str), headers=headers)
-        if r.status_code == 200 and b"<PCFFile" in r.content:
-            return r.content
-    raise ValueError(f"未获取到 {symbol} 的深交所 ETF PCF 文件")
-
-
-def _parse_sse_pcf(symbol: str, content: bytes) -> tuple[pd.DataFrame, float]:
-    """
-    解析上交所 PCF XML
-    """
-    root = ElementTree.fromstring(content)
-    trading_day = _find_text(root, "TradingDay")
-    nav_per_cu = _to_float(_find_text(root, "NAVperCU"))
-    records = []
-    for component in _findall(root, "Component"):
-        stock_code = _get_child_text(component, "InstrumentID")
-        share = _to_float(_get_child_text(component, "Quantity"))
-        cash_amount = _to_float(_get_child_text(component, "SubstitutionCashAmount"))
-        if pd.isna(share) or share <= 0:
-            continue
-        records.append(
-            {
-                "ETF代码": symbol,
-                "交易所": "上交所",
-                "交易日": trading_day,
-                "股票代码": stock_code,
-                "股票简称": _get_child_text(component, "InstrumentName"),
-                "持仓数量": share,
-                "现金替代金额": cash_amount,
-                "现金替代标志": _get_child_text(component, "SubstitutionFlag"),
-            }
-        )
-    return pd.DataFrame(records), nav_per_cu
-
-
-def _parse_szse_pcf(symbol: str, content: bytes) -> tuple[pd.DataFrame, float]:
-    """
-    解析深交所 PCF XML
-    """
-    root = ElementTree.fromstring(content)
-    trading_day = _find_text(root, "TradingDay")
-    nav_per_cu = _to_float(_find_text(root, "NAVperCU"))
-    records = []
-    for component in _findall(root, "Component"):
-        stock_code = _get_child_text(component, "UnderlyingSecurityID")
-        share = _to_float(_get_child_text(component, "ComponentShare"))
-        cash_amount = _to_float(_get_child_text(component, "CreationCashSubstitute"))
-        if pd.isna(share) or share <= 0:
-            continue
-        records.append(
-            {
-                "ETF代码": symbol,
-                "交易所": "深交所",
-                "交易日": trading_day,
-                "股票代码": stock_code,
-                "股票简称": _get_child_text(component, "UnderlyingSymbol"),
-                "持仓数量": share,
-                "现金替代金额": cash_amount,
-                "现金替代标志": _get_child_text(component, "SubstituteFlag"),
-            }
-        )
-    return pd.DataFrame(records), nav_per_cu
-
-
 def fund_etf_hold_pcf(symbol: str = "510300") -> pd.DataFrame:
     """
-    交易所 ETF PCF 文件解析-持仓成分股权重估算
-    上交所: https://query.sse.com.cn/etfDownload/downloadETF2Bulletin.do?fundCode=510300
-    深交所: https://reportdocs.static.szse.cn/files/text/ETFDown/pcf_159026_20260626.xml
-    :param symbol: ETF 代码
+    交易所 ETF 申赎清单成分股权重估算，行情与估值全部来自腾讯，不再依赖东方财富
+    :param symbol: 六位 ETF 代码，如 "510300"、"159307"
     :type symbol: str
-    :return: ETF 持仓成分股权重估算
+    :return: 按占净值权重降序排列的成分股，包含数量、估算价格、估算市值与权重（%）
     :rtype: pandas.DataFrame
     """
     symbol = symbol.strip().lower().replace("sh", "").replace("sz", "")
-    if symbol.startswith("5"):
-        content = _fetch_sse_pcf(symbol=symbol)
-        temp_df, nav_per_cu = _parse_sse_pcf(symbol=symbol, content=content)
-    elif symbol.startswith("1"):
-        content = _fetch_szse_pcf(symbol=symbol)
-        temp_df, nav_per_cu = _parse_szse_pcf(symbol=symbol, content=content)
-    else:
-        raise ValueError("仅支持上交所和深交所 ETF 代码")
-
-    if temp_df.empty:
-        return temp_df
-
-    price_map = _fetch_price_map(temp_df["股票代码"].tolist())
-    temp_df["估算价格"] = temp_df["股票代码"].map(price_map)
-    temp_df["估算市值"] = temp_df["持仓数量"] * temp_df["估算价格"]
-    temp_df["估算来源"] = "行情"
-
-    mask = temp_df["估算市值"].isna() & temp_df["现金替代金额"].notna()
-    mask = mask & (temp_df["现金替代金额"] > 0)
-    temp_df.loc[mask, "估算市值"] = temp_df.loc[mask, "现金替代金额"]
-    temp_df.loc[mask, "估算价格"] = (
-        temp_df.loc[mask, "现金替代金额"] / temp_df.loc[mask, "持仓数量"]
-    )
-    temp_df.loc[mask, "估算来源"] = "现金替代金额"
-
-    temp_df["权重估算"] = temp_df["估算市值"] / nav_per_cu * 100
-    temp_df["交易日"] = pd.to_datetime(temp_df["交易日"], format="%Y%m%d").dt.date
-    temp_df = temp_df[
-        [
-            "ETF代码",
-            "交易所",
-            "交易日",
-            "股票代码",
-            "股票简称",
-            "持仓数量",
-            "估算价格",
-            "估算市值",
-            "权重估算",
-            "估算来源",
-            "现金替代金额",
-            "现金替代标志",
-        ]
+    temp_df, nav_per_cu, trading_day = _valued_basket(symbol, strict=False)
+    columns = [
+        "ETF代码",
+        "交易所",
+        "交易日",
+        "股票代码",
+        "股票简称",
+        "持仓数量",
+        "估算价格",
+        "估算市值",
+        "权重估算",
+        "估算来源",
+        "现金替代金额",
+        "现金替代标志",
     ]
-    temp_df["持仓数量"] = pd.to_numeric(temp_df["持仓数量"], errors="coerce")
-    temp_df["估算价格"] = pd.to_numeric(temp_df["估算价格"], errors="coerce")
-    temp_df["估算市值"] = pd.to_numeric(temp_df["估算市值"], errors="coerce")
-    temp_df["权重估算"] = pd.to_numeric(temp_df["权重估算"], errors="coerce")
-    temp_df["现金替代金额"] = pd.to_numeric(temp_df["现金替代金额"], errors="coerce")
-    temp_df.sort_values(
-        by="权重估算", ascending=False, na_position="last", inplace=True
+    if temp_df.empty:
+        return pd.DataFrame(columns=columns)
+    temp_df = temp_df.loc[temp_df["证券数量"].gt(0)].copy()
+    temp_df["估算价格"] = temp_df["最新价"]
+    cash_rows = temp_df["估值方式"].eq("现金替代")
+    temp_df.loc[cash_rows, "估算价格"] = (
+        temp_df.loc[cash_rows, "市值"] / temp_df.loc[cash_rows, "证券数量"]
     )
-    temp_df.reset_index(drop=True, inplace=True)
-    return temp_df
+    temp_df = temp_df.rename(
+        columns={
+            "证券代码": "股票代码",
+            "证券简称": "股票简称",
+            "证券数量": "持仓数量",
+            "市值": "估算市值",
+            "申购替代金额": "现金替代金额",
+        }
+    )
+    temp_df["ETF代码"] = symbol
+    temp_df["交易所"] = "上交所" if symbol.startswith("5") else "深交所"
+    temp_df["交易日"] = trading_day
+    # 占净值权重：分子为成分股市值，分母为一个最小申赎单位的净值
+    temp_df["权重估算"] = temp_df["估算市值"] / nav_per_cu * 100
+    temp_df["估算来源"] = temp_df["估值方式"].map(
+        {"行情": "行情", "现金替代": "现金替代金额"}
+    )
+    temp_df = temp_df[columns]
+    for column in ["持仓数量", "估算价格", "估算市值", "权重估算", "现金替代金额"]:
+        temp_df[column] = pd.to_numeric(temp_df[column], errors="coerce")
+    return temp_df.sort_values(
+        by="权重估算", ascending=False, na_position="last"
+    ).reset_index(drop=True)
 
 
 if __name__ == "__main__":
