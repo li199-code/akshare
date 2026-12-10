@@ -8,6 +8,14 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-77)=
+### 1.20.77 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
+
+1. 新增 option_etf_fee_ctp: openctp-ETF 期权交易费用与收益，返回沪深两市全部 ETF 期权合约的实时行情、时间价值、保证金、开仓、平仓与平今费用，以及到期行权的收益和杠杆收益，共 1424 个合约、37 列。此前只能拿到各交易所的行情与每日统计，交易费用与保证金要自己按交易所规则折算
+2. 上游页面是静态表格，列顺序即页面表头顺序，各列按表头名映射，不按位置取列；期权类型、虚实幅度两列的涨跌配色写在 style 属性上，只取单元格文本。数值列统一转为数值类型，交易所、合约代码、到期日等列保持文本
+3. 数据时间取页面底部“Generated at 2026-12-10 12:15:33.”一行，写入“更新时间”列，全部行相同。该页由程序定时从合作经纪商的实盘系统同步，盘中持续刷新，不同时间调用得到的行情与时间戳都会变，取用时请以该列为准
+4. 合约乘数按标的除权情况逐合约不同，如上证 50ETF 的合约为 10179，其余为 10000，“期权费”“行权市值”已按各自的合约乘数折算
+
 (v1-20-76)=
 ### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price
 
