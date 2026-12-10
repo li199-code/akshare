@@ -695,6 +695,7 @@ from akshare.option.option_daily_stats_sse_szse import (
     option_daily_stats_szse,
 )
 from akshare.option.option_em import option_realtime_em
+from akshare.option.option_etf_fee_ctp import option_etf_fee_ctp
 from akshare.option.option_finance import (
     option_finance_board,
     option_finance_underlying_sse,
@@ -1867,6 +1868,7 @@ __all__ = [
     "option_current_day_szse",
     "option_daily_stats_sse",
     "option_daily_stats_szse",
+    "option_etf_fee_ctp",
     "option_fee_9qihuo",
     "option_fee_symbol_9qihuo",
     "option_finance_board",
