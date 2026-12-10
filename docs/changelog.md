@@ -9,12 +9,10 @@ tocdepth: 2
 ## 1.20.x
 
 (v1-20-76)=
-### 1.20.76 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
+### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price
 
-1. 新增 option_etf_fee_ctp: openctp-ETF 期权交易费用与收益，返回沪深两市全部 ETF 期权合约的实时行情、时间价值、保证金、开仓、平仓与平今费用，以及到期行权的收益和杠杆收益，共 1424 个合约、37 列。此前只能拿到各交易所的行情与每日统计，交易费用与保证金要自己按交易所规则折算
-2. 上游页面是静态表格，列顺序即页面表头顺序，各列按表头名映射，不按位置取列；期权类型、虚实幅度两列的涨跌配色写在 style 属性上，只取单元格文本。数值列统一转为数值类型，交易所、合约代码、到期日等列保持文本
-3. 数据时间取页面底部“Generated at 2026-12-10 12:15:33.”一行，写入“更新时间”列，全部行相同。该页由程序定时从合作经纪商的实盘系统同步，盘中持续刷新，不同时间调用得到的行情与时间戳都会变，取用时请以该列为准
-4. 合约乘数按标的除权情况逐合约不同，如上证 50ETF 的合约为 10179，其余为 10000，“期权费”“行权市值”已按各自的合约乘数折算
+1. **bond_composite_index_cbond 返回的日期此前比实际交易日早一天，现已更正，升级后几乎每一行的 date 都会后移一天。** 原因是把中债的毫秒时间戳按 UTC 取日期，而时间戳表示的是北京时间当天零点；现在先转成 Asia/Shanghai 再取日期，与同模块的其他接口一致。例如数值 265.1502 此前标为 2026-12-06（周日），实际是 2026-12-07；修复后与 bond_index_general_cbond 的全部 6235 行日期和数值逐行一致。value 列不变；已经把旧结果保存下来的用户，请把日期整体后移一天或重新获取（#7524，感谢 @chengzuopeng）
+2. futures_spot_price：生意社页面上的日期与请求的日期不一致时，原先每 3 秒重试一次且没有次数上限，接口可能一直不返回。现在每次读取都计入 5 次的上限，始终取不到请求日期的页面时给出警告并返回空表，不用其他日期的数据替代。实测生意社目前都会按请求的日期返回页面，这种情况暂时不会出现（#7525，感谢 @chengzuopeng）
 
 (v1-20-75)=
 ### 1.20.75 fix: futures_spot_price returns nothing since lithium hydroxide was listed, reject incomplete pagination
