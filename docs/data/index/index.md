@@ -2327,7 +2327,7 @@ print(index_stock_cons_sina_df)
 
 接口：index_stock_cons_csindex
 
-目标地址：http://www.csindex.com.cn/zh-CN/indices/index-detail/000300
+目标地址：https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300
 
 描述：中证指数网站-成份股目录，可以通过 ak.index_all_csindex() 获取所有指数
 
@@ -2383,7 +2383,7 @@ print(index_stock_cons_csindex_df)
 
 接口：index_stock_cons_weight_csindex
 
-目标地址：http://www.csindex.com.cn/zh-CN/indices/index-detail/000300
+目标地址：https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300
 
 描述：中证指数网站-成份股权重
 
@@ -2440,7 +2440,7 @@ print(index_stock_cons_weight_csindex_df)
 
 接口：index_hist_csindex
 
-目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+目标地址：https://www.csindex.com.cn/#/indices/family/detail?indexCode=H30374
 
 描述：中证指数日频率的数据
 
@@ -2691,7 +2691,7 @@ print(index_hist_cni_df)
 
 目标地址：http://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001
 
-描述：国证指数-指数样本详情数据；20251125 开始只能获取近期的数据
+描述：国证指数-最新交易日的样本成份；20251125 开始只能获取近期的数据；官网仅公开前十大样本的权重，其余样本权重为空
 
 输入参数
 
@@ -2701,14 +2701,13 @@ print(index_hist_cni_df)
 
 输出参数
 
-| 名称     | 类型    | 描述           |
-|----------|---------|----------------|
-| 日期     | str     | -              |
-| 样本代码 | str     | -              |
-| 样本简称 | str     | -              |
-| 所属行业 | str     | -              |
-| 总市值   | float64 | 注意单位：亿元 |
-| 权重     | float64 | 注意单位：%    |
+| 名称     | 类型    | 描述                           |
+|----------|---------|------------------------------|
+| 日期     | str     | -                            |
+| 样本代码 | str     | -                            |
+| 样本简称 | str     | -                            |
+| 所属行业 | str     | -                            |
+| 权重     | float64 | 注意单位：%；仅前十大样本有值，其余为 NaN |
 
 接口示例
 
@@ -2722,19 +2721,17 @@ print(index_detail_cni_df)
 数据示例
 
 ```
-               日期    样本代码   样本简称  所属行业      总市值    权重
-0      2025-11-28  000001   平安银行    金融  2253.03  0.67
-1      2025-11-28  000002  万  科Ａ   房地产   523.16  0.25
-2      2025-11-28  000009   中国宝安    工业   261.02  0.12
-3      2025-11-28  000021    深科技  信息技术   375.94  0.17
-4      2025-11-28  000027   深圳能源  公用事业   316.84  0.06
-...           ...     ...    ...   ...      ...   ...
-30495  2020-11-30  300773    拉卡拉    金融   266.81  0.12
-30496  2020-11-30  300775   三角防务    工业   170.01  0.09
-30497  2020-11-30  300777   中简科技   原材料   183.40  0.07
-30498  2020-11-30  300782    卓胜微  信息技术  1013.40  0.25
-30499  2020-11-30  300783   三只松鼠  主要消费   212.97  0.02
-[30500 rows x 6 columns]
+            日期    样本代码  样本简称  所属行业    权重
+0   2026-12-14  300750  宁德时代    工业  13.47
+1   2026-12-14  300308  中际旭创  电信业务   8.73
+2   2026-12-14  300059  东方财富    金融   5.68
+3   2026-12-14  300502   新易盛  电信业务   5.55
+4   2026-12-14  300124  汇川技术    工业   2.78
+..         ...     ...   ...   ...   ...
+97  2026-12-14  301638  南网数字  信息技术   NaN
+98  2026-12-14  301656  联合动力  可选消费   NaN
+99  2026-12-14  301696  三瑞智能    工业   NaN
+[100 rows x 5 columns]
 ```
 
 (index_detail_hist_cni)=
@@ -2797,7 +2794,7 @@ print(index_detail_hist_cni_df)
 
 接口：index_value_csindex
 
-目标地址：https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+目标地址：https://www.csindex.com.cn/#/indices/family/detail?indexCode=H30374
 
 描述：中证指数-指数估值数据
 

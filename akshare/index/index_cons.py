@@ -123,18 +123,51 @@ def index_stock_cons(symbol: str = "399639") -> pd.DataFrame:
     return temp_df
 
 
+def _index_stock_cons_csindex_file_url(
+    symbol: str, file_type: str, fallback_url: str
+) -> str:
+    """
+    中证指数网站-指数详情中的样本文件下载地址
+    https://www.csindex.com.cn/#/indices/family/detail?indexCode=000922
+    :param symbol: 指数代码
+    :type symbol: str
+    :param file_type: 文件类型，如：样本列表、样本权重
+    :type file_type: str
+    :param fallback_url: 详情接口未返回文件地址时使用的固定地址
+    :type fallback_url: str
+    :return: 样本文件下载地址
+    :rtype: str
+    """
+    url = "https://www.csindex.com.cn/csindex-home/indexInfo/index-details-data"
+    params = {
+        "fileLang": 2,
+        "indexCode": symbol,
+    }
+    r = http.get(url, params=params)
+    data_json = r.json()
+    file_list = (data_json.get("data") or {}).get(file_type) or []
+    if file_list and file_list[0].get("filePath"):
+        return file_list[0]["filePath"]
+    return fallback_url
+
+
 def index_stock_cons_csindex(symbol: str = "000300") -> pd.DataFrame:
     """
     中证指数网站-成份股目录
-    https://www.csindex.com.cn/zh-CN/indices/index-detail/000300
+    https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300
     :param symbol: 指数代码，可以通过 ak.index_stock_info() 函数获取
     :type symbol: str
     :return: 最新指数的成份股
     :rtype: pandas.DataFrame
     """
-    url = (
+    fallback_url = (
         f"https://oss-ch.csindex.com.cn/static/"
         f"html/csindex/public/uploads/file/autofile/cons/{symbol}cons.xls"
+    )
+    url = _index_stock_cons_csindex_file_url(
+        symbol=symbol,
+        file_type="样本列表",
+        fallback_url=fallback_url,
     )
     r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))
@@ -160,15 +193,20 @@ def index_stock_cons_csindex(symbol: str = "000300") -> pd.DataFrame:
 def index_stock_cons_weight_csindex(symbol: str = "000300") -> pd.DataFrame:
     """
     中证指数网站-样本权重
-    https://www.csindex.com.cn/zh-CN/indices/index-detail/000300
+    https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300
     :param symbol: 指数代码，可以通过 ak.index_stock_info() 接口获取
     :type symbol: str
     :return: 最新指数的成份股权重
     :rtype: pandas.DataFrame
     """
-    url = (
+    fallback_url = (
         f"https://oss-ch.csindex.com.cn/static/html/csindex/"
         f"public/uploads/file/autofile/closeweight/{symbol}closeweight.xls"
+    )
+    url = _index_stock_cons_csindex_file_url(
+        symbol=symbol,
+        file_type="样本权重",
+        fallback_url=fallback_url,
     )
     r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))

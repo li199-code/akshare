@@ -3,7 +3,7 @@
 """
 Date: 2024/12/23 17:00
 Desc: 中证指数-所有指数-历史行情数据
-https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/list?index_series=1
+https://www.csindex.com.cn/#/indices/family/list?index_series=1
 """
 
 import pandas as pd
@@ -19,7 +19,7 @@ def index_hist_csindex(
     """
     中证指数-具体指数-历史行情数据
     P.S. 只有收盘价，正常情况下不应使用该接口，除非指数只有中证网站有
-    https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+    https://www.csindex.com.cn/#/indices/family/detail?indexCode=H30374
     :param symbol: 指数代码；e.g., H30374
     :type symbol: str
     :param start_date: 开始日期
@@ -77,7 +77,7 @@ def index_hist_csindex(
 def index_value_csindex(symbol: str = "H30374") -> pd.DataFrame:
     """
     中证指数-指数估值数据
-    https://www.csindex.com.cn/zh-CN/indices/index-detail/H30374#/indices/family/detail?indexCode=H30374
+    https://www.csindex.com.cn/#/indices/family/detail?indexCode=H30374
     :param symbol: 指数代码；e.g., H30374
     :type symbol: str
     :return: 指数估值数据
