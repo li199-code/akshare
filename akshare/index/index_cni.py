@@ -6,6 +6,7 @@ Desc: 国证指数
 https://www.cnindex.com.cn/index.html
 """
 
+import re
 from io import BytesIO
 
 import pandas as pd
@@ -131,15 +132,8 @@ def index_hist_cni(
     return temp_df
 
 
-def index_detail_cni(symbol: str = "399001") -> pd.DataFrame:
-    """
-    国证指数-样本详情-最新交易日的样本成份
-    https://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001
-    :param symbol: 指数代码
-    :type symbol: str
-    :return: 最新交易日的样本成份
-    :rtype: pandas.DataFrame
-    """
+def _index_detail_cni_official(symbol: str) -> pd.DataFrame:
+    """获取国证指数官网最新交易日样本及官网披露的权重（通常仅前十大）。"""
     import warnings
 
     warnings.simplefilter(action="ignore", category=UserWarning)
@@ -155,6 +149,162 @@ def index_detail_cni(symbol: str = "399001") -> pd.DataFrame:
     )
     temp_df = temp_df[["日期", "样本代码", "样本简称", "所属行业", "权重"]]
     temp_df["权重"] = pd.to_numeric(temp_df["权重"], errors="coerce")
+    return temp_df
+
+
+def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
+    """按跟踪该指数的 ETF 申赎清单篮子市值估算全量样本权重。"""
+    url = "https://www.cnindex.com.cn/info/fund"
+    params = {"indexCode": symbol, "pageNum": "1", "rows": "100"}
+    r = http.get(url, params=params)
+    rows = (r.json().get("data") or {}).get("rows") or []
+    candidates = []
+    for row in rows:
+        if str(row.get("fundType", "")).upper() != "ETF":
+            continue
+        try:
+            scale = float(row.get("fundScale") or 0)
+        except (TypeError, ValueError):
+            scale = 0.0
+        code = str(row.get("fundCode", "")).strip().zfill(6)
+        if code:
+            candidates.append((code, scale))
+    candidates.sort(key=lambda item: item[1], reverse=True)
+    from akshare.fund.fund_etf_pcf import fund_etf_hold_pcf
+
+    sample_set = set(sample_codes)
+    frames = {}
+    for etf_code, _ in candidates:
+        if len(frames) >= 3:
+            break
+        try:
+            hold_df = fund_etf_hold_pcf(symbol=etf_code)
+        except Exception:
+            continue
+        if hold_df.empty:
+            continue
+        hold_df["股票代码"] = hold_df["股票代码"].astype(str).str.zfill(6)
+        weight_series = pd.to_numeric(
+            hold_df.set_index("股票代码")["权重估算"], errors="coerce"
+        )
+        total = weight_series.sum()
+        if not total or total <= 0:
+            continue
+        weight_series = weight_series / total * 100
+        if len(sample_set & set(weight_series.index)) < 0.85 * len(sample_set):
+            continue
+        frames[etf_code] = weight_series.reindex(sample_codes)
+    if not frames:
+        return pd.Series(dtype="float64")
+    estimate = pd.DataFrame(frames, index=sample_codes).mean(axis=1, skipna=True)
+    missing = [code for code in sample_codes if pd.isna(estimate.get(code))]
+    if missing:
+        try:
+            hist_df = index_detail_hist_cni(symbol=symbol)
+            if not hist_df.empty:
+                last_date = hist_df["日期"].max()
+                hist_map = hist_df.loc[hist_df["日期"] == last_date].set_index("样本代码")[
+                    "权重"
+                ]
+                for code in missing:
+                    if code in hist_map.index:
+                        estimate.loc[code] = float(hist_map.loc[code])
+        except Exception:
+            pass
+    missing = [code for code in sample_codes if pd.isna(estimate.get(code))]
+    if missing:
+        try:
+            quote_url = "https://qt.gtimg.cn/q=" + ",".join(
+                ("sz" if code[0] in "0123" else "sh") + code for code in missing
+            )
+            quote_resp = http.get(quote_url)
+            quote_resp.encoding = "gbk"
+            float_mv = {}
+            for quote_code, payload in re.findall(
+                r'v_([A-Za-z0-9_]+)="(.*?)";', quote_resp.text, re.S
+            ):
+                fields = payload.split("~")
+                if len(fields) > 44:
+                    try:
+                        float_mv[quote_code[2:]] = float(fields[44])
+                    except ValueError:
+                        continue
+            index_all_df = index_all_cni()
+            matched = index_all_df.loc[
+                index_all_df["指数代码"].astype(str).str.zfill(6) == symbol
+            ]
+            if not matched.empty:
+                total_free_mv = float(matched["自由流通市值"].iloc[0])
+                if total_free_mv > 0:
+                    for code in missing:
+                        if code in float_mv:
+                            estimate.loc[code] = float_mv[code] / total_free_mv * 100
+        except Exception:
+            pass
+    return estimate
+
+
+def index_detail_cni(symbol: str = "399001", estimate: bool = True) -> pd.DataFrame:
+    """
+    国证指数-样本详情-最新交易日的样本成份
+    https://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001
+    官网最新样本仅公开前十大样本权重；estimate 为 True 时，其余样本权重按跟踪该指数
+    的 ETF 申赎清单篮子占比估算，并校准至前十大样本以外的剩余权重。
+    :param symbol: 指数代码
+    :type symbol: str
+    :param estimate: 是否估算补齐非前十大样本权重
+    :type estimate: bool
+    :return: 最新交易日的样本成份
+    :rtype: pandas.DataFrame
+    """
+    temp_df = _index_detail_cni_official(symbol)
+    temp_df["权重来源"] = temp_df["权重"].notna().map({True: "官网", False: ""})
+    if temp_df["权重"].notna().all():
+        return temp_df
+    if not estimate:
+        temp_df.loc[temp_df["权重来源"].eq(""), "权重来源"] = "缺失"
+        return temp_df
+    try:
+        hist_df = index_detail_hist_cni(symbol=symbol)
+    except Exception:
+        hist_df = pd.DataFrame()
+    if not hist_df.empty:
+        latest_date = str(temp_df["日期"].iloc[0])
+        hist_date = str(hist_df["日期"].max())
+        if latest_date == hist_date:
+            hist_map = hist_df.set_index("样本代码")["权重"]
+            weights = temp_df["样本代码"].map(hist_map)
+            temp_df["权重"] = pd.to_numeric(weights, errors="coerce")
+            temp_df["权重来源"] = temp_df["权重"].notna().map(
+                {True: "官网", False: "缺失"}
+            )
+            if temp_df["权重"].notna().all():
+                return temp_df
+    official_mask = temp_df["权重"].notna()
+    sample_codes = temp_df["样本代码"].tolist()
+    try:
+        est = _cni_etf_weight_estimate(symbol, sample_codes)
+    except Exception:
+        est = pd.Series(dtype="float64")
+    if est.empty or not est.notna().any():
+        temp_df.loc[temp_df["权重来源"].eq(""), "权重来源"] = "缺失"
+        return temp_df
+    fill_mask = ~official_mask & temp_df["样本代码"].isin(est.dropna().index)
+    temp_df.loc[fill_mask, "权重"] = temp_df.loc[fill_mask, "样本代码"].map(est).values
+    temp_df.loc[fill_mask, "权重来源"] = "ETF估算"
+    temp_df.loc[temp_df["权重来源"].eq(""), "权重来源"] = "缺失"
+    if fill_mask.any():
+        residual = 100 - temp_df.loc[official_mask, "权重"].sum()
+        estimated_sum = temp_df.loc[fill_mask, "权重"].sum()
+        if residual > 0 and estimated_sum > 0:
+            temp_df.loc[fill_mask, "权重"] = (
+                temp_df.loc[fill_mask, "权重"] * residual / estimated_sum
+            )
+    temp_df["权重"] = pd.to_numeric(temp_df["权重"], errors="coerce").round(4)
+    diff = round(100 - temp_df["权重"].sum(), 4)
+    if diff != 0 and fill_mask.any():
+        idx = temp_df.loc[fill_mask, "权重"].idxmax()
+        temp_df.loc[idx, "权重"] = round(temp_df.loc[idx, "权重"] + diff, 4)
     return temp_df
 
 
