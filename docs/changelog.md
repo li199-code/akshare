@@ -8,13 +8,33 @@ tocdepth: 2
 
 ## 1.20.x
 
-(v1-20-77)=
-### 1.20.77 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
+(v1-20-79)=
+### 1.20.79 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
 
 1. 新增 option_etf_fee_ctp: openctp-ETF 期权交易费用与收益，返回沪深两市全部 ETF 期权合约的实时行情、时间价值、保证金、开仓、平仓与平今费用，以及到期行权的收益和杠杆收益，共 1424 个合约、37 列。此前只能拿到各交易所的行情与每日统计，交易费用与保证金要自己按交易所规则折算
 2. 上游页面是静态表格，列顺序即页面表头顺序，各列按表头名映射，不按位置取列；期权类型、虚实幅度两列的涨跌配色写在 style 属性上，只取单元格文本。数值列统一转为数值类型，交易所、合约代码、到期日等列保持文本
 3. 数据时间取页面底部“Generated at 2026-12-10 12:15:33.”一行，写入“更新时间”列，全部行相同。该页由程序定时从合作经纪商的实盘系统同步，盘中持续刷新，不同时间调用得到的行情与时间戳都会变，取用时请以该列为准
 4. 合约乘数按标的除权情况逐合约不同，如上证 50ETF 的合约为 10179，其余为 10000，“期权费”“行权市值”已按各自的合约乘数折算
+
+(v1-20-78)=
+### 1.20.78 fix: stop returning partial or duplicated data when the upstream fails
+
+1. **stock_zh_ah_daily_tx 的结果不再有重复日期，升级后行数会变少。** 原先每年请求“当年至次年年底”两年的数据，相邻年份互相重叠，例如 start_year="2022"、end_year="2024" 时 984 行里有 246 行重复（2023 年整年出现两次），前复权还会带出开始年份之前的数据。现在逐个自然年请求，只保留开始年份至结束年份（均包含）的数据并按日期去重，同样的参数现在返回 738 行；start_year 与 end_year 相同时，原先报 KeyError，现在返回当年数据；上游没有返回该股票的数据节点时抛出 APIError，不再跳过
+2. stock_board_concept_summary_ths：同花顺对匿名访问只开放概念时间表的前 5 页（最近添加的 50 个概念），第 6 页起返回反爬脚本，换 v 值或等待都无效。原先遇到这种页面就静默停止，文档却写着“单次返回全部概念”；现在遇到第一个被拦截的页面即停止（不再请求后面被拦截的 34 页，实测约 2 秒返回），并给出警告说明只取到了多少个概念，文档的限量说明同步更正。stock_board_concept_name_ths 用到的内部函数同样提前停止，返回的概念数不变
+3. stock_board_concept_index_ths、stock_board_industry_index_ths：只把 HTTP 404（板块成立之前或尚未到来的年份）当作该年没有数据；其他无法解析的响应（如被反爬拦截）抛出 DataParsingError，不再跳过这一年、返回缺一整年的数据
+4. stock_zh_a_tick_tx：原先翻页时任何异常都被当作“已到最后一页”，中途网络出错会返回残缺的分笔数据。现在只有上游返回空内容才算取完，网络错误照常抛出，无法解析的页面抛出 DataParsingError；正常情况下的结果与原先逐行一致
+5. alternative_news_cctv：传入 20160203 当天原先返回 None，现在返回当天的文字稿；20160203 以前的日期央视网已无法获取文字稿（文章页只剩空壳或域名已停用），原先会逐篇请求几十秒后返回空表，现在直接抛出 InvalidParameterError。个别文章在上游已被删除时跳过并给出警告；目录里有文章却一篇都没取到时抛出 DataParsingError。文档的数据区间由 20160330 更正为 20160203
+6. stock_notice_report、stock_individual_notice_report：每条公告恰好取一个代码。原先多代码的公告里没有 A 股代码时不取代码，之后按位置拼接会让后面每条公告配上错位的代码；某条公告缺少公告类型时会丢弃整页（100 条）。实测近期数据中未出现这两种情况，结果与原先一致
+7. stock_sns_sseinfo：每页原先请求两次，现在只请求一次
+8. fund_gold_etf_holding_js、fund_silver_etf_holding_js：上游不按 max_date 翻页时抛出 APIError，不再无限循环
+
+(v1-20-77)=
+### 1.20.77 fix: stock_ebs_lg failed after legulegu stopped returning the spread average
+
+1. 修复 stock_ebs_lg 报 `KeyError: "['股债利差均线'] not in index"` 的问题：乐咕乐股的接口自 2026 年 12 月起不再返回 peSpreadAverage 字段，均线改由网页前端计算。现在本库按同样的算法在本地计算“股债利差均线”：取当日往前 30 个月（2.5 年，网页对非会员固定的窗口）至当日的股债利差求算术平均，保留 6 位小数，不足 30 个月时用已有的数据求平均。与上游下线该字段前返回的值核对，文档样例中 2024 年 4 月的 5 个值完全一致（#7527，感谢 @JShell07）
+2. 窗口的起始日按“含边界”处理，与上游原先服务端的结果一致；乐咕乐股网页目前的图表不含边界日，在恰好有交易日落在边界的日期上，网页显示的均线与本接口相差约 1e-5，属正常
+3. 乐咕乐股页面上的中证 500、上证 50、沪深 300 非金融三个指数对匿名访问返回空数据，接口仍只提供沪深 300
+
 
 (v1-20-76)=
 ### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price
