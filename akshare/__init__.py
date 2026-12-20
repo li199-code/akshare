@@ -254,6 +254,9 @@ from akshare.stock.holder.stock_gdfx_em import (
 )
 from akshare.stock.holder.stock_gdhs import stock_zh_a_gdhs, stock_zh_a_gdhs_detail_em
 from akshare.stock.holder.stock_gdzjc_em import stock_ggcg_em
+from akshare.stock.holder.stock_gpzy_chinaclear import (
+    stock_gpzy_pledge_ratio_chinaclear,
+)
 from akshare.stock.holder.stock_gpzy_em import (
     stock_gpzy_distribute_statistics_bank_em,
     stock_gpzy_distribute_statistics_company_em,
@@ -1101,6 +1104,12 @@ from akshare.macro.macro_china_hk import (
 )
 from akshare.macro.macro_china_nbs import macro_china_nbs_nation, macro_china_nbs_region
 from akshare.macro.macro_cnbs import macro_china_leverage_nifd
+from akshare.macro.macro_euro import (
+    macro_euro_core_hicp_mom_em,
+    macro_euro_ecb_rate_em,
+    macro_euro_gdp_yoy_em,
+    macro_euro_trade_balance_em,
+)
 from akshare.macro.macro_finance_ths import (
     macro_china_rmb_deposit_ths,
     macro_china_rmb_loan_ths,
@@ -1151,9 +1160,30 @@ from akshare.macro.macro_uk import (
     macro_uk_unemployment_rate,
 )
 from akshare.macro.macro_usa import (
+    macro_usa_cb_consumer_confidence_em,
+    macro_usa_core_cpi_mom_em,
+    macro_usa_core_cpi_yoy_em,
+    macro_usa_core_ppi_mom_em,
+    macro_usa_core_ppi_yoy_em,
+    macro_usa_cpi_mom_em,
     macro_usa_cpi_yoy,
     macro_usa_crude_production,
+    macro_usa_durable_goods_orders_mom_em,
+    macro_usa_existing_home_sales_em,
+    macro_usa_fed_funds_target_lower_em,
+    macro_usa_fed_funds_target_upper_em,
+    macro_usa_gdp_mom_em,
+    macro_usa_housing_starts_em,
+    macro_usa_ism_pmi_em,
+    macro_usa_ism_services_pmi_em,
+    macro_usa_michigan_consumer_sentiment_em,
+    macro_usa_non_farm_em,
     macro_usa_pending_home_sales_em,
+    macro_usa_ppi_mom_em,
+    macro_usa_retail_sales_ex_auto_mom_em,
+    macro_usa_retail_sales_mom_em,
+    macro_usa_trade_balance_em,
+    macro_usa_unemployment_rate_em,
 )
 from akshare.macro.macro_china_cx import (
     macro_china_ai_cx,
@@ -1810,6 +1840,10 @@ __all__ = [
     "macro_china_urban_unemployment",
     "macro_china_vegetable_basket",
     "macro_china_yw_electronic_index",
+    "macro_euro_core_hicp_mom_em",
+    "macro_euro_ecb_rate_em",
+    "macro_euro_gdp_yoy_em",
+    "macro_euro_trade_balance_em",
     "macro_germany_cpi_mom",
     "macro_germany_cpi_yoy",
     "macro_germany_gdp",
@@ -1848,9 +1882,30 @@ __all__ = [
     "macro_uk_rightmove_yoy",
     "macro_uk_trade",
     "macro_uk_unemployment_rate",
+    "macro_usa_cb_consumer_confidence_em",
+    "macro_usa_core_cpi_mom_em",
+    "macro_usa_core_cpi_yoy_em",
+    "macro_usa_core_ppi_mom_em",
+    "macro_usa_core_ppi_yoy_em",
+    "macro_usa_cpi_mom_em",
     "macro_usa_cpi_yoy",
     "macro_usa_crude_production",
+    "macro_usa_durable_goods_orders_mom_em",
+    "macro_usa_existing_home_sales_em",
+    "macro_usa_fed_funds_target_lower_em",
+    "macro_usa_fed_funds_target_upper_em",
+    "macro_usa_gdp_mom_em",
+    "macro_usa_housing_starts_em",
+    "macro_usa_ism_pmi_em",
+    "macro_usa_ism_services_pmi_em",
+    "macro_usa_michigan_consumer_sentiment_em",
+    "macro_usa_non_farm_em",
     "macro_usa_pending_home_sales_em",
+    "macro_usa_ppi_mom_em",
+    "macro_usa_retail_sales_ex_auto_mom_em",
+    "macro_usa_retail_sales_mom_em",
+    "macro_usa_trade_balance_em",
+    "macro_usa_unemployment_rate_em",
     "option_cffex_hs300_daily_sina",
     "option_cffex_hs300_list_sina",
     "option_cffex_hs300_realtime_sina",
@@ -2045,6 +2100,7 @@ __all__ = [
     "stock_gpzy_distribute_statistics_company_em",
     "stock_gpzy_individual_pledge_ratio_detail_em",
     "stock_gpzy_industry_data_em",
+    "stock_gpzy_pledge_ratio_chinaclear",
     "stock_gpzy_pledge_ratio_detail_em",
     "stock_gpzy_pledge_ratio_em",
     "stock_gpzy_profile_em",

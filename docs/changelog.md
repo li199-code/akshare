@@ -8,13 +8,40 @@ tocdepth: 2
 
 ## 1.20.x
 
-(v1-20-79)=
-### 1.20.79 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
+(v1-20-83)=
+### 1.20.83 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
 
 1. 新增 option_etf_fee_ctp: openctp-ETF 期权交易费用与收益，返回沪深两市全部 ETF 期权合约的实时行情、时间价值、保证金、开仓、平仓与平今费用，以及到期行权的收益和杠杆收益，共 1424 个合约、37 列。此前只能拿到各交易所的行情与每日统计，交易费用与保证金要自己按交易所规则折算
 2. 上游页面是静态表格，列顺序即页面表头顺序，各列按表头名映射，不按位置取列；期权类型、虚实幅度两列的涨跌配色写在 style 属性上，只取单元格文本。数值列统一转为数值类型，交易所、合约代码、到期日等列保持文本
 3. 数据时间取页面底部“Generated at 2026-12-10 12:15:33.”一行，写入“更新时间”列，全部行相同。该页由程序定时从合作经纪商的实盘系统同步，盘中持续刷新，不同时间调用得到的行情与时间戳都会变，取用时请以该列为准
 4. 合约乘数按标的除权情况逐合约不同，如上证 50ETF 的合约为 10179，其余为 10000，“期权费”“行权市值”已按各自的合约乘数折算
+(v1-20-82)=
+### 1.20.82 feat: add 25 Eastmoney overseas macro interfaces
+
+1. 新增 21 个美国宏观接口，数据来自东方财富经济数据一览的 `RPT_ECONOMICVALUE_USA` 报表：`macro_usa_ism_pmi_em`、`macro_usa_ism_services_pmi_em`、`macro_usa_non_farm_em`、`macro_usa_unemployment_rate_em`、`macro_usa_gdp_mom_em`、`macro_usa_cpi_mom_em`、`macro_usa_core_cpi_mom_em`、`macro_usa_core_cpi_yoy_em`、`macro_usa_ppi_mom_em`、`macro_usa_core_ppi_mom_em`、`macro_usa_core_ppi_yoy_em`、`macro_usa_retail_sales_mom_em`、`macro_usa_retail_sales_ex_auto_mom_em`、`macro_usa_housing_starts_em`、`macro_usa_existing_home_sales_em`、`macro_usa_durable_goods_orders_mom_em`、`macro_usa_trade_balance_em`、`macro_usa_michigan_consumer_sentiment_em`、`macro_usa_cb_consumer_confidence_em`、`macro_usa_fed_funds_target_upper_em`、`macro_usa_fed_funds_target_lower_em`。1.20.62 移除停更的金十美国宏观接口后，美国宏观只剩 3 个接口，这一批补上非农、失业率、CPI、PPI、ISM、GDP、零售、房地产和联邦基金利率目标等常用指标
+2. 新增欧元区模块 `akshare/macro/macro_euro.py` 与 4 个接口：`macro_euro_core_hicp_mom_em`、`macro_euro_gdp_yoy_em`、`macro_euro_ecb_rate_em`、`macro_euro_trade_balance_em`。上游欧盟 27 国与已停更的欧盟 28 国贸易帐共用同一个指标编号，`macro_euro_trade_balance_em` 按指标名称只取 27 国口径
+3. 新接口统一返回“时间、前值、现值、发布日期”四列，时间取上游的中文报告期（如“2026年10月”“2026第2季度”），按报告期升序排列；上游最新一行的“待公布”占位（现值为空）照常保留，与现有的 `macro_usa_cpi_yoy` 一致
+4. 公共取数函数放在内部的 `akshare/macro/_em_economic.py`，文档写入 `docs/data/macro/macro_usa.md` 与 `docs/data/macro/macro_other.md` 新增的“欧元区宏观”一节
+
+(v1-20-81)=
+### 1.20.81 feat: add stock_gpzy_pledge_ratio_chinaclear
+
+1. 新增 stock_gpzy_pledge_ratio_chinaclear 接口，直接取中国结算（中登）每周公布的股票质押比例，覆盖全部 A 股，含质押笔数、无限售与有限售股份质押数量、A 股总股本和质押比例。数据自 2018-03-09 起，每个自然周只公布最后一个交易日的数据；date 为空时自动取最近一个有数据的日期，传入的日期没有数据（如周中）时抛出 InvalidParameterError 并说明原因
+2. 数据源为 biz.chinaclear.cn 导出的 Excel，与网页翻页逐条读取相比只需一次请求；导出接口只认 2026.12.11 这种点分格式，写成 20261211 会返回只有表头的空模板，接口内部完成转换
+3. 接口名按命名规范以数据源 chinaclear 结尾，不沿用此前建议的 _cninfo 后缀：本库的 _cninfo 专指巨潮资讯，中登的数据来自 chinaclear.cn，混用会误导使用者（#7528）
+
+(v1-20-80)=
+### 1.20.80 fix: fund_reits returns all REITs, futures_roll_yield honours the given contracts
+
+1. fund_reits_spot_em 改为逐页获取：东方财富的 REITs 列表已增至 103 只，而此前的请求写死 pz=100，只返回第一页的 100 只，少 3 只。现在返回全部 REITs，序号连续（#7516，感谢 @adityajai119）
+2. 同一问题的另一处：内部的代码与市场对照表此前也只取第一页，对不在第一页的代码调用 fund_reits_hist_em、fund_reits_hist_min_em 时会在查找市场标识处抛出 KeyError，现在这些代码都能取到历史行情
+3. futures_roll_yield 同时指定 symbol1 和 symbol2 时，原先这两个合约会被持仓量最大的两个合约覆盖，例如 symbol1="RB2705"、symbol2="RB2710" 实际返回的是 RB2703 与 RB2705 之间的展期收益率。现在只要两个合约都给出就按它们计算，文档所述的“通过 symbol1 和 symbol2 自定义某两个合约”与实际行为一致；不指定这两个参数时仍取持仓量最大的两个合约（#7515，感谢 @adityajai119）
+
+(v1-20-79)=
+### 1.20.79 docs: note that 99qh stopped updating the apple and PTA inventory
+
+1. 文档说明 futures_inventory_99 的苹果、PTA 两个品种上游已停更：99 期货网的行情页照常运行，但苹果的库存记录停在 2026-05-29（1977 条）、PTA 停在 2025-11-19，接口返回的就是上游现有的全部记录。已核对 99 期货网页自身服务端渲染的数据与本接口逐条一致，带 startDate="2026-06-01" 请求上游同样返回 0 条；同期豆一、棕榈油等品种都能取到最新交易日，东财的 futures_inventory_em 苹果数据也停在同一天且库存全为 0，郑商所仓单日报里查不到苹果，属上游不再维护该品种数据，不是本接口的解析或分页问题
+2. 仅为文档说明，接口代码与返回结果均未改动，避免加上运行时告警后在 `-W error`、批量调用等场景下反而打断用户
 
 (v1-20-78)=
 ### 1.20.78 fix: stop returning partial or duplicated data when the upstream fails
