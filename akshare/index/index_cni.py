@@ -191,26 +191,33 @@ def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
         if not total or total <= 0:
             continue
         weight_series = weight_series / total * 100
-        if len(sample_set & set(weight_series.index)) < 0.85 * len(sample_set):
+        # 深交所 ETF 申赎清单可能只披露部分样本（如 159259 仅覆盖 75/100），
+        # 阈值太高会把整只基金丢掉、导致权重全部缺失；覆盖过半即采用，缺口交给历史样本补齐。
+        if len(sample_set & set(weight_series.index)) < 0.5 * len(sample_set):
             continue
         frames[etf_code] = weight_series.reindex(sample_codes)
-    if not frames:
-        return pd.Series(dtype="float64")
     estimate = pd.DataFrame(frames, index=sample_codes).mean(axis=1, skipna=True)
-    missing = [code for code in sample_codes if pd.isna(estimate.get(code))]
-    if missing:
-        try:
-            hist_df = index_detail_hist_cni(symbol=symbol)
-            if not hist_df.empty:
-                last_date = hist_df["日期"].max()
-                hist_map = hist_df.loc[hist_df["日期"] == last_date].set_index("样本代码")[
-                    "权重"
-                ]
-                for code in missing:
-                    if code in hist_map.index:
-                        estimate.loc[code] = float(hist_map.loc[code])
-        except Exception:
-            pass
+    # 用历史样本（最近一期全量权重）补齐 ETF 篮子未覆盖的样本，并按历史样本的量纲校准，
+    # 避免两段权重比例失衡；外层 index_detail_cni 还会把非前十大样本整体校准到剩余权重。
+    try:
+        hist_df = index_detail_hist_cni(symbol=symbol)
+    except Exception:
+        hist_df = pd.DataFrame()
+    if not hist_df.empty:
+        last_date = hist_df["日期"].max()
+        hist_map = hist_df.loc[hist_df["日期"] == last_date].set_index("样本代码")["权重"]
+        missing = [code for code in sample_codes if pd.isna(estimate.get(code))]
+        present = [code for code in sample_codes if not pd.isna(estimate.get(code))]
+        hist_missing = [code for code in missing if code in hist_map.index]
+        if hist_missing and len(hist_missing) == len(missing):
+            hist_missing_sum = float(hist_map.loc[hist_missing].sum())
+            present_sum = float(estimate.loc[present].sum()) if present else 0.0
+            if present_sum > 0 and hist_missing_sum < 100:
+                estimate.loc[present] = estimate.loc[present] * (100 - hist_missing_sum) / present_sum
+            for code in hist_missing:
+                estimate.loc[code] = float(hist_map.loc[code])
+    if not estimate.notna().any():
+        return pd.Series(dtype="float64")
     missing = [code for code in sample_codes if pd.isna(estimate.get(code))]
     if missing:
         try:
