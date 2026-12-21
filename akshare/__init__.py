@@ -1001,6 +1001,10 @@ from akshare.index.index_sw import (
     index_third_cons_sw,
     index_third_info_sw,
 )
+from akshare.index.index_valuation_funddb import (
+    index_valuation_csi_funddb,
+    index_valuation_guozheng_funddb,
+)
 from akshare.index.index_zh_em import (
     index_code_id_map_em,
     index_zh_hist_em,
@@ -1723,6 +1727,8 @@ __all__ = [
     "index_us_daily_sina",
     "index_us_sox_em",
     "index_us_sp500_min",
+    "index_valuation_csi_funddb",
+    "index_valuation_guozheng_funddb",
     "index_value_csindex",
     "index_volume_cflp",
     "index_wci_drewry",

@@ -8,6 +8,14 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-84)=
+### 1.20.84 feat: add daily index PE and PB for CSI and Guozheng indices via FundDB
+
+1. 新增 index_valuation_csi_funddb 与 index_valuation_guozheng_funddb：一次返回指定指数在日期区间内的日频 PE 与 PB，分别面向中证系列（如 000300、000922、931643、000510）与国证系列（如 399006、980092、980081、980080）指数。数据来自韭圈儿（基金数据库）的指数估值接口，免费且无需 token，此前调研的中证、国证、东财、蛋卷等免费源均无法同时给出全量指数的日频 PE 与 PB
+2. 指数代码可带 .SH/.SZ/.CSI/.CNI 后缀或 sh/sz/csi/cni 前缀，裸代码按系列依次尝试后缀解析，如 000922 依次尝试 000922.SH 与 000922.CSI 后命中中证红利；上游未收录的代码抛出 InvalidParameterError
+3. 韭圈儿把 PE 与 PB 放在两个独立的历史序列接口里，接口分别取 pe、pb 后按交易日外连接合并，缺失一侧的日期对应列为 NaN；日期接受 YYYYMMDD 与 YYYY-MM-DD 两种写法，结果按日期升序，历史最早到 2016-12-21，较新指数从发布日或韭圈儿开始计算之日起，早期数据为按当前成分回溯计算
+4. 上游返回非 JSON、结构缺少 series 或 date/value 字段、HTTP 请求失败时抛出 APIError；该接口为韭圈儿网页使用的非官方接口，未提供公开文档，上游调整时可能失效
+
 (v1-20-83)=
 ### 1.20.83 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
 
