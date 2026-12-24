@@ -8,21 +8,103 @@ tocdepth: 2
 
 ## 1.20.x
 
-(v1-20-84)=
-### 1.20.84 feat: add daily index PE and PB for CSI and Guozheng indices via FundDB
+(v1-20-96)=
+### 1.20.96 feat: add daily index PE and PB for CSI and Guozheng indices via FundDB
 
 1. 新增 index_valuation_csi_funddb 与 index_valuation_guozheng_funddb：一次返回指定指数在日期区间内的日频 PE 与 PB，分别面向中证系列（如 000300、000922、931643、000510）与国证系列（如 399006、980092、980081、980080）指数。数据来自韭圈儿（基金数据库）的指数估值接口，免费且无需 token，此前调研的中证、国证、东财、蛋卷等免费源均无法同时给出全量指数的日频 PE 与 PB
 2. 指数代码可带 .SH/.SZ/.CSI/.CNI 后缀或 sh/sz/csi/cni 前缀，裸代码按系列依次尝试后缀解析，如 000922 依次尝试 000922.SH 与 000922.CSI 后命中中证红利；上游未收录的代码抛出 InvalidParameterError
 3. 韭圈儿把 PE 与 PB 放在两个独立的历史序列接口里，接口分别取 pe、pb 后按交易日外连接合并，缺失一侧的日期对应列为 NaN；日期接受 YYYYMMDD 与 YYYY-MM-DD 两种写法，结果按日期升序，历史最早到 2016-12-21，较新指数从发布日或韭圈儿开始计算之日起，早期数据为按当前成分回溯计算
 4. 上游返回非 JSON、结构缺少 series 或 date/value 字段、HTTP 请求失败时抛出 APIError；该接口为韭圈儿网页使用的非官方接口，未提供公开文档，上游调整时可能失效
 
-(v1-20-83)=
-### 1.20.83 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
+(v1-20-95)=
+### 1.20.95 feat: add option_etf_fee_ctp for the fees and returns of SSE and SZSE ETF options
 
 1. 新增 option_etf_fee_ctp: openctp-ETF 期权交易费用与收益，返回沪深两市全部 ETF 期权合约的实时行情、时间价值、保证金、开仓、平仓与平今费用，以及到期行权的收益和杠杆收益，共 1424 个合约、37 列。此前只能拿到各交易所的行情与每日统计，交易费用与保证金要自己按交易所规则折算
 2. 上游页面是静态表格，列顺序即页面表头顺序，各列按表头名映射，不按位置取列；期权类型、虚实幅度两列的涨跌配色写在 style 属性上，只取单元格文本。数值列统一转为数值类型，交易所、合约代码、到期日等列保持文本
 3. 数据时间取页面底部“Generated at 2026-12-10 12:15:33.”一行，写入“更新时间”列，全部行相同。该页由程序定时从合作经纪商的实盘系统同步，盘中持续刷新，不同时间调用得到的行情与时间戳都会变，取用时请以该列为准
 4. 合约乘数按标的除权情况逐合约不同，如上证 50ETF 的合约为 10179，其余为 10000，“期权费”“行权市值”已按各自的合约乘数折算
+(v1-20-94)=
+### 1.20.94 fix: fix futures_spot_price_daily interface
+
+1. 修复 futures_spot_price_daily 在 start_date 大于 end_date 时因循环不执行而隐式返回 None 的问题：参数校验改为抛出 ValueError，并在无数据时返回空表，保证返回类型始终为 DataFrame
+
+(v1-20-93)=
+### 1.20.93 feat: add new zhenqi air quality interfaces
+
+1. 新增 alternative_air_city_list_zhenqi（真气网城市列表，含拼音、省份及是否为 168 重点城市）、alternative_air_quality_point_zhenqi（全国监测点实时空气质量）、alternative_air_quality_realtime_zhenqi（全国城市实时空气质量）、alternative_air_quality_forecast_zhenqi（全国城市未来六天空气质量预报）四个接口，数据来自真气网新版站点
+2. alternative_air_quality_watch_point_zhenqi 在监测点接口无数据时返回空表，不再因缺少 rows 键抛 KeyError
+
+(v1-20-92)=
+### 1.20.92 fix: read zhenqi encryption keys from the legacy history page
+
+1. 真气网首页已改版为新版 Next.js 页面，不再内联加密密钥 `akb33`～`akb48`，导致 alternative_air_quality_hist_zhenqi 抛出 `DataParsingError`；现在改为优先从旧版 `/history` 页面读取密钥，取不到时再回退到首页，并补充离线测试
+
+(v1-20-91)=
+### 1.20.91 fix: guard remaining empty results and validate symbols in SSE and Baidu interfaces
+
+1. 百度股市通估值接口（stock_zh_valuation_baidu、stock_hk_valuation_baidu、stock_us_valuation_baidu）在无效代码或无效指标导致上游不返回 chartInfo 时，不再抛 `KeyError` 或 `TypeError`，改为返回带 `date`、`value` 两列的空表
+2. stock_info_sh_name_code、stock_info_sh_delist 传入不支持的 symbol 时抛出明确的 `InvalidParameterError`，上游 `result` 为空时返回带标准列名的空表
+3. option_current_day_sse、stock_sgt_reference_exchange_rate_sse、stock_sgt_settlement_exchange_rate_sse、stock_summary_sse 在上游 `result` 为空时返回带标准列名的空表
+
+(v1-20-90)=
+### 1.20.90 fix: return empty DataFrames with standard columns when upstream result is empty
+
+1. 东方财富数据中心接口在上游返回 `result` 为 `null` 或缺少 `result` 键时，不再抛 `TypeError: 'NoneType' object is not subscriptable`、`KeyError` 或 `ValueError: No objects to concatenate`，统一返回带标准列名的空表。涉及分页接口的 `pages`/`data` 取值和单次查询接口的 `data` 取值，覆盖 stock_dzjy_em、stock_lhb_em、stock_gdfx_em、stock_gpzy_em、stock_fund_hold、stock_yzxdr_em、stock_fhps_em、stock_gsrl_em、stock_restricted_em、stock_report_em、stock_comment_em、stock_profile_em、stock_zh_comparison_em、stock_analyst_em、stock_hold_control_em、stock_profit_forecast_em、stock_qsjy_em、stock_zdhtmx_em、stock_value_em、stock_sy_em、stock_account_em、stock_hsgt_em、stock_margin_em、stock_gddh_em、stock_gdzjc_em、stock_dxsyl_em、stock_ipo_declare、stock_ipo_review、stock_ipo_tutor、stock_register_em、stock_repurchase_em、stock_tfp_em、stock_zf_pg、stock_hk_comparison_em、stock_hk_dividend_payout_em 等
+2. 东方财富宏观接口（macro_china、macro_australia、macro_canada、macro_china_hk、macro_germany、macro_japan、macro_swiss、macro_uk、macro_usa）在 `result` 为空时返回带标准列名的空表
+3. 东方财富其他类目接口一并处理：bond_cb_info_em、bond_cb_value_analysis_em、bond_cb_list_em、bond_zh_us_yield_em、energy_oil_hist、index_sox_em、interest_rate_lpr_em、interest_rate_interbank_em、option_lhb_em、futures_comex_em、futures_inventory_em
+4. stock_financial_us_report_em 与 stock_financial_us_analysis_indicator_em 对无效美股代码抛出明确的 `InvalidParameterError`，不再抛 `IndexError`；stock_financial_hk_report_em 对无效港股代码抛出 `APIError`；stock_analyst_rank_em 对上游返回 HTTP 204 空响应时返回空表
+5. 新浪期权接口（option_finance_sina 的 option_sse_list_sina、option_sse_expire_day_sina、option_sse_min_sina，option_commodity_sina 的 option_commodity_contract_table_sina）在 `result` 为空时返回带标准列名的空表；bond_gb_zh_sina、bond_gb_us_sina、index_global_hist_sina、index_commodity_price_sina、option_commodity_contract_sina、option_commodity_contract_table_sina 和 interest_rate_interbank_em 传入不支持的参数时抛出明确的 `InvalidParameterError`
+6. 上交所、深交所接口（option_daily_stats_sse、option_risk_indicator_sse、stock_margin_sse、stock_margin_detail_sse、stock_margin_ratio_pa、fund_etf_scale_sse、stock_summary_szse、stock_deal_daily_sse、stock_share_hold_change_sse、stock_share_hold_change_szse、stock_info_sz_change_name）在查询日期无数据时返回带标准列名的空表，不再抛 `KeyError` 或列数不匹配的 `ValueError`
+7. stock_news_em 无搜索结果时返回带标准列名的空表
+
+(v1-20-89)=
+### 1.20.89 fix: research_yz_rv overnight return, empty-data pagination, futures invalid symbol and index_stock_cons overlap
+
+1. **research_yz_rv 的隔夜收益修正后数值会变大。** 原先 `np.divide(data["Open"][1:], data["Close"][: len(data) - 1])` 因 pandas Series 按索引对齐，切片错位失效，实际算成了 `ln(O_t / C_t)`，导致隔夜波动率 `Vo` 恒等于 `Vc`、跳空没有进入 Yang-Zhang 估计；现在改用 `Close.shift(1)` 计算 `oi = ln(O_t / C_{t-1})`，与文档公式一致。同时不再原地修改调用方传入的 DataFrame，并移除进程级的 `warnings.filterwarnings("ignore")`（#7531，感谢 @amalsaidov）
+2. fund_exchange_nav_hist_em 在查询范围内没有净值（`TotalCount=0` 或 `LSJZList` 为空）时不再因 `pd.concat` 空列表抛 `ValueError`，改为返回空表，列类型与有数据时一致；fund_money_yield_hist_em、fund_financial_nav_hist_em、fund_graded_nav_hist_em 三个同源接口一并处理（#7532，感谢 @chengzuopeng）
+3. 其他上游返回空数据时会因 `pd.concat` 空列表报错的接口一并修复：stock_yjbb_em、stock_fund_flow_individual_rank_em、stock_fund_flow_sector_rank_em、stock_hsgt_hist_em、stock_hsgt_individual_em（含两个内部持股函数）、stock_esg_zd_sina、futures_spot_price_daily 以及 futures_inventory_99 的品种映射，无数据时返回带标准列名的空表
+4. futures_zh_daily_sina 传入无效合约代码（如 `XX0`、空字符串或逗号分隔的多个合约）时抛出明确的 `ValueError` 提示检查合约代码，不再抛晦涩的 `KeyError`；响应格式异常时也给出同样的提示。docstring 的 `symbol` 说明改为单个合约，与文档一致；同模块的 futures_zh_min_sina 存在同样问题，一并处理并修正 docstring（#7530，感谢 @scar164）
+5. index_stock_cons 发现新浪分页重叠时按品种代码去重（保留首次出现、不改变顺序），并通过 `warnings.warn` 提示该接口仍可能缺少部分成份股、完整名单请改用 `ak.index_stock_cons_csindex()`；同时改为按列名选取成份股三列，文档与 `interfaces.json` 同步更新
+6. `docs/mcp.md` 与 `llms.txt` 同步 AKTools 0.1.15 的推荐信息说明（`recommendation` 字段与 `AKTOOLS_NOTICE_TEXT` / `AKTOOLS_NOTICE_URL` 环境变量）（#7534）
+7. CI 的 macOS 测试矩阵只保留 Python 3.11 与 3.15，Ubuntu 与 Windows 仍覆盖 3.11～3.15 全量版本；仓库规则集的必需检查同步改为 `test (macos-latest, 3.15)`（#7535）
+
+(v1-20-88)=
+### 1.20.88 docs: sync stale category lists in llms.txt and search docs
+
+1. `llms.txt` 的“Major Categories”一节同步为 1.20.48 合并后的 15 个类目：删去已并入其他类目的 `currency`（并入 `fx`）和 `indicator`（相关接口并入 `research` 与 `alternative`），补上原先漏掉的 `spot` 与 `energy`
+2. `docs/search.md` 的 `list_categories` 数据示例按当前实际输出更新接口数（`energy` 4、`fund` 95、`fx` 11、`index` 68、`macro` 164、`stock` 392），与 `akshare/data/interfaces.json` 一致
+
+(v1-20-87)=
+### 1.20.87 docs: sync navbar data dictionary dropdown with category list
+
+1. `docs/_templates/ak-navbar.html` 的“数据字典”下拉菜单补齐全部 16 个类目，顺序与 `docs/data/index.rst` 的目录一致。此前只列了股票、期货、期权、债券、公募基金、指数、宏观 7 个类目，漏掉外汇、现货、利率、私募基金、加密货币、研报、能源、另类和日历，与左侧章节导航不同
+
+(v1-20-86)=
+### 1.20.86 docs: add bond market basic info tables
+
+1. 在 `docs/data/bond/bond.md` 顶部新增“债券市场基础信息”一节，补充债券交易场所、债券品种分类、交易时间、债券代码规则和交易制度五张表，与期货、股票的“基础信息”对应；原有的“债券基础信息”接口列表与“债券基础名词”一节保持不变
+2. 交易场所涵盖银行间债券市场（CFETS）、上交所、深交所、北交所和中金所（国债期货）；交易时间涵盖银行间日间交易、交易所债券集合竞价与连续竞价、国债期货集合竞价与连续交易；代码规则涵盖国债、公司债与企业债、可转债、质押式回购和国债期货合约
+
+(v1-20-85)=
+### 1.20.85 docs: sync option basic info with new varieties
+
+1. `docs/data/option/option.md` 的交易时间表与上市时间表更新到 2026-12-21，补上 2024-11-18 之后上市的期权新品种：上期所铸造铝合金（ad，2025-06-10）、胶版印刷纸（op，2025-09-10）、瓦楞原纸（cm，2026-12-18），大商所纯苯（bz，2025-07-08），郑商所丙烯（PL，2025-07-22），广期所铂（pt，2025-11-28）、钯（pd，2025-11-28）与氢氧化锂（li，2026-11-27）
+2. 交易时间表补上郑商所瓶片（PR）期权，原先漏了这一行；上市时间表把郑商所的“二甲苯期权”统一为“对二甲苯期权”，与交易时间表和接口参数一致
+3. `akshare/option/option_commodity.py` 补上大商所纯苯期权（bz）的品种映射，`option_vol_gfex` 的行权品种映射补上铂（pt）、钯（pd）、氢氧化锂（li），并更新 `option_hist_shfe`、`option_vol_shfe`、`option_hist_gfex`、`option_vol_gfex` 的 symbol 说明；顺带修正 `option_hist_czce` 文档里的“丙烯期货”笔误并去掉重复的短纤期权分支
+
+(v1-20-84)=
+### 1.20.84 docs: add stock basic info tables
+
+1. 在 `docs/data/stock/stock.md` 概览页新增“股票基础信息”一节，补充股票交易所、交易时间、板块与代码规则、涨跌幅限制与交易制度四张表，与期货文档的“期货基础信息”对应
+2. 交易时间涵盖 A 股（集合竞价、连续竞价、收盘集合竞价）、科创板与创业板盘后固定价格交易、港股（开市前、持续交易、收市竞价）和美股（盘前、常规、盘后）；板块与代码规则涵盖上交所、深交所、北交所、港股和美股，北交所按 2025-10-09 全面启用 920 号段的现状整理
+
+(v1-20-83)=
+### 1.20.83 docs: update futures basic info for new varieties
+
+1. `docs/data/futures/futures.md` 的期货品种表与交易时间表更新到 2026-12-19，补上 2024-11-18 之后上市的新品种：上期所铸造铝合金（ad，2025-06-10）、胶版印刷纸（op，2025-09-10）、瓦楞原纸（cm，2026-12-18），大商所纯苯（bz，2025-07-08），郑商所丙烯（pl，2025-07-22），广期所铂（pt）、钯（pd，2025-11-27）与氢氧化锂（li，2026-11-26）
+2. 交易时间表补上上述品种的集合竞价、日盘与夜盘时段；铂、钯、氢氧化锂暂无夜盘。同时修正瓶片（PR）的集合竞价，原先只写了 08:55-09:00，漏了夜盘的 20:55-21:00
+3. `akshare/futures/cons.py` 的 `market_exchange_symbols["shfe"]` 与 `symbol_var.py` 的品种中英文对照补上瓦楞原纸（CM），此前代码里没有收录该品种
+
 (v1-20-82)=
 ### 1.20.82 feat: add 25 Eastmoney overseas macro interfaces
 
@@ -69,7 +151,6 @@ tocdepth: 2
 1. 修复 stock_ebs_lg 报 `KeyError: "['股债利差均线'] not in index"` 的问题：乐咕乐股的接口自 2026 年 12 月起不再返回 peSpreadAverage 字段，均线改由网页前端计算。现在本库按同样的算法在本地计算“股债利差均线”：取当日往前 30 个月（2.5 年，网页对非会员固定的窗口）至当日的股债利差求算术平均，保留 6 位小数，不足 30 个月时用已有的数据求平均。与上游下线该字段前返回的值核对，文档样例中 2024 年 4 月的 5 个值完全一致（#7527，感谢 @JShell07）
 2. 窗口的起始日按“含边界”处理，与上游原先服务端的结果一致；乐咕乐股网页目前的图表不含边界日，在恰好有交易日落在边界的日期上，网页显示的均线与本接口相差约 1e-5，属正常
 3. 乐咕乐股页面上的中证 500、上证 50、沪深 300 非金融三个指数对匿名访问返回空数据，接口仍只提供沪深 300
-
 
 (v1-20-76)=
 ### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price

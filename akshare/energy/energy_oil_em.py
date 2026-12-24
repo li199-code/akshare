@@ -34,7 +34,12 @@ def energy_oil_hist() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["调整日期", "汽油价格", "柴油价格", "汽油涨跌", "柴油涨跌"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = ["调整日期", "汽油价格", "柴油价格", "汽油涨跌", "柴油涨跌"]
     temp_df["调整日期"] = pd.to_datetime(temp_df["调整日期"], errors="coerce").dt.date
     temp_df["汽油价格"] = pd.to_numeric(temp_df["汽油价格"], errors="coerce")
@@ -68,9 +73,28 @@ def energy_oil_detail(date: str = "20261113") -> pd.DataFrame:
         "pageSize": "1000",
         "source": "WEB",
     }
+    columns = [
+        "日期",
+        "地区",
+        "0号柴油",
+        "92号汽油",
+        "95号汽油",
+        "89号汽油",
+        "0号柴油涨跌",
+        "92号汽油涨跌",
+        "95号汽油涨跌",
+        "89号汽油涨跌",
+        "0号柴油调整前价格",
+        "92号汽油调整前价格",
+        "95号汽油调整前价格",
+        "89号汽油调整前价格",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"]).iloc[:, 1:]
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(columns=columns)
+    temp_df = pd.DataFrame(result["data"]).iloc[:, 1:]
     temp_df.columns = [
         "日期",
         "地区",
