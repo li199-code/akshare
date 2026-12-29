@@ -241,7 +241,7 @@ def _xq_items():
     )
 
 
-def test_stock_zh_index_spot_tx(monkeypatch):
+def test_index_zh_spot_tx(monkeypatch):
     class MockResponse:
         text = (
             'v_sh000905="1~中证500~000905~8673.09~8627.09~8590.50~239467579~'
@@ -257,7 +257,7 @@ def test_stock_zh_index_spot_tx(monkeypatch):
 
     monkeypatch.setattr(index_stock_zh.http, "get", mock_get)
 
-    temp_df = index_stock_zh.stock_zh_index_spot_tx(symbol="000905")
+    temp_df = index_stock_zh.index_zh_spot_tx(symbol="000905")
 
     assert temp_df.loc[0, "代码"] == "000905"
     assert temp_df.loc[0, "名称"] == "中证500"
@@ -266,7 +266,7 @@ def test_stock_zh_index_spot_tx(monkeypatch):
     assert temp_df.loc[0, "数据来源"] == "腾讯-实时行情"
 
 
-def test_stock_zh_index_spot_xq(monkeypatch):
+def test_index_zh_spot_xq(monkeypatch):
     def mock_stock_individual_spot_xq(*args, **kwargs):
         return _xq_items()
 
@@ -274,7 +274,7 @@ def test_stock_zh_index_spot_xq(monkeypatch):
         index_stock_zh, "stock_individual_spot_xq", mock_stock_individual_spot_xq
     )
 
-    temp_df = index_stock_zh.stock_zh_index_spot_xq(symbol="000905")
+    temp_df = index_stock_zh.index_zh_spot_xq(symbol="000905")
 
     assert temp_df.loc[0, "代码"] == "000905"
     assert temp_df.loc[0, "名称"] == "中证500"
@@ -282,7 +282,7 @@ def test_stock_zh_index_spot_xq(monkeypatch):
     assert temp_df.loc[0, "数据来源"] == "雪球-实时行情"
 
 
-def test_stock_zh_index_spot_csindex(monkeypatch):
+def test_index_zh_spot_csindex(monkeypatch):
     class MockResponse:
         @staticmethod
         def json():
@@ -332,7 +332,7 @@ def test_stock_zh_index_spot_csindex(monkeypatch):
 
     monkeypatch.setattr(index_stock_zh.http, "get", mock_get)
 
-    temp_df = index_stock_zh.stock_zh_index_spot_csindex(symbol="930955")
+    temp_df = index_stock_zh.index_zh_spot_csindex(symbol="930955")
 
     assert temp_df.loc[0, "代码"] == "930955"
     assert temp_df.loc[0, "名称"] == "红利低波100"
@@ -342,8 +342,8 @@ def test_stock_zh_index_spot_csindex(monkeypatch):
     assert temp_df.loc[0, "数据来源"] == "中证官网-盘中行情"
 
 
-def test_stock_zh_index_spot_realtime_from_tx(monkeypatch):
-    def mock_stock_zh_index_spot_tx(*args, **kwargs):
+def test_index_zh_spot_fallback_from_tx(monkeypatch):
+    def mock_index_zh_spot_tx(*args, **kwargs):
         return pd.DataFrame(
             [
                 {
@@ -368,21 +368,21 @@ def test_stock_zh_index_spot_realtime_from_tx(monkeypatch):
         )
 
     monkeypatch.setattr(
-        index_stock_zh, "stock_zh_index_spot_tx", mock_stock_zh_index_spot_tx
+        index_stock_zh, "index_zh_spot_tx", mock_index_zh_spot_tx
     )
 
-    temp_df = index_stock_zh.stock_zh_index_spot_realtime(symbol="000905")
+    temp_df = index_stock_zh.index_zh_spot_fallback(symbol="000905")
 
     assert temp_df.loc[0, "代码"] == "000905"
     assert temp_df.loc[0, "涨跌幅"] == 0.53
     assert temp_df.loc[0, "数据来源"] == "腾讯-实时行情"
 
 
-def test_stock_zh_index_spot_realtime_from_csindex(monkeypatch):
-    def mock_stock_zh_index_spot_tx(*args, **kwargs):
+def test_index_zh_spot_fallback_from_csindex(monkeypatch):
+    def mock_index_zh_spot_tx(*args, **kwargs):
         raise ConnectionError("failed")
 
-    def mock_stock_zh_index_spot_csindex(*args, **kwargs):
+    def mock_index_zh_spot_csindex(*args, **kwargs):
         return pd.DataFrame(
             [
                 {
@@ -407,29 +407,29 @@ def test_stock_zh_index_spot_realtime_from_csindex(monkeypatch):
         )
 
     monkeypatch.setattr(
-        index_stock_zh, "stock_zh_index_spot_tx", mock_stock_zh_index_spot_tx
+        index_stock_zh, "index_zh_spot_tx", mock_index_zh_spot_tx
     )
     monkeypatch.setattr(
         index_stock_zh,
-        "stock_zh_index_spot_csindex",
-        mock_stock_zh_index_spot_csindex,
+        "index_zh_spot_csindex",
+        mock_index_zh_spot_csindex,
     )
 
-    temp_df = index_stock_zh.stock_zh_index_spot_realtime(symbol="930955")
+    temp_df = index_stock_zh.index_zh_spot_fallback(symbol="930955")
 
     assert temp_df.loc[0, "代码"] == "930955"
     assert temp_df.loc[0, "涨跌幅"] == -2.03
     assert temp_df.loc[0, "数据来源"] == "中证官网-盘中行情"
 
 
-def test_stock_zh_index_spot_realtime_from_sina(monkeypatch):
-    def mock_stock_zh_index_spot_tx(*args, **kwargs):
+def test_index_zh_spot_fallback_from_sina(monkeypatch):
+    def mock_index_zh_spot_tx(*args, **kwargs):
         raise ConnectionError("failed")
 
-    def mock_stock_zh_index_spot_csindex(*args, **kwargs):
+    def mock_index_zh_spot_csindex(*args, **kwargs):
         raise ConnectionError("failed")
 
-    def mock_stock_zh_index_spot_xq(*args, **kwargs):
+    def mock_index_zh_spot_xq(*args, **kwargs):
         raise ConnectionError("failed")
 
     def mock_index_zh_spot_sina():
@@ -451,18 +451,18 @@ def test_stock_zh_index_spot_realtime_from_sina(monkeypatch):
             ]
         )
 
-    monkeypatch.setattr(index_stock_zh, "stock_zh_index_spot_tx", mock_stock_zh_index_spot_tx)
+    monkeypatch.setattr(index_stock_zh, "index_zh_spot_tx", mock_index_zh_spot_tx)
     monkeypatch.setattr(
         index_stock_zh,
-        "stock_zh_index_spot_csindex",
-        mock_stock_zh_index_spot_csindex,
+        "index_zh_spot_csindex",
+        mock_index_zh_spot_csindex,
     )
-    monkeypatch.setattr(index_stock_zh, "stock_zh_index_spot_xq", mock_stock_zh_index_spot_xq)
+    monkeypatch.setattr(index_stock_zh, "index_zh_spot_xq", mock_index_zh_spot_xq)
     monkeypatch.setattr(
         index_stock_zh, "index_zh_spot_sina", mock_index_zh_spot_sina
     )
 
-    temp_df = index_stock_zh.stock_zh_index_spot_realtime(symbol="000905")
+    temp_df = index_stock_zh.index_zh_spot_fallback(symbol="000905")
 
     assert temp_df.loc[0, "代码"] == "000905"
     assert temp_df.loc[0, "名称"] == "中证500"
@@ -470,31 +470,31 @@ def test_stock_zh_index_spot_realtime_from_sina(monkeypatch):
     assert temp_df.loc[0, "数据来源"] == "新浪-实时行情"
 
 
-def test_stock_zh_index_spot_realtime_sources_failed(monkeypatch):
-    def mock_stock_zh_index_spot_tx(*args, **kwargs):
+def test_index_zh_spot_fallback_sources_failed(monkeypatch):
+    def mock_index_zh_spot_tx(*args, **kwargs):
         raise ConnectionError("failed")
 
-    def mock_stock_zh_index_spot_csindex(*args, **kwargs):
+    def mock_index_zh_spot_csindex(*args, **kwargs):
         raise ConnectionError("failed")
 
-    def mock_stock_zh_index_spot_xq(*args, **kwargs):
+    def mock_index_zh_spot_xq(*args, **kwargs):
         raise ConnectionError("failed")
 
     def mock_index_zh_spot_sina():
         raise ConnectionError("failed")
 
-    monkeypatch.setattr(index_stock_zh, "stock_zh_index_spot_tx", mock_stock_zh_index_spot_tx)
+    monkeypatch.setattr(index_stock_zh, "index_zh_spot_tx", mock_index_zh_spot_tx)
     monkeypatch.setattr(
         index_stock_zh,
-        "stock_zh_index_spot_csindex",
-        mock_stock_zh_index_spot_csindex,
+        "index_zh_spot_csindex",
+        mock_index_zh_spot_csindex,
     )
-    monkeypatch.setattr(index_stock_zh, "stock_zh_index_spot_xq", mock_stock_zh_index_spot_xq)
+    monkeypatch.setattr(index_stock_zh, "index_zh_spot_xq", mock_index_zh_spot_xq)
     monkeypatch.setattr(
         index_stock_zh, "index_zh_spot_sina", mock_index_zh_spot_sina
     )
 
-    temp_df = index_stock_zh.stock_zh_index_spot_realtime(symbol="000905")
+    temp_df = index_stock_zh.index_zh_spot_fallback(symbol="000905")
 
     assert temp_df.empty
     assert list(temp_df.columns) == index_stock_zh._ZH_INDEX_SPOT_STABLE_COLUMNS

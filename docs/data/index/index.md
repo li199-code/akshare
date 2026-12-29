@@ -125,10 +125,10 @@ print(index_zh_spot_sina_df)
 [557 rows x 11 columns]
 ```
 
-(stock_zh_index_spot_tx)=
+(index_zh_spot_tx)=
 ### 单指数实时行情-腾讯
 
-接口：stock_zh_index_spot_tx
+接口：index_zh_spot_tx
 
 目标地址：https://gu.qq.com/sh000905/zs
 
@@ -163,15 +163,15 @@ print(index_zh_spot_sina_df)
 | 数据来源 | str | 固定为腾讯-实时行情 |
 | 更新时间 | str | 腾讯原始时间戳，形如 20261208155509 |
 
-非交易时段返回最近一次收盘行情。四个单指数实时行情接口（`stock_zh_index_spot_tx`、`stock_zh_index_spot_csindex`、`stock_zh_index_spot_xq`、`stock_zh_index_spot_realtime`）的列名与顺序完全一致，便于互相替换。
+非交易时段返回最近一次收盘行情。四个单指数实时行情接口（`index_zh_spot_tx`、`index_zh_spot_csindex`、`index_zh_spot_xq`、`index_zh_spot_fallback`）的列名与顺序完全一致，便于互相替换。
 
 接口示例
 
 ```python
 import akshare as ak
 
-stock_zh_index_spot_tx_df = ak.stock_zh_index_spot_tx(symbol="000905")
-print(stock_zh_index_spot_tx_df)
+index_zh_spot_tx_df = ak.index_zh_spot_tx(symbol="000905")
+print(index_zh_spot_tx_df)
 ```
 
 数据示例
@@ -181,10 +181,10 @@ print(stock_zh_index_spot_tx_df)
 0   1  000905  中证500  6523.39  2.65  168.45  149700422  298812625800  3.76  6546.73  6307.75  6353.58  6354.94 NaN  腾讯-实时行情  20261208155509
 ```
 
-(stock_zh_index_spot_csindex)=
+(index_zh_spot_csindex)=
 ### 单指数盘中行情-中证官网
 
-接口：stock_zh_index_spot_csindex
+接口：index_zh_spot_csindex
 
 目标地址：https://www.csindex.com.cn
 
@@ -224,8 +224,8 @@ print(stock_zh_index_spot_tx_df)
 ```python
 import akshare as ak
 
-stock_zh_index_spot_csindex_df = ak.stock_zh_index_spot_csindex(symbol="930955")
-print(stock_zh_index_spot_csindex_df)
+index_zh_spot_csindex_df = ak.index_zh_spot_csindex(symbol="930955")
+print(index_zh_spot_csindex_df)
 ```
 
 数据示例
@@ -235,10 +235,10 @@ print(stock_zh_index_spot_csindex_df)
 0   1  930955  红利低波100  11938.79  0.09  11.33  6.144292e+09  6.661100e+10  1.07  12012.95  11885.19  11935.2  11927.46 NaN  中证官网-盘中行情  2026-12-08 15:55:26
 ```
 
-(stock_zh_index_spot_xq)=
+(index_zh_spot_xq)=
 ### 单指数实时行情-雪球
 
-接口：stock_zh_index_spot_xq
+接口：index_zh_spot_xq
 
 目标地址：https://xueqiu.com/S/SH000905
 
@@ -281,8 +281,8 @@ print(stock_zh_index_spot_csindex_df)
 ```python
 import akshare as ak
 
-stock_zh_index_spot_xq_df = ak.stock_zh_index_spot_xq(symbol="000905")
-print(stock_zh_index_spot_xq_df)
+index_zh_spot_xq_df = ak.index_zh_spot_xq(symbol="000905")
+print(index_zh_spot_xq_df)
 ```
 
 数据示例
@@ -292,10 +292,10 @@ print(stock_zh_index_spot_xq_df)
 0   1  000905  中证500  6523.39  2.65  168.45  149700422  298812625800  3.76  6546.73  6307.75  6353.58  6354.94 NaN  雪球-实时行情  2026-12-08 15:00:00
 ```
 
-(stock_zh_index_spot_realtime)=
+(index_zh_spot_fallback)=
 ### 单指数实时行情-多源回退
 
-接口：stock_zh_index_spot_realtime
+接口：index_zh_spot_fallback
 
 目标地址：https://gu.qq.com/sh000905/zs
 
@@ -338,8 +338,8 @@ print(stock_zh_index_spot_xq_df)
 ```python
 import akshare as ak
 
-stock_zh_index_spot_realtime_df = ak.stock_zh_index_spot_realtime(symbol="000905")
-print(stock_zh_index_spot_realtime_df)
+index_zh_spot_fallback_df = ak.index_zh_spot_fallback(symbol="000905")
+print(index_zh_spot_fallback_df)
 ```
 
 数据示例
@@ -2884,6 +2884,7 @@ print(index_value_csindex_df)
 | 指数名称 | str     | 指数简称                          |
 | PE   | float64 | 市盈率，韭圈儿口径                     |
 | PB   | float64 | 市净率，韭圈儿口径                     |
+| 收盘价  | float64 | 指数收盘价，来自韭圈儿估值序列，用于按价格轴展示        |
 
 接口示例
 
@@ -2899,11 +2900,11 @@ print(index_valuation_csi_funddb_df)
 数据示例
 
 ```
-           日期       指数代码   指数名称       PE      PB
-0  2026-12-15  000300.SH  沪深300  13.3378  1.3613
-1  2026-12-16  000300.SH  沪深300  13.2379  1.3607
-2  2026-12-17  000300.SH  沪深300  13.2123  1.3580
-3  2026-12-18  000300.SH  沪深300  13.2474  1.3626
+           日期       指数代码   指数名称       PE      PB        收盘价
+0  2026-12-15  000300.SH  沪深300  13.3378  1.3613  3991.3260
+1  2026-12-16  000300.SH  沪深300  13.2379  1.3607  3995.2034
+2  2026-12-17  000300.SH  沪深300  13.2123  1.3580  3992.5415
+3  2026-12-18  000300.SH  沪深300  13.2474  1.3626  3990.6961
 ```
 
 (index_valuation_guozheng_funddb)=
@@ -2934,6 +2935,7 @@ print(index_valuation_csi_funddb_df)
 | 指数名称 | str     | 指数简称                          |
 | PE   | float64 | 市盈率，韭圈儿口径                     |
 | PB   | float64 | 市净率，韭圈儿口径                     |
+| 收盘价  | float64 | 指数收盘价，来自韭圈儿估值序列，用于按价格轴展示        |
 
 接口示例
 
@@ -2949,11 +2951,11 @@ print(index_valuation_guozheng_funddb_df)
 数据示例
 
 ```
-           日期        指数代码   指数名称       PE      PB
-0  2026-12-15  980092.CNI  自由现金流  12.8112  1.4107
-1  2026-12-16  980092.CNI  自由现金流  12.7648  1.4056
-2  2026-12-17  980092.CNI  自由现金流  12.7806  1.4073
-3  2026-12-18  980092.CNI  自由现金流  12.8304  1.4128
+           日期        指数代码   指数名称       PE      PB        收盘价
+0  2026-12-15  980092.CNI  自由现金流  12.8112  1.4107  4878.5700
+1  2026-12-16  980092.CNI  自由现金流  12.7648  1.4056  4856.0300
+2  2026-12-17  980092.CNI  自由现金流  12.7806  1.4073  4848.4859
+3  2026-12-18  980092.CNI  自由现金流  12.8304  1.4128  4865.3185
 ```
 
 ## 申万宏源研究

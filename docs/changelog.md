@@ -8,6 +8,14 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-97)=
+### 1.20.97 fix!: rename 4 single-index spot interfaces to follow the naming rules
+
+**不兼容的改动：4 个单指数实时行情接口改名，旧名称不再保留，调用旧名称会报 AttributeError。** 改名对照同时登记在文末的{ref}`接口更名一览表 <changelog-rename>`：stock_zh_index_spot_tx→index_zh_spot_tx、stock_zh_index_spot_csindex→index_zh_spot_csindex、stock_zh_index_spot_xq→index_zh_spot_xq、stock_zh_index_spot_realtime→index_zh_spot_fallback
+
+1. 这 4 个接口属于指数类目，原名以 stock_ 开头、不符合“以所属类目开头”的命名规范；现统一改为 index_zh_spot_*，数据源仍放在末尾
+2. 多源回退接口由 realtime 改为 fallback：指数等没有现货概念的品种统一用 spot 表示实时行情，realtime 只用于期货、期权、债券、外汇、现货与加密货币，原名同时出现 spot 与 realtime 容易误读
+
 (v1-20-96)=
 ### 1.20.96 feat: add daily index PE and PB for CSI and Guozheng indices via FundDB
 
@@ -968,6 +976,10 @@ tocdepth: 2
 
 | AKShare 版本 | 旧接口名称                                  | 新接口名称                                  | 修改日期 |
 | ------------ | ------------------------------------------- | ------------------------------------------- | -------- |
+| 1.20.97      | stock_zh_index_spot_csindex                 | index_zh_spot_csindex                       | 20261229 |
+| 1.20.97      | stock_zh_index_spot_realtime                | index_zh_spot_fallback                      | 20261229 |
+| 1.20.97      | stock_zh_index_spot_tx                      | index_zh_spot_tx                            | 20261229 |
+| 1.20.97      | stock_zh_index_spot_xq                      | index_zh_spot_xq                            | 20261229 |
 | 1.20.64      | stock_hk_daily_sina                         | stock_hk_hist_sina                          | 20261115 |
 | 1.20.64      | stock_us_daily_sina                         | stock_us_hist_sina                          | 20261115 |
 | 1.20.64      | stock_zh_a_daily_sina                       | stock_zh_a_hist_sina                        | 20261115 |

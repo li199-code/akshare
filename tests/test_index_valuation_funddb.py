@@ -104,7 +104,7 @@ def test_csi_bare_code_resolves_sh_and_merges_pe_pb(monkeypatch):
         "years2": "10",
     }
     assert calls[0]["headers"]["Referer"] == "https://www.funddb.cn/"
-    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB"]
+    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB", "收盘价"]
     assert df["日期"].tolist() == [
         pd.Timestamp("2026-12-17").date(),
         pd.Timestamp("2026-12-18").date(),
@@ -113,8 +113,10 @@ def test_csi_bare_code_resolves_sh_and_merges_pe_pb(monkeypatch):
     assert df["指数名称"].tolist() == ["沪深300", "沪深300"]
     assert df["PE"].tolist() == pytest.approx([13.2123, 13.2474])
     assert df["PB"].tolist() == pytest.approx([1.3580, 1.3626])
+    assert df["收盘价"].tolist() == pytest.approx([4000.0, 4010.0])
     assert str(df["PE"].dtype) == "float64"
     assert str(df["PB"].dtype) == "float64"
+    assert str(df["收盘价"].dtype) == "float64"
 
 
 def test_csi_bare_code_falls_back_from_sh_to_csi(monkeypatch):
@@ -290,7 +292,7 @@ def test_empty_series_returns_empty_frame_with_columns(monkeypatch):
         symbol="000300", start_date="20261217", end_date="20261218"
     )
     assert df.empty
-    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB"]
+    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB", "收盘价"]
 
 
 def test_range_with_no_intersecting_dates_returns_empty_frame(monkeypatch):
@@ -300,7 +302,7 @@ def test_range_with_no_intersecting_dates_returns_empty_frame(monkeypatch):
         symbol="399006", start_date="20250101", end_date="20250131"
     )
     assert df.empty
-    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB"]
+    assert df.columns.tolist() == ["日期", "指数代码", "指数名称", "PE", "PB", "收盘价"]
 
 
 def test_upstream_http_error_raises_api_error(monkeypatch):

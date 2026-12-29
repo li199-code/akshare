@@ -14,6 +14,7 @@ from itertools import islice
 import pandas as pd
 
 from akshare.utils import http
+from akshare.utils.params import to_bool
 
 
 def index_all_cni() -> pd.DataFrame:
@@ -316,11 +317,12 @@ def index_detail_cni(symbol: str = "399001", estimate: bool = True) -> pd.DataFr
     的 ETF 申赎清单篮子占比估算，并校准至前十大样本以外的剩余权重。
     :param symbol: 指数代码
     :type symbol: str
-    :param estimate: 是否估算补齐非前十大样本权重
+    :param estimate: 是否估算补齐非前十大样本权重，支持布尔值或 "true"/"false" 文本
     :type estimate: bool
     :return: 最新交易日的样本成份
     :rtype: pandas.DataFrame
     """
+    estimate = to_bool(estimate, "estimate")
     if estimate:
         # 官网最新样本、历史样本、跟踪 ETF 列表一次并发拉取，避免 3 次串行下载
         temp_df, hist_df, candidates = _load_index_detail_estimate_sources(symbol)

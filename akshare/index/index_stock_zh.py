@@ -578,7 +578,7 @@ def index_zh_daily_em(
     return temp_df
 
 
-def _stock_zh_index_spot_realtime_empty() -> pd.DataFrame:
+def _index_zh_spot_fallback_empty() -> pd.DataFrame:
     """
     股票指数-单指数实时行情-空数据结构
     :return: 空数据
@@ -587,7 +587,7 @@ def _stock_zh_index_spot_realtime_empty() -> pd.DataFrame:
     return pd.DataFrame(columns=_ZH_INDEX_SPOT_STABLE_COLUMNS)
 
 
-def _stock_zh_index_spot_xq_symbol(symbol: str) -> str:
+def _index_zh_spot_xq_symbol(symbol: str) -> str:
     """
     雪球-指数代码
     :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
@@ -607,7 +607,7 @@ def _stock_zh_index_spot_xq_symbol(symbol: str) -> str:
     return f"SH{symbol}"
 
 
-def _stock_zh_index_spot_tx_symbol(symbol: str) -> str:
+def _index_zh_spot_tx_symbol(symbol: str) -> str:
     """
     腾讯-指数代码
     :param symbol: 指数代码；e.g., 000905, csi000905, sh000001, sz399001
@@ -627,7 +627,7 @@ def _stock_zh_index_spot_tx_symbol(symbol: str) -> str:
     return f"sh{symbol}"
 
 
-def _stock_zh_index_spot_em_sina_symbol(symbol: str) -> str:
+def _index_zh_spot_em_sina_symbol(symbol: str) -> str:
     """
     新浪-指数代码
     :param symbol: 指数代码；e.g., 000905, sh000001, sz399001
@@ -648,7 +648,7 @@ def _stock_zh_index_spot_em_sina_symbol(symbol: str) -> str:
     return f"sh{symbol}"
 
 
-def _stock_zh_index_spot_csindex_symbol(symbol: str) -> str:
+def _index_zh_spot_csindex_symbol(symbol: str) -> str:
     """
     中证官网-指数代码
     :param symbol: 指数代码；e.g., 930955, csi930955, sh000905, sz399001
@@ -666,7 +666,7 @@ def _stock_zh_index_spot_csindex_symbol(symbol: str) -> str:
     return symbol.upper()
 
 
-def _stock_zh_index_spot_realtime_to_numeric(df: pd.DataFrame) -> pd.DataFrame:
+def _index_zh_spot_fallback_to_numeric(df: pd.DataFrame) -> pd.DataFrame:
     """
     中证指数-单指数实时行情-字段类型转换
     :param df: 原始数据
@@ -692,7 +692,7 @@ def _stock_zh_index_spot_realtime_to_numeric(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def _stock_zh_index_spot_from_csindex_json(
+def _index_zh_spot_from_csindex_json(
     data_json: dict, symbol: str
 ) -> pd.DataFrame:
     """
@@ -705,13 +705,13 @@ def _stock_zh_index_spot_from_csindex_json(
     :rtype: pandas.DataFrame
     """
     if str(data_json.get("code")) != "200":
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     data = data_json.get("data") or {}
     header = data.get("intraDayHeader") or {}
     perf_list = data.get("intraDayPerfList") or []
     if not header:
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     name = None
     high = None
@@ -762,7 +762,7 @@ def _stock_zh_index_spot_from_csindex_json(
                 "序号": 1,
                 "代码": header.get(
                     "indexCode",
-                    _stock_zh_index_spot_csindex_symbol(symbol=symbol),
+                    _index_zh_spot_csindex_symbol(symbol=symbol),
                 ),
                 "名称": name,
                 "最新价": header.get("current"),
@@ -782,13 +782,13 @@ def _stock_zh_index_spot_from_csindex_json(
         ],
         columns=_ZH_INDEX_SPOT_STABLE_COLUMNS,
     )
-    result_df = _stock_zh_index_spot_realtime_to_numeric(result_df)
+    result_df = _index_zh_spot_fallback_to_numeric(result_df)
     if result_df["最新价"].isna().all() or result_df["代码"].isna().all():
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
     return result_df
 
 
-def _stock_zh_index_spot_from_xq_items(
+def _index_zh_spot_from_xq_items(
     temp_df: pd.DataFrame, symbol: str
 ) -> pd.DataFrame:
     """
@@ -801,10 +801,10 @@ def _stock_zh_index_spot_from_xq_items(
     :rtype: pandas.DataFrame
     """
     if temp_df.empty:
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     item_map = dict(zip(temp_df["item"], temp_df["value"]))
-    code = str(item_map.get("代码") or _stock_zh_index_spot_xq_symbol(symbol=symbol))
+    code = str(item_map.get("代码") or _index_zh_spot_xq_symbol(symbol=symbol))
     code = code[2:] if code[:2].upper() in {"SH", "SZ", "BJ"} else code
 
     result_df = pd.DataFrame(
@@ -830,13 +830,13 @@ def _stock_zh_index_spot_from_xq_items(
         ],
         columns=_ZH_INDEX_SPOT_STABLE_COLUMNS,
     )
-    result_df = _stock_zh_index_spot_realtime_to_numeric(result_df)
+    result_df = _index_zh_spot_fallback_to_numeric(result_df)
     if result_df["最新价"].isna().all() or result_df["代码"].isna().all():
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
     return result_df
 
 
-def _stock_zh_index_spot_from_sina(
+def _index_zh_spot_from_sina(
     temp_df: pd.DataFrame, symbol: str
 ) -> pd.DataFrame:
     """
@@ -848,14 +848,14 @@ def _stock_zh_index_spot_from_sina(
     :return: 指数实时行情
     :rtype: pandas.DataFrame
     """
-    sina_symbol = _stock_zh_index_spot_em_sina_symbol(symbol=symbol)
+    sina_symbol = _index_zh_spot_em_sina_symbol(symbol=symbol)
     code = sina_symbol[2:]
     match_df = temp_df[
         (temp_df["代码"].astype(str).str.lower() == sina_symbol)
         | (temp_df["代码"].astype(str).str[-6:] == code)
     ]
     if match_df.empty:
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     row = match_df.iloc[0]
     yesterday_close = pd.to_numeric(row["昨收"], errors="coerce")
@@ -889,10 +889,10 @@ def _stock_zh_index_spot_from_sina(
         ],
         columns=_ZH_INDEX_SPOT_STABLE_COLUMNS,
     )
-    return _stock_zh_index_spot_realtime_to_numeric(result_df)
+    return _index_zh_spot_fallback_to_numeric(result_df)
 
 
-def _stock_zh_index_spot_from_tx_text(text: str) -> pd.DataFrame:
+def _index_zh_spot_from_tx_text(text: str) -> pd.DataFrame:
     """
     腾讯-指数实时行情-结果转换
     :param text: 腾讯实时行情文本
@@ -901,12 +901,12 @@ def _stock_zh_index_spot_from_tx_text(text: str) -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     if '="' not in text:
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     data_text = text.split('="', 1)[1].rsplit('"', 1)[0]
     data_list = data_text.split("~")
     if len(data_list) < 35:
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
 
     amount = None
     if len(data_list) > 35 and "/" in data_list[35]:
@@ -939,13 +939,13 @@ def _stock_zh_index_spot_from_tx_text(text: str) -> pd.DataFrame:
         ],
         columns=_ZH_INDEX_SPOT_STABLE_COLUMNS,
     )
-    result_df = _stock_zh_index_spot_realtime_to_numeric(result_df)
+    result_df = _index_zh_spot_fallback_to_numeric(result_df)
     if result_df["最新价"].isna().all() or result_df["代码"].isna().all():
-        return _stock_zh_index_spot_realtime_empty()
+        return _index_zh_spot_fallback_empty()
     return result_df
 
 
-def stock_zh_index_spot_xq(
+def index_zh_spot_xq(
     symbol: str = "000905", token: str = None,
 ) -> pd.DataFrame:
     """
@@ -958,14 +958,14 @@ def stock_zh_index_spot_xq(
     :return: 指数行情数据
     :rtype: pandas.DataFrame
     """
-    xq_symbol = _stock_zh_index_spot_xq_symbol(symbol=symbol)
-    return _stock_zh_index_spot_from_xq_items(
+    xq_symbol = _index_zh_spot_xq_symbol(symbol=symbol)
+    return _index_zh_spot_from_xq_items(
         temp_df=stock_individual_spot_xq(symbol=xq_symbol, token=token),
         symbol=symbol,
     )
 
 
-def stock_zh_index_spot_tx(
+def index_zh_spot_tx(
     symbol: str = "000905",
 ) -> pd.DataFrame:
     """
@@ -976,7 +976,7 @@ def stock_zh_index_spot_tx(
     :return: 指数行情数据
     :rtype: pandas.DataFrame
     """
-    tx_symbol = _stock_zh_index_spot_tx_symbol(symbol=symbol)
+    tx_symbol = _index_zh_spot_tx_symbol(symbol=symbol)
     url = "https://qt.gtimg.cn/q={}".format(tx_symbol)
     headers = {
         "User-Agent": "Mozilla/5.0",
@@ -984,10 +984,10 @@ def stock_zh_index_spot_tx(
     }
     r = http.get(url, headers=headers)
     r.encoding = "GBK"
-    return _stock_zh_index_spot_from_tx_text(r.text)
+    return _index_zh_spot_from_tx_text(r.text)
 
 
-def stock_zh_index_spot_csindex(
+def index_zh_spot_csindex(
     symbol: str = "930955",
 ) -> pd.DataFrame:
     """
@@ -998,7 +998,7 @@ def stock_zh_index_spot_csindex(
     :return: 指数行情数据
     :rtype: pandas.DataFrame
     """
-    csindex_symbol = _stock_zh_index_spot_csindex_symbol(symbol=symbol)
+    csindex_symbol = _index_zh_spot_csindex_symbol(symbol=symbol)
     url = "https://www.csindex.com.cn/csindex-home/perf/index-perf-oneday"
     params = {"indexCode": csindex_symbol}
     headers = {
@@ -1008,12 +1008,12 @@ def stock_zh_index_spot_csindex(
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    return _stock_zh_index_spot_from_csindex_json(
+    return _index_zh_spot_from_csindex_json(
         data_json=data_json, symbol=symbol
     )
 
 
-def stock_zh_index_spot_realtime(
+def index_zh_spot_fallback(
     symbol: str = "000905", token: str = None,
 ) -> pd.DataFrame:
     """
@@ -1028,28 +1028,28 @@ def stock_zh_index_spot_realtime(
     :rtype: pandas.DataFrame
     """
     try:
-        temp_df = stock_zh_index_spot_tx(symbol=symbol)
+        temp_df = index_zh_spot_tx(symbol=symbol)
         if not temp_df.empty:
             return temp_df
     except Exception:  # noqa: PERF203
         pass
 
     try:
-        temp_df = stock_zh_index_spot_csindex(symbol=symbol)
+        temp_df = index_zh_spot_csindex(symbol=symbol)
         if not temp_df.empty:
             return temp_df
     except Exception:  # noqa: PERF203
         pass
 
     try:
-        temp_df = stock_zh_index_spot_xq(symbol=symbol, token=token)
+        temp_df = index_zh_spot_xq(symbol=symbol, token=token)
         if not temp_df.empty:
             return temp_df
     except Exception:  # noqa: PERF203
         pass
 
     try:
-        temp_df = _stock_zh_index_spot_from_sina(
+        temp_df = _index_zh_spot_from_sina(
             temp_df=index_zh_spot_sina(), symbol=symbol
         )
         if not temp_df.empty:
@@ -1057,7 +1057,7 @@ def stock_zh_index_spot_realtime(
     except Exception:  # noqa: PERF203
         pass
 
-    return _stock_zh_index_spot_realtime_empty()
+    return _index_zh_spot_fallback_empty()
 
 
 if __name__ == "__main__":
