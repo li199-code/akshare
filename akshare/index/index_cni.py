@@ -7,7 +7,9 @@ https://www.cnindex.com.cn/index.html
 """
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
+from itertools import islice
 
 import pandas as pd
 
@@ -152,8 +154,8 @@ def _index_detail_cni_official(symbol: str) -> pd.DataFrame:
     return temp_df
 
 
-def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
-    """按跟踪该指数的 ETF 申赎清单篮子市值估算全量样本权重。"""
+def _cni_etf_candidates(symbol: str) -> list:
+    """跟踪该指数的 ETF 列表，按规模降序排列，用于估算官网未披露的样本权重。"""
     url = "https://www.cnindex.com.cn/info/fund"
     params = {"indexCode": symbol, "pageNum": "1", "rows": "100"}
     r = http.get(url, params=params)
@@ -170,39 +172,90 @@ def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
         if code:
             candidates.append((code, scale))
     candidates.sort(key=lambda item: item[1], reverse=True)
+    return candidates
+
+
+def _load_index_detail_estimate_sources(symbol: str) -> tuple:
+    """并发拉取估算权重需要的三份慢数据：官网最新样本、历史样本、跟踪 ETF 列表。
+
+    三者互不依赖，串行下载会把接口拖到十几秒；历史样本或 ETF 列表失败时按空值继续，
+    只有官网最新样本（主数据）失败才向上抛出。
+    """
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        official_future = executor.submit(_index_detail_cni_official, symbol)
+        hist_future = executor.submit(index_detail_hist_cni, symbol)
+        etf_future = executor.submit(_cni_etf_candidates, symbol)
+        temp_df = official_future.result()
+        try:
+            hist_df = hist_future.result()
+        except Exception:
+            hist_df = pd.DataFrame()
+        try:
+            candidates = etf_future.result()
+        except Exception:
+            candidates = []
+    return temp_df, hist_df, candidates
+
+
+def _cni_etf_weight_estimate(
+    symbol: str,
+    sample_codes: list,
+    hist_df: pd.DataFrame = None,
+    candidates: list = None,
+) -> pd.Series:
+    """按跟踪该指数的 ETF 申赎清单篮子市值估算全量样本权重。"""
     from akshare.fund.fund_etf_pcf import fund_etf_hold_pcf
 
+    if candidates is None:
+        candidates = _cni_etf_candidates(symbol)
     sample_set = set(sample_codes)
-    frames = {}
-    for etf_code, _ in candidates:
-        if len(frames) >= 3:
-            break
+
+    def fetch_weight_series(etf_code: str):
         try:
             hold_df = fund_etf_hold_pcf(symbol=etf_code)
         except Exception:
-            continue
+            return None
         if hold_df.empty:
-            continue
+            return None
         hold_df["股票代码"] = hold_df["股票代码"].astype(str).str.zfill(6)
         weight_series = pd.to_numeric(
             hold_df.set_index("股票代码")["权重估算"], errors="coerce"
         )
         total = weight_series.sum()
         if not total or total <= 0:
-            continue
+            return None
         weight_series = weight_series / total * 100
         # 深交所 ETF 申赎清单可能只披露部分样本（如 159259 仅覆盖 75/100），
         # 阈值太高会把整只基金丢掉、导致权重全部缺失；覆盖过半即采用，缺口交给历史样本补齐。
         if len(sample_set & set(weight_series.index)) < 0.5 * len(sample_set):
-            continue
-        frames[etf_code] = weight_series.reindex(sample_codes)
+            return None
+        return weight_series.reindex(sample_codes)
+
+    frames = {}
+    remaining = iter(candidates)
+    # 单只 ETF 的 PCF 需要串行请求交易所列表、XML 与腾讯行情，3 只串行超过 6s；
+    # 按规模分批并发抓取，结果仍按规模顺序取前 3 只覆盖达标的 ETF。
+    while len(frames) < 3:
+        batch = list(islice(remaining, 3))
+        if not batch:
+            break
+        with ThreadPoolExecutor(max_workers=len(batch)) as executor:
+            series_list = list(
+                executor.map(lambda item: fetch_weight_series(item[0]), batch)
+            )
+        for (etf_code, _), weight_series in zip(batch, series_list):
+            if weight_series is not None:
+                frames[etf_code] = weight_series
+                if len(frames) >= 3:
+                    break
     estimate = pd.DataFrame(frames, index=sample_codes).mean(axis=1, skipna=True)
     # 用历史样本（最近一期全量权重）补齐 ETF 篮子未覆盖的样本，并按历史样本的量纲校准，
     # 避免两段权重比例失衡；外层 index_detail_cni 还会把非前十大样本整体校准到剩余权重。
-    try:
-        hist_df = index_detail_hist_cni(symbol=symbol)
-    except Exception:
-        hist_df = pd.DataFrame()
+    if hist_df is None:
+        try:
+            hist_df = index_detail_hist_cni(symbol=symbol)
+        except Exception:
+            hist_df = pd.DataFrame()
     if not hist_df.empty:
         last_date = hist_df["日期"].max()
         hist_map = hist_df.loc[hist_df["日期"] == last_date].set_index("样本代码")["权重"]
@@ -224,7 +277,12 @@ def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
             quote_url = "https://qt.gtimg.cn/q=" + ",".join(
                 ("sz" if code[0] in "0123" else "sh") + code for code in missing
             )
-            quote_resp = http.get(quote_url)
+            # 腾讯行情与全量指数列表互不依赖，并发请求
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                quote_future = executor.submit(http.get, quote_url)
+                index_all_future = executor.submit(index_all_cni)
+                quote_resp = quote_future.result()
+                index_all_df = index_all_future.result()
             quote_resp.encoding = "gbk"
             float_mv = {}
             for quote_code, payload in re.findall(
@@ -236,7 +294,6 @@ def _cni_etf_weight_estimate(symbol: str, sample_codes: list) -> pd.Series:
                         float_mv[quote_code[2:]] = float(fields[44])
                     except ValueError:
                         continue
-            index_all_df = index_all_cni()
             matched = index_all_df.loc[
                 index_all_df["指数代码"].astype(str).str.zfill(6) == symbol
             ]
@@ -264,17 +321,20 @@ def index_detail_cni(symbol: str = "399001", estimate: bool = True) -> pd.DataFr
     :return: 最新交易日的样本成份
     :rtype: pandas.DataFrame
     """
-    temp_df = _index_detail_cni_official(symbol)
+    if estimate:
+        # 官网最新样本、历史样本、跟踪 ETF 列表一次并发拉取，避免 3 次串行下载
+        temp_df, hist_df, candidates = _load_index_detail_estimate_sources(symbol)
+    else:
+        temp_df = _index_detail_cni_official(symbol)
+        hist_df = pd.DataFrame()
+        candidates = []
+
     temp_df["权重来源"] = temp_df["权重"].notna().map({True: "官网", False: ""})
     if temp_df["权重"].notna().all():
         return temp_df
     if not estimate:
         temp_df.loc[temp_df["权重来源"].eq(""), "权重来源"] = "缺失"
         return temp_df
-    try:
-        hist_df = index_detail_hist_cni(symbol=symbol)
-    except Exception:
-        hist_df = pd.DataFrame()
     if not hist_df.empty:
         latest_date = str(temp_df["日期"].iloc[0])
         hist_date = str(hist_df["日期"].max())
@@ -290,7 +350,9 @@ def index_detail_cni(symbol: str = "399001", estimate: bool = True) -> pd.DataFr
     official_mask = temp_df["权重"].notna()
     sample_codes = temp_df["样本代码"].tolist()
     try:
-        est = _cni_etf_weight_estimate(symbol, sample_codes)
+        est = _cni_etf_weight_estimate(
+            symbol, sample_codes, hist_df=hist_df, candidates=candidates
+        )
     except Exception:
         est = pd.Series(dtype="float64")
     if est.empty or not est.notna().any():
