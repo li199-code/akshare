@@ -33,7 +33,7 @@ def _futures_roll_yield(date=None, symbol="BB", symbol1=None, symbol2=None, df=N
     :type symbol1: str
     :param symbol2: 合约 2，如 rb2705
     :type symbol2: str
-    :param df: 已取得的日行情数据；默认为空，由接口自行获取，传入可以减少重复请求
+    :param df: 已取得的日行情数据；有 date 列时仅使用指定交易日，无 date 列时视为当日行情；默认为空，由接口自行获取
     :type df: pandas.DataFrame
     :return: 展期收益率、近月合约、远月合约；非交易日或合约不足两个时返回 None，收盘价为 0 时返回 False
     :rtype: tuple
@@ -48,6 +48,12 @@ def _futures_roll_yield(date=None, symbol="BB", symbol1=None, symbol2=None, df=N
     if not isinstance(df, pd.DataFrame):
         market = symbol_market(symbol)
         df = futures_daily(start_date=date, end_date=date, market=market)
+    elif "date" in df.columns:
+        # 复用多日行情时，先限定交易日，避免用其他日期的持仓量选合约或取错收盘价。
+        days = pd.to_datetime(df["date"].astype(str), format="mixed", errors="coerce")
+        df = df[days.dt.date == pd.Timestamp(date).date()]
+    if df.empty:
+        return None
     if symbol:
         df = df[
             ~df["symbol"].str.contains("efp")
@@ -62,6 +68,9 @@ def _futures_roll_yield(date=None, symbol="BB", symbol1=None, symbol2=None, df=N
         if not (symbol1 and symbol2):
             symbol1 = df["symbol"].tolist()[0]
             symbol2 = df["symbol"].tolist()[1]
+
+    if not {symbol1, symbol2}.issubset(df["symbol"]):
+        return None
 
     close1 = df["close"][df["symbol"] == symbol1].tolist()[0]
     close2 = df["close"][df["symbol"] == symbol2].tolist()[0]
@@ -99,7 +108,7 @@ def futures_roll_yield(
     :type symbol1: str
     :param symbol2: 合约 2，如 rb2705
     :type symbol2: str
-    :param df: 已取得的日行情数据；默认为空，由接口自行获取，传入可以减少重复请求
+    :param df: 已取得的日行情数据；有 date 列时仅使用指定交易日，无 date 列时视为当日行情；默认为空，由接口自行获取
     :type df: pandas.DataFrame
     :return: 展期收益率、近月合约、远月合约；非交易日或取不到行情时返回空表
     :rtype: pandas.DataFrame
@@ -146,6 +155,8 @@ def futures_roll_yield_bar(
 
     if type_method == "symbol":
         df = futures_daily(start_date=date, end_date=date, market=symbol_market(symbol))
+        if df.empty:
+            return df
         df = df[df["variety"] == symbol]
         return df
 
@@ -158,6 +169,9 @@ def futures_roll_yield_bar(
                     futures_daily(start_date=date, end_date=date, market=market),
                 ]
             )
+        columns = ["roll_yield", "near_by", "deferred", "date"]
+        if df.empty:
+            return pd.DataFrame(columns=columns)
         var_list = list(dict.fromkeys(df["variety"]))
         for i_remove in ["IO", "MO", "HO"]:
             if i_remove in var_list:
@@ -176,6 +190,8 @@ def futures_roll_yield_bar(
                         ),
                     ]
                 )
+        if df_l.empty:
+            return pd.DataFrame(columns=columns)
         df_l["date"] = date
         df_l = df_l.sort_values("roll_yield")
         return df_l

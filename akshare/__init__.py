@@ -631,6 +631,7 @@ from akshare.futures.futures_roll_yield import (
     futures_roll_yield_bar,
 )
 from akshare.futures.futures_rule import futures_trading_rule_gtja
+from akshare.futures.futures_rule_change_cec import futures_rule_change_cec
 from akshare.futures.futures_settle import (
     futures_settle,
     futures_settle_cffex,
@@ -1639,6 +1640,7 @@ __all__ = [
     "futures_receipt",
     "futures_roll_yield",
     "futures_roll_yield_bar",
+    "futures_rule_change_cec",
     "futures_settle",
     "futures_settle_cffex",
     "futures_settle_czce",

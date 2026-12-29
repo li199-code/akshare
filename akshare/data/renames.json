@@ -1715,7 +1715,7 @@
 ],
 "stock_zh_index_spot_csindex": [
 "index_zh_spot_csindex",
-"1.20.97"
+"1.21.4"
 ],
 "stock_zh_index_spot_em": [
 "index_zh_spot_em",
@@ -1723,7 +1723,7 @@
 ],
 "stock_zh_index_spot_realtime": [
 "index_zh_spot_fallback",
-"1.20.97"
+"1.21.4"
 ],
 "stock_zh_index_spot_sina": [
 "index_zh_spot_sina",
@@ -1731,11 +1731,11 @@
 ],
 "stock_zh_index_spot_tx": [
 "index_zh_spot_tx",
-"1.20.97"
+"1.21.4"
 ],
 "stock_zh_index_spot_xq": [
 "index_zh_spot_xq",
-"1.20.97"
+"1.21.4"
 ],
 "stock_zh_index_value_csindex": [
 "index_value_csindex",

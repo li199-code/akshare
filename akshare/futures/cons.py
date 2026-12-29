@@ -584,6 +584,7 @@ def get_json_path(name, module_file):
 def get_calendar():
     """
     获取交易日历，这里的交易日历需要按年更新，主要是从新浪获取的
+    2027 年交易日通过 calendar_trade_date_hist_sina 接口从新浪交易日历获取后补充
     :return: 交易日历
     :rtype: json
     """

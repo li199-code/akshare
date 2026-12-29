@@ -135,6 +135,27 @@ def stock_zh_a_spot_sina() -> pd.DataFrame:
     return big_df
 
 
+def _sina_fq_factor_df(text: str) -> pd.DataFrame:
+    """
+    解析新浪复权因子文本。A 股每条记录为 {"d", "f"}；ETF/LOF 多出 s、u 两列，且 f 恒为 1，
+    直接按两列命名会报 Length mismatch（#7117）
+    """
+    factor_df = pd.DataFrame(
+        ast.literal_eval(text.split("=")[1].split("\n")[0])["data"]
+    )
+    if {"s", "u"} <= set(factor_df.columns):
+        factor_df = (
+            factor_df[["d", "s", "u"]]
+            .astype({"s": float, "u": float})
+            .rename(columns={"d": "date"})
+        )
+    return factor_df
+
+
+def _is_fund_fq_factor(factor_df: pd.DataFrame) -> bool:
+    return {"s", "u"} <= set(factor_df.columns)
+
+
 def _stock_zh_a_daily_sina(
     symbol: str = "sh603843",
     start_date: str = "19900101",
@@ -150,7 +171,7 @@ def _stock_zh_a_daily_sina(
     :type start_date: str
     :param end_date: 20201103；结束日期
     :type end_date: str
-    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子
+    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子。ETF/LOF 的复权因子使用 s、u 计算，qfq-factor/hfq-factor 返回 date、s、u 三列；复权因子为空时 qfq、hfq 返回不复权数据
     :type adjust: str
     :return: 行情数据
     :rtype: pandas.DataFrame
@@ -159,24 +180,22 @@ def _stock_zh_a_daily_sina(
     def _fq_factor(method: str) -> pd.DataFrame:
         if method == "hfq":
             r = http.get(zh_sina_a_stock_hfq_url.format(symbol))
-            hfq_factor_df = pd.DataFrame(
-                ast.literal_eval(r.text.split("=")[1].split("\n")[0])["data"]
-            )
+            hfq_factor_df = _sina_fq_factor_df(r.text)
             if hfq_factor_df.shape[0] == 0:
                 raise ValueError("sina hfq factor not available")
-            hfq_factor_df.columns = ["date", "hfq_factor"]
+            if not _is_fund_fq_factor(hfq_factor_df):
+                hfq_factor_df.columns = ["date", "hfq_factor"]
             hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
             del hfq_factor_df["date"]
             hfq_factor_df = hfq_factor_df.reset_index()
             return hfq_factor_df
         else:
             r = http.get(zh_sina_a_stock_qfq_url.format(symbol))
-            qfq_factor_df = pd.DataFrame(
-                ast.literal_eval(r.text.split("=")[1].split("\n")[0])["data"]
-            )
+            qfq_factor_df = _sina_fq_factor_df(r.text)
             if qfq_factor_df.shape[0] == 0:
-                raise ValueError("sina hfq factor not available")
-            qfq_factor_df.columns = ["date", "qfq_factor"]
+                raise ValueError("sina qfq factor not available")
+            if not _is_fund_fq_factor(qfq_factor_df):
+                qfq_factor_df.columns = ["date", "qfq_factor"]
             qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
             del qfq_factor_df["date"]
             qfq_factor_df = qfq_factor_df.reset_index()
@@ -263,22 +282,36 @@ def _stock_zh_a_daily_sina(
         return temp_df
     if adjust == "hfq":
         res = http.get(zh_sina_a_stock_hfq_url.format(symbol))
-        hfq_factor_df = pd.DataFrame(
-            ast.literal_eval(res.text.split("=")[1].split("\n")[0])["data"]
-        )
-        hfq_factor_df.columns = ["date", "hfq_factor"]
+        hfq_factor_df = _sina_fq_factor_df(res.text)
+        fund_factor = _is_fund_fq_factor(hfq_factor_df)
+        if not fund_factor:
+            if hfq_factor_df.shape[0] == 0:
+                # 没有复权因子（如从未分红的基金返回 data=[]），按不复权返回
+                hfq_factor_df = pd.DataFrame(
+                    {"date": ["1900-01-01"], "hfq_factor": [1.0]}
+                )
+            else:
+                hfq_factor_df.columns = ["date", "hfq_factor"]
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
         temp_df = temp_df.join(ffill_to_index(hfq_factor_df, temp_df.index))
         temp_df = temp_df.astype(float)
-        temp_df = temp_df.dropna(
-            subset=None if price_columns is None else price_columns + ["hfq_factor"]
-        )
-        temp_df["open"] = temp_df["open"] * temp_df["hfq_factor"]
-        temp_df["high"] = temp_df["high"] * temp_df["hfq_factor"]
-        temp_df["close"] = temp_df["close"] * temp_df["hfq_factor"]
-        temp_df["low"] = temp_df["low"] * temp_df["hfq_factor"]
-        temp_df = temp_df.iloc[:, :-1]
+        if fund_factor:
+            temp_df = temp_df.dropna(
+                subset=None if price_columns is None else price_columns + ["s", "u"]
+            )
+            for col in ["open", "high", "low", "close"]:
+                temp_df[col] = (temp_df[col] + temp_df["u"]) * temp_df["s"]
+            temp_df = temp_df.iloc[:, :-2]
+        else:
+            temp_df = temp_df.dropna(
+                subset=None if price_columns is None else price_columns + ["hfq_factor"]
+            )
+            temp_df["open"] = temp_df["open"] * temp_df["hfq_factor"]
+            temp_df["high"] = temp_df["high"] * temp_df["hfq_factor"]
+            temp_df["close"] = temp_df["close"] * temp_df["hfq_factor"]
+            temp_df["low"] = temp_df["low"] * temp_df["hfq_factor"]
+            temp_df = temp_df.iloc[:, :-1]
         temp_df = temp_df[start_date:end_date]
         temp_df["open"] = round(temp_df["open"], 2)
         temp_df["high"] = round(temp_df["high"], 2)
@@ -291,22 +324,36 @@ def _stock_zh_a_daily_sina(
 
     if adjust == "qfq":
         res = http.get(zh_sina_a_stock_qfq_url.format(symbol))
-        qfq_factor_df = pd.DataFrame(
-            ast.literal_eval(res.text.split("=")[1].split("\n")[0])["data"]
-        )
-        qfq_factor_df.columns = ["date", "qfq_factor"]
+        qfq_factor_df = _sina_fq_factor_df(res.text)
+        fund_factor = _is_fund_fq_factor(qfq_factor_df)
+        if not fund_factor:
+            if qfq_factor_df.shape[0] == 0:
+                # 没有复权因子（如从未分红的基金返回 data=[]），按不复权返回
+                qfq_factor_df = pd.DataFrame(
+                    {"date": ["1900-01-01"], "qfq_factor": [1.0]}
+                )
+            else:
+                qfq_factor_df.columns = ["date", "qfq_factor"]
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
         temp_df = temp_df.join(ffill_to_index(qfq_factor_df, temp_df.index))
         temp_df = temp_df.astype(float)
-        temp_df = temp_df.dropna(
-            subset=None if price_columns is None else price_columns + ["qfq_factor"]
-        )
-        temp_df["open"] = temp_df["open"] / temp_df["qfq_factor"]
-        temp_df["high"] = temp_df["high"] / temp_df["qfq_factor"]
-        temp_df["close"] = temp_df["close"] / temp_df["qfq_factor"]
-        temp_df["low"] = temp_df["low"] / temp_df["qfq_factor"]
-        temp_df = temp_df.iloc[:, :-1]
+        if fund_factor:
+            temp_df = temp_df.dropna(
+                subset=None if price_columns is None else price_columns + ["s", "u"]
+            )
+            for col in ["open", "high", "low", "close"]:
+                temp_df[col] = temp_df[col] / temp_df["s"] - temp_df["u"]
+            temp_df = temp_df.iloc[:, :-2]
+        else:
+            temp_df = temp_df.dropna(
+                subset=None if price_columns is None else price_columns + ["qfq_factor"]
+            )
+            temp_df["open"] = temp_df["open"] / temp_df["qfq_factor"]
+            temp_df["high"] = temp_df["high"] / temp_df["qfq_factor"]
+            temp_df["close"] = temp_df["close"] / temp_df["qfq_factor"]
+            temp_df["low"] = temp_df["low"] / temp_df["qfq_factor"]
+            temp_df = temp_df.iloc[:, :-1]
         temp_df = temp_df[start_date:end_date]
         temp_df["open"] = round(temp_df["open"], 2)
         temp_df["high"] = round(temp_df["high"], 2)
@@ -337,7 +384,7 @@ def stock_zh_a_hist_sina(
     :type start_date: str
     :param end_date: 20201103；结束日期
     :type end_date: str
-    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子
+    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子。ETF/LOF 的复权因子使用 s、u 计算，qfq-factor/hfq-factor 返回 date、s、u 三列；复权因子为空时 qfq、hfq 返回不复权数据
     :type adjust: str
     :return: 行情数据
     :rtype: pandas.DataFrame
@@ -484,7 +531,9 @@ def stock_zh_a_hist_min_sina(
     need_df = need_df.drop_duplicates(subset=["date"], keep="last")
     need_df.index = pd.to_datetime(need_df["date"])
     daily_df.index = pd.to_datetime(daily_df["date"])
-    result_df = daily_df.iloc[-len(need_df) :, :]["close"].astype(float) / need_df[
+    # 分钟线可能缺少中间的交易日，按日期匹配日线，缺少当日收盘价时保留空值
+    daily_close = daily_df.loc[~daily_df.index.duplicated(keep="last"), "close"]
+    result_df = daily_close.reindex(need_df.index).astype(float) / need_df[
         "close"
     ].astype(float)
     temp_df.index = pd.to_datetime(temp_df["date"])
