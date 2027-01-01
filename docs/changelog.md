@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-5)=
+### 1.21.5 fix: support .BJ suffix for index valuation funddb
+
+1. index_valuation_csi_funddb 与 index_valuation_guozheng_funddb 的指数代码解析新增 .BJ 后缀与 bj 前缀，裸代码未命中原有后缀时会补试 .BJ，支持韭圈儿收录的北证系列指数（如 899050 北证50）
+2. 中证系列裸代码的后缀尝试顺序调整为 .SH → .CSI → .BJ，其余行为不变
+
 (v1-21-4)=
 ### 1.21.4 fix!: rename 4 single-index spot interfaces to follow the naming rules
 

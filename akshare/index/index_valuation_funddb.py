@@ -24,7 +24,7 @@ _HEADERS = {
     ),
     "Referer": "https://www.funddb.cn/",
 }
-_ALL_SUFFIXES = (".SH", ".SZ", ".CSI", ".CNI")
+_ALL_SUFFIXES = (".SH", ".SZ", ".CSI", ".CNI", ".BJ")
 _OUTPUT_COLUMNS = ["日期", "指数代码", "指数名称", "PE", "PB", "收盘价"]
 _METRIC_COLUMNS = {"pe": "PE", "pb": "PB"}
 
@@ -134,7 +134,7 @@ def _resolve_symbol(symbol: str, preferred_suffixes: tuple) -> tuple:
     text = str(symbol).strip().upper()
     if not text:
         raise InvalidParameterError(f"symbol 不能为空，收到 {symbol!r}")
-    suffix_match = re.fullmatch(r"([0-9A-Z]+)\.(SH|SZ|CSI|CNI)", text)
+    suffix_match = re.fullmatch(r"([0-9A-Z]+)\.(SH|SZ|CSI|CNI|BJ)", text)
     if suffix_match:
         code = f"{suffix_match.group(1)}.{suffix_match.group(2)}"
         name = _probe_code(code)
@@ -143,7 +143,7 @@ def _resolve_symbol(symbol: str, preferred_suffixes: tuple) -> tuple:
                 f"韭圈儿未收录指数 {symbol!r}，请检查代码与后缀"
             )
         return code, name
-    prefix_match = re.fullmatch(r"(SH|SZ|CSI|CNI)([0-9A-Z]+)", text)
+    prefix_match = re.fullmatch(r"(SH|SZ|CSI|CNI|BJ)([0-9A-Z]+)", text)
     if prefix_match:
         code = f"{prefix_match.group(2)}.{prefix_match.group(1)}"
         name = _probe_code(code)
@@ -166,7 +166,7 @@ def _resolve_symbol(symbol: str, preferred_suffixes: tuple) -> tuple:
             return code, name
     raise InvalidParameterError(
         f"韭圈儿未收录指数 {symbol!r}，请确认代码是否正确，"
-        "也可直接传入带后缀的代码，如 000300.SH、399006.SZ、000922.CSI、980092.CNI"
+        "也可直接传入带后缀的代码，如 000300.SH、399006.SZ、000922.CSI、980092.CNI、899050.BJ"
     )
 
 
@@ -293,7 +293,7 @@ def index_valuation_csi_funddb(
     """
     韭圈儿-指数估值-中证系列指数的日频 PE 与 PB
     https://www.funddb.cn/
-    :param symbol: 中证系列指数代码，如 "000300"（沪深300）、"000905"（中证500）、"000922"（中证红利）、"931643"（科创创业50）；可带 .SH/.CSI 后缀或 sh/csi 前缀
+    :param symbol: 中证系列指数代码，如 "000300"（沪深300）、"000905"（中证500）、"000922"（中证红利）、"931643"（科创创业50）、"899050"（北证50）；可带 .SH/.CSI/.BJ 后缀或 sh/csi/bj 前缀
     :type symbol: str
     :param start_date: 开始日期，格式 YYYYMMDD 或 YYYY-MM-DD
     :type start_date: str
@@ -308,7 +308,7 @@ def index_valuation_csi_funddb(
         symbol=symbol,
         start_date=start_date,
         end_date=end_date,
-        preferred_suffixes=(".SH", ".CSI"),
+        preferred_suffixes=(".SH", ".CSI", ".BJ"),
     )
 
 
@@ -320,7 +320,7 @@ def index_valuation_guozheng_funddb(
     """
     韭圈儿-指数估值-国证系列指数的日频 PE 与 PB
     https://www.funddb.cn/
-    :param symbol: 国证系列指数代码，如 "399006"（创业板指）、"980092"（自由现金流）、"980081"（价值100）、"980080"（成长100）；可带 .SZ/.CNI 后缀或 sz/cni 前缀
+    :param symbol: 国证系列指数代码，如 "399006"（创业板指）、"980092"（自由现金流）、"980081"（价值100）、"980080"（成长100）；可带 .SZ/.CNI 后缀或 sz/cni 前缀，也兼容 .BJ 后缀/bj 前缀
     :type symbol: str
     :param start_date: 开始日期，格式 YYYYMMDD 或 YYYY-MM-DD
     :type start_date: str

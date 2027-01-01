@@ -32,6 +32,7 @@ NAMES = {
     "980092.CNI": "自由现金流",
     "931643.CSI": "科创创业50",
     "000016.SH": "上证50",
+    "899050.BJ": "北证50",
 }
 
 
@@ -134,6 +135,22 @@ def test_csi_bare_code_falls_back_from_sh_to_csi(monkeypatch):
     assert df["指数名称"].tolist() == ["中证红利", "中证红利"]
 
 
+def test_csi_bare_code_resolves_bj_for_bse_index(monkeypatch):
+    calls = []
+    _install_get(monkeypatch, calls)
+    df = index_valuation_csi_funddb(
+        symbol="899050", start_date="20261217", end_date="20261218"
+    )
+    assert [call["params"]["code"] for call in calls[:4]] == [
+        "899050.SH",
+        "899050.CSI",
+        "899050.BJ",
+        "899050.BJ",
+    ]
+    assert df["指数代码"].tolist() == ["899050.BJ", "899050.BJ"]
+    assert df["指数名称"].tolist() == ["北证50", "北证50"]
+
+
 def test_guozheng_bare_code_resolves_sz_and_cni(monkeypatch):
     calls = []
     _install_get(monkeypatch, calls)
@@ -163,6 +180,8 @@ def test_guozheng_bare_code_resolves_sz_and_cni(monkeypatch):
         ("sh000016", "000016.SH"),
         ("CSI931643", "931643.CSI"),
         ("980092.cni", "980092.CNI"),
+        ("899050.BJ", "899050.BJ"),
+        ("bj899050", "899050.BJ"),
     ],
 )
 def test_explicit_suffix_or_prefix_is_normalized(monkeypatch, symbol, expected):
@@ -194,12 +213,13 @@ def test_unknown_code_raises_invalid_parameter_error(monkeypatch):
         index_valuation_guozheng_funddb(
             symbol="999999", start_date="20261217", end_date="20261218"
         )
-    # 裸代码依次尝试四个后缀，未命中时不请求历史序列
+    # 裸代码依次尝试五个后缀，未命中时不请求历史序列
     assert [call["params"]["code"] for call in calls] == [
         "999999.SZ",
         "999999.CNI",
         "999999.SH",
         "999999.CSI",
+        "999999.BJ",
     ]
     assert all(call["url"] == module._DETAIL_URL for call in calls)
 
